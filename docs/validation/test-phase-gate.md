@@ -10,9 +10,9 @@ Accepted sequence under ADR 0015:
 2. Seed runner-local state from committed `public/index.json` with `publication_state.py`; no publication.
 3. Keep `update-index.yml` as the sole scheduled publisher at minute `0`; no host cron at minute `15`.
 4. Any manual backfill or run is explicit, pilot-authorized, workflow-disabled and followed by index reconciliation before re-enabling.
-5. Rollback disables the workflow, preserves logs and messages, and reverts only `public/index.*` by reviewed commit/PR.
+5. Rollback disables the workflow, preserves logs and messages, and reverts generated `public/` artifacts by reviewed commit/PR.
 
-Interrupted first publish: unit tests cover incremental state within one runner-local state file, including a failed document retrying only its missing URL without a second text message. Across Actions runs, state is reseeded from the committed index; a run that publishes before committing that index can retry the notice. That recovery case remains **NOT RUN** and is an operator concern.
+Interrupted publish: unit tests cover incremental state and re-seeding from `public/telegram-index.json`, including retrying only missing documents without a duplicate text message. The Action exports partial progress after a failed run. A Telegram send accepted by the API before the runner records its response remains an unavoidable duplicate risk; hard runner loss recovery is **NOT RUN**.
 
 Live install, host execution, manual publication and rollback rehearsal: **NOT RUN**.
 

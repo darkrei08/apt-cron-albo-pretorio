@@ -12,8 +12,8 @@ activate them while ADR 0015 stands.
 ## Current publisher contract
 
 - Python 3.11 or newer, with no third-party Python dependency in the GitHub Actions job.
-- Source of truth: committed `public/index.json`; the workflow seeds runner-local state from it before publishing.
-- Generated index: committed `public/` directory, deployed to GitHub Pages.
+- Generated notice index: committed `public/index.json`; scheduled runs seed state from it plus `public/telegram-index.json`.
+- Telegram delivery cross-index: committed `public/telegram-index.json`, deployed with `public/` to GitHub Pages; it contains message IDs but no `chat_id` or token.
 - Lock: GitHub Actions concurrency group `publish-acts` with `cancel-in-progress: false`.
 - Failure destination: GitHub Actions job notifications.
 - Historical host layout: `/opt/apt-cron-pretorio`, `/etc/apt-cron/albo.env`,
@@ -55,9 +55,7 @@ Any host-local publication in this section requires explicit pilot authorization
 Disable `update-index.yml` before a manual send and reconcile the committed index before re-enabling
 it; otherwise the next scheduled run can repeat the publication.
 
-1. **Seed:** use `publication_state.py --index public/index.json --state <isolated-state>` to create a
-   version-2 state file without contacting Telegram. Verify `apt_cron.py --dry-run` reports
-   `published: 0` before any manual send.
+1. **Seed:** use `publication_state.py --index public/index.json --telegram-index public/telegram-index.json --state <isolated-state>` to create a version-3 state file without contacting Telegram. Verify `apt_cron.py --dry-run` reports `published: 0` before a current-window send.
 2. **Private validation:** use an isolated state path and the current checklist. Verify HTML rendering,
    official links, every PDF upload, caption and size limits, failure behavior and the absence of
    credential values in output. Do not reuse production state for this test.
@@ -69,12 +67,7 @@ it; otherwise the next scheduled run can repeat the publication.
    `APT_TELEGRAM_PROFILE=production` and the production state path under the same authorization and
    with `update-index.yml` disabled. Record the immutable commit, exit code `0`, state-file mtime and
    index result, and retain logs without secrets.
-5. **Keep only the GitHub Actions schedule active:** do not install or enable a host cron. The
-   `Publish acts and reports` workflow seeds ephemeral state from the committed index and uses the
-   protected `APT_TEST_TELEGRAM_*` repository secrets with the `test` profile. ADR 0014 classifies
-   those values as production Destination-channel credentials; ADR 0015 assigns publication and the
-   generated index and report commits to this workflow alone. A historical cron template is not an
-   activation instruction.
+5. **Keep only GitHub Actions active:** do not install or enable a host cron. Scheduled runs seed from both committed indexes. The workflow uses protected `APT_TEST_TELEGRAM_*` repository secrets with the `test` profile only for live sends; ADR 0014 classifies them as production Destination credentials. ADR 0015 assigns publication and generated index/report commits to this workflow. A historical cron template is not an activation instruction.
 
 ## Monitor and observe
 
@@ -85,7 +78,7 @@ Observer: `darkrei08`.
 Alert destination: GitHub Actions job notifications.
 Incident trigger: a failed workflow or unexpected publication count.
 Rollback trigger: the same incident; disable `update-index.yml`, preserve logs and report artifacts,
-do not delete Telegram messages and revert only `public/index.*` through a reviewed commit or PR.
+do not delete Telegram messages and revert generated `public/` files through a reviewed commit or PR.
 
 The hourly GitHub workflow writes a human-readable report to the Actions job summary. Open the latest
 `Publish acts and reports` run and read the `Build hourly and daily reports` step. The report shows the
