@@ -1,7 +1,7 @@
 {
   "status": "HOLD",
   "go": false,
-  "version": "[INSERT VERSIONE]",
+  "version": "1.0.0",
   "parts": {
     "1": "PASS",
     "2": "PASS",

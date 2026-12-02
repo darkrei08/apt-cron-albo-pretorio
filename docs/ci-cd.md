@@ -26,15 +26,15 @@ Quality reports the current gate and exits `0`. The release job applies the same
 
 Current recorded state:
 
-- Version: `[INSERT VERSIONE]`
+- Version: `1.0.0`
 - Gate: `HOLD`, `go: false`
 - Parts: 1 and 2 `PASS`; 3, 4 and 5 `BLOCKED`
 - No tag or GitHub Release is created by the current workflow run
 
 ## Publication steps for the operator
 
-1. Keep PR #36 open and mergeable; do not merge it while the gate is `HOLD`.
-2. Choose a version and replace `[INSERT VERSIONE]` in `VERSION` and `docs/validation/release-gate.json`.
+1. PR #36 is closed without merge; create a fresh conflict-free PR from the current `main` before release work.
+2. Keep version `1.0.0` aligned between `VERSION` and `docs/validation/release-gate.json`.
 3. Record evidenced GO for ADR 0007 parts 3-5 and set `go: true` and the five parts to `PASS` in the gate JSON only after the evidence exists.
 4. Merge the release commit to `main` and wait for Quality to pass.
 5. Push tag `vX.Y.Z` from that exact commit, or dispatch Check and release with the existing tag.
