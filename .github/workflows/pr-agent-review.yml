@@ -32,6 +32,8 @@ jobs:
             -e GITHUB_TOKEN \
             -e GITHUB__USER_TOKEN="$GITHUB_TOKEN" \
             -e OPENAI_KEY \
+            -e OPENAI__KEY="$OPENAI_KEY" \
+            -e OPENAI.KEY="$OPENAI_KEY" \
             -e OPENAI__API_BASE=http://127.0.0.1:8317/v1 \
             -e OPENAI_API_BASE=http://127.0.0.1:8317/v1 \
             -e OPENAI.API_BASE=http://127.0.0.1:8317/v1 \
