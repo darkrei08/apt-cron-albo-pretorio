@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: publish-acts
@@ -94,3 +95,15 @@ jobs:
           fi
           git commit -m "chore(reports): publish hourly acts and reports"
           git push
+
+      - name: Publish status comment
+        if: always()
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 github_status.py \
+            --stats "$RUNNER_TEMP/apt-cron-report/stats.json" \
+            --repo "${{ github.repository }}" \
+            --run-url "$RUN_URL"
