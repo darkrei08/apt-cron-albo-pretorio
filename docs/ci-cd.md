@@ -10,6 +10,7 @@ This repository has no npm package, no PyPI package and no container registry pu
 | [Check and release](../.github/workflows/release.yml) | tags `v*`, manual dispatch with an existing tag | Calls Quality, validates version and gate, verifies the tag commit, then creates or reuses a GitHub Release. |
 | [Publish public index](../.github/workflows/pages.yml) | changes to `public/index.*` on `main`, manual dispatch | Deploys `public/` to GitHub Pages with `GITHUB_TOKEN` permissions only. |
 | [Publish acts and reports](../.github/workflows/update-index.yml) | hourly schedule, manual dispatch with optional dry run | Sole publisher and scheduler. Seeds ephemeral state from the committed index, regenerates the index, writes hourly and daily Markdown reports, commits generated files, then comments the run status on the open `ops-status` issue. |
+| [Publication watchdog](../.github/workflows/cron-watchdog.yml) | hourly schedule, manual dispatch | Read-only monitor with `actions: read`: fails, and therefore triggers the GitHub failure notification, when the last successful publication is older than 3 hours. It never publishes ([ADR 0016](adr/0016-cron-freshness-watchdog.md)). |
 
 ## Version contract
 
