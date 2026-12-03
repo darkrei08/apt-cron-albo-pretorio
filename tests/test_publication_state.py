@@ -64,7 +64,7 @@ class PublicationStateTest(unittest.TestCase):
             )
             state = json.loads(state_path.read_text(encoding="utf-8"))
 
-        self.assertEqual(state["version"], 2)
+        self.assertEqual(state["version"], 3)
 
 
 if __name__ == "__main__":
