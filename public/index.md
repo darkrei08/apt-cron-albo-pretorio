@@ -1,5 +1,30 @@
 # APT Basilicata public notices index
 
+- 2026-12-02 - D.G.R. 423/2025 - "P.A.R.T.I. Basilicata! Piano di Azione per la Ripresa del Turismo in Basilicata" biennio 2025 - 2026 [Azione 1.2 - Piano comunicazione rilancio e media planning] Affidamento servizio di diffusione dello spot "Basilicata Motherland. Patrimonio Vivo" nel periodo natalizio su Netflix.
+  - Atto: 256/2026
+  - ID: 796175
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2026-12-17
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 796175
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-01
+  - Data numero PAP: 2026-12-02
+  - Ora numero PAP: 09:31:21
+  - Data numero RPAP: 2026-12-02
+  - Ora numero RPAP: 09:31:03
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 255
+  - Numero RPAP: 256
+  - Responsabile: LOTITO MARIA TERESA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/796175/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/796175)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/796175/6b0fd752a9cc975f2c02b35c/Del.n.255_Affidamento_servizio_diffusione_spot_Basilicata_Motherland.pdf)
 - 2026-11-27 - Progetto P.A.R.T.I. Basilicata 2025-2026 - [Azione 1.3 Realizzazione e/o affiancamento a iniziative ed eventi di rilievo nazionale e internazionale] - D.G.R. 423/2025. Contributi valorizzazione Basilicata Turistica - 10ª Concessione-sostegno ad iniziative ed eventi finalizzati alla valorizzazione della Basilicata Turistica. - APS La Luna al Guinzaglio - Pro Loco Carbone - Nerdworks Aps.
   - Atto: 255/2026
   - ID: 794234
@@ -475,28 +500,3 @@
   - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/789545/dettaglio-pap)
   - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/789545)
   - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/789545/6b03ff04b5116f5f1d21692b/Del.n.236_Liquidazione_retribuzione_anno_2024_Elevata_Qualificazione.pdf)
-- 2026-11-23 - C.C.D.I. 2024. Liquidazione premi correlati alla performance 2024.
-  - Atto: 236/2026
-  - ID: 789542
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2026-12-09
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 789542
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-11-20
-  - Data numero PAP: 2026-11-23
-  - Ora numero PAP: 09:52:24
-  - Data numero RPAP: 2026-11-23
-  - Ora numero RPAP: 09:50:31
-  - Durata pubblicazione: 16
-  - Natura atto: 200152
-  - Numero documento di origine: 235
-  - Numero RPAP: 236
-  - Responsabile: SARLI MARGHERITA
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/789542/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/789542)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/789542/6b03fec0a0ccbd378cb42d0c/Del.n.235_Liquidazione_premi_performance_anno_2024.pdf)
