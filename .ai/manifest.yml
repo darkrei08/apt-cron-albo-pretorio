@@ -5,7 +5,7 @@ schema: 1
 project:
   # Canonical Engram project name. Engram derives it from the directory basename
   # (lowercased); pin it here so a differently-named clone still resolves.
-  engram_name: __ENGRAM_PROJECT__
+  engram_name: cron-albo-pretorio
 
 memory:
   markdown_root: .ai       # human source of truth (authoritative)
