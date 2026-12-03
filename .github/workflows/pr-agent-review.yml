@@ -26,10 +26,11 @@ jobs:
           OPENAI_KEY: ${{ secrets.PR_AGENT_API_KEY }}
         run: |
           set -euo pipefail
-          pr_number='${{ inputs.pr_number || vars.PR_AGENT_TARGET_PR || github.event.pull_request.number }}'
+          pr_number='${{ inputs.pr_number || 39 }}'
           test -n "$pr_number"
           docker run --rm --network host \
             -e GITHUB_TOKEN \
+            -e GITHUB__USER_TOKEN="$GITHUB_TOKEN" \
             -e OPENAI_KEY \
             -e OPENAI__API_BASE=http://127.0.0.1:8317/v1 \
             -e CONFIG__MODEL=deepseek-v4.1-flash \
