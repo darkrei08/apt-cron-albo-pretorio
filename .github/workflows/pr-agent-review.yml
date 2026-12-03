@@ -24,10 +24,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OPENAI_KEY: ${{ secrets.PR_AGENT_API_KEY }}
+          PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number || 39 }}
         run: |
           set -euo pipefail
-          pr_number='${{ inputs.pr_number || 39 }}'
-          test -n "$pr_number"
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
+          pr_number="$PR_NUMBER"
           docker run --rm --network host \
             -e GITHUB_TOKEN \
             -e GITHUB__USER_TOKEN="$GITHUB_TOKEN" \
@@ -43,7 +44,6 @@ jobs:
             -e CONFIG__CUSTOM_MODEL_MAX_TOKENS=128000 \
             -e CONFIG__MAX_MODEL_TOKENS=128000 \
             -e CONFIG__MAX_OUTPUT_TOKENS=8192 \
-            -e CONFIG__ENABLE_AUTO_APPROVAL=true \
             -e PR_REVIEWER__REQUIRE_MERGE_RECOMMENDATION=true \
             -e PR_REVIEWER__REQUIRE_RISK_ASSESSMENT=true \
             -e PR_REVIEWER__PUBLISH_MERGE_RECOMMENDATION_STATUS=true \
