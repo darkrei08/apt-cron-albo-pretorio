@@ -120,7 +120,7 @@ class WorkflowWiringTest(unittest.TestCase):
 
         self.assertIn("issues: write", workflow)
         self.assertIn("github_status.py", workflow)
-        self.assertIn("if: always()", workflow)
+        self.assertIn("if: ${{ always() && (github.event_name == 'schedule' || !inputs.dry_run) }}", workflow)
         self.assertIn("stats.json", workflow)
 
 
