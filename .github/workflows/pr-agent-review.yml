@@ -33,8 +33,11 @@ jobs:
             -e GITHUB__USER_TOKEN="$GITHUB_TOKEN" \
             -e OPENAI_KEY \
             -e OPENAI__API_BASE=http://127.0.0.1:8317/v1 \
-            -e CONFIG__MODEL=deepseek-v4.1-flash \
-            -e CONFIG__MODEL_WEAK=deepseek-v4.1-flash \
+            -e OPENAI_API_BASE=http://127.0.0.1:8317/v1 \
+            -e OPENAI.API_BASE=http://127.0.0.1:8317/v1 \
+            -e CONFIG__MODEL=openai/deepseek-v4.1-flash \
+            -e CONFIG__MODEL_WEAK=openai/deepseek-v4.1-flash \
+            -e CONFIG__FALLBACK_MODELS='[]' \
             -e CONFIG__CUSTOM_MODEL_MAX_TOKENS=128000 \
             -e CONFIG__MAX_MODEL_TOKENS=128000 \
             -e CONFIG__MAX_OUTPUT_TOKENS=8192 \
