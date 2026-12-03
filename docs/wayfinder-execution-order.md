@@ -14,7 +14,7 @@ This document records the historical order of the tickets in [APT public notices
 | Order | Ticket | Priority | Blockers | Type | Status | Next action |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | [Choose an hourly acquisition and metadata contract](https://github.com/darkrei08/apt-cron-albo-pretorio/issues/5) | P0 | none | Decision | Decision recorded in ADR 0001; complete | Operator closure recorded |
-| 2 | [Resolve api-anything runtime integration status](https://github.com/darkrei08/apt-cron-albo-pretorio/issues/12) | P0 | none | Decision | Decision recorded in ADR 0002; complete | Operator closure recorded; map Notes edit still pending |
+| 2 | [Resolve api-anything runtime integration status](https://github.com/darkrei08/apt-cron-albo-pretorio/issues/12) | P0 | none | Decision | Decision recorded in ADR 0002; complete | Operator closure recorded |
 | 3 | [Publish only new APT notices with PDF links and generated index](https://github.com/darkrei08/apt-cron-albo-pretorio/issues/8) | P0 | none | Implementation | Implementation verified live; complete | Operator acceptance recorded |
 | 4 | [Decide production secret storage and schedule ownership](https://github.com/darkrei08/apt-cron-albo-pretorio/issues/9) | P1 | none | Decision | Accepted in ADR 0003; complete | Operator closure recorded |
 | 5 | [Define withdrawal and retention handling for messages and index](https://github.com/darkrei08/apt-cron-albo-pretorio/issues/11) | P1 | none | Decision | Accepted in ADR 0004; complete | Operator closure recorded |

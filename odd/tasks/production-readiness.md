@@ -27,7 +27,7 @@ Implementation stays bounded by the map; operator-only evidence remains blocked 
 - T8 (S1,S2,S5,S6,S7): Harden archive seeding, fail closed on malformed source data, isolate attachment failures per notice, and align the private Telegram checklist with all-attachment delivery; route: developer/tests/reviewer; commit: `23b8649`.
 - T9 (S2,S4,S5,S7): Add an explicit Telegram profile so test credentials cannot replace production credentials; route: developer/tests/security reviewer; classification resolved by ADR 0014; commit: `99ab79f`.
 - T10 (S2,S7): Expand README with repository purpose, test message template, secret locations and CLI commands; route: technical writer; host cron section removed by ADR 0015; commit: `99ab79f`.
-- T11 (S1,S2,S4,S5): Resolve ticket 38 with GitHub Actions as sole publisher, ephemeral state seeded from the committed index and documentation reconciliation; route: architect/developer/tests; commit: pending.
+- T11 (S1,S2,S4,S5): Resolve ticket 38 with GitHub Actions as sole publisher, ephemeral state seeded from the committed index and documentation reconciliation; route: architect/developer/tests; resolved: ADR 0015 is implemented and its invariants are verified on the current tree (L20); no code change needed in this pass.
 
 ## Log
 
@@ -50,3 +50,4 @@ Implementation stays bounded by the map; operator-only evidence remains blocked 
 - L17: Operator chose GitHub Actions as sole scheduler/publisher in ticket 38. ADR 0015 keeps runtime state ephemeral and seeds it from committed `public/index.json`; no runtime state is committed. Earlier counts (94, 80, 130, 131, 112) are historical; current suite is 138 tests PASS.
 - L18: Ticket 28 Frontier reconciliation: scheduled credentials are the `APT_TEST_TELEGRAM_*` Actions secrets classified by ADR 0014; host-file names apply only to explicit manual runs under ADR 0015. Added `docs/validation/production-credentials-evidence.md` as a metadata-only rotation record. The ticket remains open because rotation itself is operator-only.
 - L19: Tickets 29, 31, 30 and 32 were reconciled in the test-phase record `docs/validation/test-phase-gate.md`. Live work stays **NOT RUN** and the gate stays **NO-GO/HOLD** pending operator-only evidence.
+- L20: T11 verified on the current tree, no code change needed: `update-index.yml` is the only workflow with a `schedule` trigger (`0 * * * *`), it seeds `APT_STATE_PATH` from `public/index.json` with `publication_state.py`, it commits only `reports/` and `public/index.*`, and `git ls-files` tracks no runtime state file. ADR 0015 items 1-4 match the live configuration. `python3 -m unittest discover -s tests` PASS with 144 tests; `python3 -m py_compile` PASS on the five entrypoints. The 138-test count in L17 is historical.
