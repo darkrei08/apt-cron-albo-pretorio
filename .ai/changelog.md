@@ -4,5 +4,10 @@
 > changelog: capture *why* and *what to know next time*, not every commit.
 > `aimem save "<title>" "<body>"` appends here.
 
-<!-- ## YYYY-MM-DD — <title>
-     What changed, why, and any gotcha a future contributor must know. -->
+## 2026-12-03 — Index Telegram message IDs for resumable archive publication
+
+Added a committed delivery cross-index for successful text/PDF Telegram message IDs, separate from runner-local notice state. Manual archive Actions dispatch defaults to report-only, requires an exact confirmation for live sends, and exports partial delivery progress for retries. Historical IDs remain unknown; no messages are deleted. Verified 169 tests on host and Ubuntu 24.04, Python compilation, YAML parsing and GGA 2.10.1 PASS. The live Actions preview/backfill is not run yet.
+
+## 2026-12-03 — Restore canonical Engram project identity
+
+Replaced the scaffold placeholder in `.ai/manifest.yml` with `cron-albo-pretorio`, the project name confirmed by Engram. `aimem sync` then exported the repository memory cache. The generated cache is committed only after screening: it contains no prompts, credentials, email addresses, or numeric chat IDs.
