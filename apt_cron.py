@@ -549,8 +549,20 @@ def run_once(transport, config):
         for notice, _ in changes
         if previous_sent.get(notice_key(notice)) != next_state["notices"][notice_key(notice)]
     )
+    updated = {notice_key(notice): was_update for notice, was_update in changes}
     if dry_run:
+        sent_documents = state["sent_documents"] if state else {}
+        pending_documents = 0
+        for notice in notices:
+            key = notice_key(notice)
+            if key in attachment_errors:
+                continue
+            # A live run retries documents only after the notice is announced.
+            if key in updated or previous_sent.get(key) == next_state["notices"][key]:
+                pending_documents += len(missing_documents(notice, sent_documents))
         result = {"notices": len(notices), "published": published, "dry_run": True}
+        if pending_documents:
+            result["pending_documents"] = pending_documents
         if attachment_errors:
             result["attachment_errors"] = len(attachment_errors)
         return result
@@ -569,7 +581,6 @@ def run_once(transport, config):
     # cannot leave a partial seed that the next run treats as a real state.
     seeding = state is None and not archive
 
-    updated = {notice_key(notice): was_update for notice, was_update in changes}
     document_errors = {}
     for notice, _ in publication_order(
         [(notice, notice_key(notice) in updated) for notice in notices]
@@ -595,9 +606,7 @@ def run_once(transport, config):
         # with a sent message retries the URLs it is still missing.
         missing = []
         if working["sent_messages"].get(key) == current:
-            pdf_urls = [notice.get("document_url")] + list(notice.get("attachment_urls") or [])
-            pdf_urls = list(dict.fromkeys(url for url in pdf_urls if url))
-            missing = [url for url in pdf_urls if url not in working["sent_documents"]]
+            missing = missing_documents(notice, working["sent_documents"])
         document_failed = False
         for url in missing:
             try:
@@ -634,6 +643,12 @@ def run_once(transport, config):
     if document_errors:
         result["document_errors"] = len(document_errors)
     return result
+
+
+def missing_documents(notice, sent_documents):
+    pdf_urls = [notice.get("document_url")] + list(notice.get("attachment_urls") or [])
+    pdf_urls = list(dict.fromkeys(url for url in pdf_urls if url))
+    return [url for url in pdf_urls if url not in sent_documents]
 
 
 def record_telegram_message(state, key, current, response, document_url=None):

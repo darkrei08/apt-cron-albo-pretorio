@@ -5,10 +5,18 @@ on:
     - cron: '0 * * * *'
   workflow_dispatch:
     inputs:
-      dry_run:
-        description: Run without publishing to Telegram
+      backfill:
+        description: Read the full archive instead of the current publication window
         type: boolean
-        default: false
+        default: true
+      dry_run:
+        description: Report eligible notices without publishing to Telegram
+        type: boolean
+        default: true
+      confirm_destination_cleared:
+        description: For live archive publication, enter PUBLISH_ARCHIVE_TO_DESTINATION
+        type: string
+        required: false
 
 permissions:
   contents: write
@@ -20,14 +28,16 @@ concurrency:
 
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       TZ: Europe/Rome
       APT_TELEGRAM_PROFILE: test
-      APT_TEST_TELEGRAM_BOT_TOKEN: ${{ secrets.APT_TEST_TELEGRAM_BOT_TOKEN }}
-      APT_TEST_TELEGRAM_CHAT_ID: ${{ secrets.APT_TEST_TELEGRAM_CHAT_ID }}
+      APT_TEST_TELEGRAM_BOT_TOKEN: ${{ (github.event_name == 'schedule' || !inputs.dry_run) && secrets.APT_TEST_TELEGRAM_BOT_TOKEN || '' }}
+      APT_TEST_TELEGRAM_CHAT_ID: ${{ (github.event_name == 'schedule' || !inputs.dry_run) && secrets.APT_TEST_TELEGRAM_CHAT_ID || '' }}
       APT_STATE_PATH: /tmp/apt-cron-state/notices.json
       APT_INDEX_DIR: public
+      BACKFILL: ${{ inputs.backfill }}
+      DRY_RUN: ${{ inputs.dry_run }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -37,36 +47,98 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Check archive publication confirmation
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.backfill && !inputs.dry_run }}
+        env:
+          CONFIRM_DESTINATION_CLEARED: ${{ inputs.confirm_destination_cleared }}
+        run: |
+          if [ "$CONFIRM_DESTINATION_CLEARED" != "PUBLISH_ARCHIVE_TO_DESTINATION" ]; then
+            echo "::error::Live archive publication requires confirm_destination_cleared=PUBLISH_ARCHIVE_TO_DESTINATION"
+            exit 1
+          fi
+
       - name: Check publication credentials
+        if: ${{ github.event_name == 'schedule' || !inputs.dry_run }}
         run: |
           if [ -z "$APT_TEST_TELEGRAM_BOT_TOKEN" ] || [ -z "$APT_TEST_TELEGRAM_CHAT_ID" ]; then
             echo "::error::Missing APT_TEST_TELEGRAM_BOT_TOKEN or APT_TEST_TELEGRAM_CHAT_ID repository secret"
             exit 1
           fi
 
-      - name: Seed publication state from committed index
+      - name: Sync the publisher branch before publishing
+        if: ${{ github.event_name == 'schedule' || !inputs.dry_run }}
         run: |
-          mkdir -p /tmp/apt-cron-state
-          python3 publication_state.py \
-            --index public/index.json \
-            --state "$APT_STATE_PATH"
+          # A queued run must not seed from the commit it was queued on: another run may have
+          # committed newer delivery progress since. Runs are serialized, so the branch tip is
+          # authoritative once the concurrency slot is held.
+          git fetch --no-tags --depth=1 origin "$GITHUB_REF_NAME"
+          git reset --hard FETCH_HEAD
+
+      - name: Seed publication state
+        run: |
+          # A dry run is report-only: it seeds a scratch state and never touches delivery state.
+          state_path="$APT_STATE_PATH"
+          if [ "$DRY_RUN" = "true" ]; then
+            state_path="$RUNNER_TEMP/apt-cron-dry-run/notices.json"
+            echo "APT_STATE_PATH=$state_path" >> "$GITHUB_ENV"
+          fi
+          mkdir -p "$(dirname "$state_path")" "$RUNNER_TEMP/apt-cron-report"
+          if [ "$BACKFILL" = "true" ]; then
+            python3 publication_state.py --backfill --telegram-index public/telegram-index.json --state "$state_path"
+          else
+            python3 publication_state.py --index public/index.json --telegram-index public/telegram-index.json --state "$state_path"
+          fi
 
       - name: Copy previous index
+        if: ${{ github.event_name == 'schedule' || !inputs.backfill }}
         run: |
           mkdir -p "$RUNNER_TEMP/apt-cron-report"
           cp public/index.json "$RUNNER_TEMP/apt-cron-report/index-before.json"
 
-      - name: Publish current acts
-        env:
-          DRY_RUN: ${{ github.event.inputs.dry_run }}
+      - name: Publish current acts or archive
         run: |
-          if [ "$DRY_RUN" = "true" ]; then
+          if [ "$BACKFILL" = "true" ]; then
+            if [ "$DRY_RUN" = "true" ]; then
+              python3 apt_cron.py --backfill --dry-run > "$RUNNER_TEMP/apt-cron-report/stats.json"
+            else
+              python3 apt_cron.py --backfill > "$RUNNER_TEMP/apt-cron-report/stats.json"
+            fi
+          elif [ "$DRY_RUN" = "true" ]; then
             python3 apt_cron.py --dry-run > "$RUNNER_TEMP/apt-cron-report/stats.json"
           else
             python3 apt_cron.py > "$RUNNER_TEMP/apt-cron-report/stats.json"
           fi
 
+      - name: Export Telegram message index
+        if: ${{ always() && (github.event_name == 'schedule' || !inputs.dry_run) }}
+        run: |
+          if [ -f "$APT_STATE_PATH" ]; then
+            python3 publication_state.py --state "$APT_STATE_PATH" --export-telegram-index public/telegram-index.json
+          fi
+
+      - name: Build archive backfill report
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.backfill }}
+        run: |
+          if [ ! -f "$RUNNER_TEMP/apt-cron-report/stats.json" ]; then
+            echo "Archive run produced no statistics; inspect the preceding step." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          python3 - "$RUNNER_TEMP/apt-cron-report/stats.json" "$DRY_RUN" <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, sys
+          stats = json.load(open(sys.argv[1], encoding="utf-8"))
+          dry_run = sys.argv[2] == "true"
+          label = "Archive preview only; nothing was sent." if dry_run else "Archive publication run."
+          print(f"## {label}")
+          print(f"- Archive notices: {stats['notices']}")
+          print(f"- Notice messages eligible: {stats['published']}")
+          if "pending_documents" in stats:
+              print(f"- Pending document uploads: {stats['pending_documents']}")
+          print(f"- Attachment errors: {stats.get('attachment_errors', 0)}")
+          print(f"- Document errors: {stats.get('document_errors', 0)}")
+          PY
+
       - name: Build hourly and daily reports
+        if: ${{ github.event_name == 'schedule' || !inputs.backfill }}
         run: |
           day=$(date +%F)
           hour=$(date +%H%M)
@@ -85,10 +157,11 @@ jobs:
           cat reports/latest.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Commit reports and index
+        if: ${{ always() && (github.event_name == 'schedule' || !inputs.dry_run) }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- reports public/index.json public/index.md public/index.html
+          git add -A -- reports public
           if git diff --cached --quiet; then
             echo "reports and index unchanged"
             exit 0
@@ -97,7 +170,7 @@ jobs:
           git push
 
       - name: Publish status comment
-        if: always()
+        if: ${{ always() && (github.event_name == 'schedule' || !inputs.dry_run) }}
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
