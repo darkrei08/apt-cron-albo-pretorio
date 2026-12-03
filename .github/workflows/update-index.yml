@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: Run without publishing to Telegram
+        description: Report eligible notices without publishing to Telegram
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: write
@@ -20,14 +20,15 @@ concurrency:
 
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       TZ: Europe/Rome
       APT_TELEGRAM_PROFILE: test
-      APT_TEST_TELEGRAM_BOT_TOKEN: ${{ secrets.APT_TEST_TELEGRAM_BOT_TOKEN }}
-      APT_TEST_TELEGRAM_CHAT_ID: ${{ secrets.APT_TEST_TELEGRAM_CHAT_ID }}
+      APT_TEST_TELEGRAM_BOT_TOKEN: ${{ (github.event_name == 'schedule' || !inputs.dry_run) && secrets.APT_TEST_TELEGRAM_BOT_TOKEN || '' }}
+      APT_TEST_TELEGRAM_CHAT_ID: ${{ (github.event_name == 'schedule' || !inputs.dry_run) && secrets.APT_TEST_TELEGRAM_CHAT_ID || '' }}
       APT_STATE_PATH: /tmp/apt-cron-state/notices.json
       APT_INDEX_DIR: public
+      DRY_RUN: ${{ inputs.dry_run }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -38,18 +39,32 @@ jobs:
           python-version: "3.11"
 
       - name: Check publication credentials
+        if: ${{ github.event_name == 'schedule' || !inputs.dry_run }}
         run: |
           if [ -z "$APT_TEST_TELEGRAM_BOT_TOKEN" ] || [ -z "$APT_TEST_TELEGRAM_CHAT_ID" ]; then
             echo "::error::Missing APT_TEST_TELEGRAM_BOT_TOKEN or APT_TEST_TELEGRAM_CHAT_ID repository secret"
             exit 1
           fi
 
-      - name: Seed publication state from committed index
+      - name: Sync the publisher branch before publishing
+        if: ${{ github.event_name == 'schedule' || !inputs.dry_run }}
         run: |
-          mkdir -p /tmp/apt-cron-state
-          python3 publication_state.py \
-            --index public/index.json \
-            --state "$APT_STATE_PATH"
+          # A queued run must not seed from the commit it was queued on: another run may have
+          # committed newer delivery progress since. Runs are serialized, so the branch tip is
+          # authoritative once the concurrency slot is held.
+          git fetch --no-tags --depth=1 origin "$GITHUB_REF_NAME"
+          git reset --hard FETCH_HEAD
+
+      - name: Seed publication state
+        run: |
+          # A dry run is report-only: it seeds a scratch state and never touches delivery state.
+          state_path="$APT_STATE_PATH"
+          if [ "$DRY_RUN" = "true" ]; then
+            state_path="$RUNNER_TEMP/apt-cron-dry-run/notices.json"
+            echo "APT_STATE_PATH=$state_path" >> "$GITHUB_ENV"
+          fi
+          mkdir -p "$(dirname "$state_path")" "$RUNNER_TEMP/apt-cron-report"
+          python3 publication_state.py --index public/index.json --telegram-index public/telegram-index.json --state "$state_path"
 
       - name: Copy previous index
         run: |
@@ -57,13 +72,18 @@ jobs:
           cp public/index.json "$RUNNER_TEMP/apt-cron-report/index-before.json"
 
       - name: Publish current acts
-        env:
-          DRY_RUN: ${{ github.event.inputs.dry_run }}
         run: |
           if [ "$DRY_RUN" = "true" ]; then
             python3 apt_cron.py --dry-run > "$RUNNER_TEMP/apt-cron-report/stats.json"
           else
             python3 apt_cron.py > "$RUNNER_TEMP/apt-cron-report/stats.json"
+          fi
+
+      - name: Export Telegram message index
+        if: ${{ always() && (github.event_name == 'schedule' || !inputs.dry_run) }}
+        run: |
+          if [ -f "$APT_STATE_PATH" ]; then
+            python3 publication_state.py --state "$APT_STATE_PATH" --export-telegram-index public/telegram-index.json
           fi
 
       - name: Build hourly and daily reports
@@ -85,10 +105,11 @@ jobs:
           cat reports/latest.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Commit reports and index
+        if: ${{ always() && (github.event_name == 'schedule' || !inputs.dry_run) }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- reports public/index.json public/index.md public/index.html
+          git add -A -- reports public
           if git diff --cached --quiet; then
             echo "reports and index unchanged"
             exit 0

@@ -21,15 +21,14 @@ The repository has no withdrawal or retention mechanism. What it does have:
   (`apt_cron.py:278-281`). A notice that leaves the source page disappears from the index on the
   next refresh, but its Telegram message, its `sent_documents` entry and every previously committed
   `public/index.*` snapshot remain.
-- **Message identity is thrown away.** `publish_message` and `publish_document` return
-  `response["result"]` (`apt_cron.py:323-328`, `apt_cron.py:161-169`), and `run_once` discards both
-  return values (`apt_cron.py:297-317`). Without storing `message_id`, a later edit or delete of a
-  published message requires manual work in the Telegram client.
+- **Message identity was thrown away.** `publish_message` and `publish_document` return Telegram
+  results, but the original state discarded their `message_id` values. Historical Telegram message
+  IDs are not recoverable from the Bot API and are not inferred by this decision.
 - **Removal is delegated to the operator.** `README.md:102` makes the operator responsible for
   answering data-rights requests, with no procedure attached.
 
-This ADR fixes the *structure* of the policy. It does not implement deletion, and no runtime
-behavior changes here.
+This ADR records the current retention and deletion policy. It does not implement deletion; message
+identity is recorded separately in the generated Telegram cross-index.
 
 Operator decisions are recorded below.
 
@@ -45,16 +44,17 @@ Operator decisions are recorded below.
    (`APT_STATE_PATH`) remains only the documented re-seed path, not a retention mechanism.
 3. **Retention of published messages.** Accepted: messages stay in the channel indefinitely as the
    publishing record. Withdrawal is triggered by the source, not by age, and requires no action.
-4. **Index retention.** Accepted: indefinite. The index is regenerated and published on GitHub every
-   hour by `.github/workflows/update-index.yml`, which commits only changed `public/index.*`; Git
-   history keeps every published state, so a notice that leaves the source page stays visible in
-   earlier commits and disappears from the current files.
+4. **Index retention.** Accepted: indefinite. The hourly workflow commits changed `public/index.*`
+   files and `public/telegram-index.json`; Git history keeps each generated snapshot.
 5. **Rights-request owner and service level.** Accepted: the repository operator answers data-rights
    requests within five working days and keeps a written record of each answer. No removal procedure
    is implemented, consistent with item 1.
-6. **What must be recorded to make withdrawals auditable.** Accepted: no `message_id` is stored. The
-   chat itself is the permanent record, so deletion is not part of this workflow and no state schema
-   change is needed.
+6. **Telegram message identity.** Accepted: each successful text and PDF send stores its numeric
+   Telegram `message_id` in `public/telegram-index.json`, keyed by Notice identity and Notice
+   fingerprint. A send is indexed under the fingerprint of the run that made it: a later text version
+   opens a new record and never inherits the PDF IDs of an earlier one. The generated index contains
+   no token or `chat_id`. Historic messages without stored IDs remain unknown and are not presented as
+   reconciled.
 
 ## Consequences
 
@@ -63,11 +63,13 @@ Operator decisions are recorded below.
 - Because `sent_documents` never prunes, a PDF URL is sent at most once for the whole life of the
   state file (`apt_cron.py:308-310`); any future pruning rule must be justified against that
   guarantee, which is why item 2 keeps retention indefinite.
-- The committed index makes the repository a publication surface whose history is not removable by a
-  normal commit: dropping a notice from `public/index.*` leaves it in earlier commits (ADR 0005 item
-  2). Indefinite index retention accepts that trade-off.
-- Not storing `message_id` (item 6) keeps the state schema and publish path unchanged; the chat
-  history is the audit trail by decision.
+- The committed indexes make the repository a publication surface whose history is not removable by
+  a normal commit: dropping a notice from `public/index.*` or a message reference from
+  `public/telegram-index.json` leaves it in earlier commits (ADR 0005 item 2). Indefinite index
+  retention accepts that trade-off.
+- The cross-index provides message references only for sends after its introduction. It does not
+  reconstruct historical IDs; a future channel change also requires a deliberate ledger reset or
+  migration before backfill.
 - Deleting `APT_STATE_PATH` remains the documented re-seed path (ADR 0001) and is *not* a retention
   mechanism: it suppresses publishing for one run and forgets sent documents.
 
@@ -77,9 +79,9 @@ Operator decisions are recorded below.
   `write_index` `:190-240`, `enrich_notices` `:242-259`, `refresh_index` `:278-281`, `run_once`
   `:284-320`, success saves `:297-317`, state rebuild `:318-319`, `publish_document` return
   `:161-169`, `publish_message` return `:323-328`.
-- `tests/test_apt_cron.py`: `test_pdf_is_not_sent_again_when_notice_changes_again`,
-  `test_state_round_trip_in_temporary_directory`, `test_migrates_legacy_state_without_losing_fingerprints`
-  — none exercise deletion or retention.
+- `tests/test_apt_cron.py` covers message-ID capture and incremental delivery; `tests/test_publication_state.py`
+  covers export and resume from the generated Telegram index. These tests do not exercise channel deletion
+  or retention.
 - `README.md:98` (what state contains), `:102` (operator responsibility and no automated
   withdrawal), `:85-88` (hourly index commit).
 - `.github/workflows/update-index.yml` (hourly refresh that commits `public/index.*`).

@@ -2,7 +2,7 @@
 
 Publishes new and changed notices from the official APT Basilicata public notices register to a Telegram channel, and keeps a public index of the current notices published from this repository. The job uses only Python's standard library and calls no LLM.
 
-The repository owns two publication surfaces: the Telegram destination and the committed `public/index.*` files. It does not archive official documents, delete channel messages, or send anything unless a publication command is run.
+The repository publishes notices to two surfaces: the Telegram Destination and the committed `public/index.*`. It also keeps `public/telegram-index.json`, a cross-index of successful Telegram message IDs by notice and fingerprint. It does not archive official documents or delete channel messages; Telegram sends occur only through an explicit publication command or the scheduled GitHub Action.
 
 GitHub CI/CD and publication instructions are in [docs/ci-cd.md](docs/ci-cd.md). The machine-readable CLI contract is in [docs/cli-contract.md](docs/cli-contract.md) and [docs/validation/cli-contract.json](docs/validation/cli-contract.json). Source-backed evidence for the external tooling decision is in [docs/validation/external-tooling-evidence.md](docs/validation/external-tooling-evidence.md). Local n8n automation is described in [docs/automation/n8n.md](docs/automation/n8n.md). The Wayfinder map is [APT public notices crawler and notification plan](https://github.com/darkrei08/apt-cron-albo-pretorio/issues/1). It records the operator decisions and the linked ticket graph. The current dependency order is in [docs/wayfinder-execution-order.md](docs/wayfinder-execution-order.md). Decision records are in [docs/adr/](docs/adr/), and the historical Telegram validation checklist is in [docs/validation/telegram-private-channel.md](docs/validation/telegram-private-channel.md). The operator-only protected-host checklist is in [docs/operations/operator-handoff.md](docs/operations/operator-handoff.md).
 
@@ -13,9 +13,10 @@ GitHub CI/CD and publication instructions are in [docs/ci-cd.md](docs/ci-cd.md).
 3. Reads the official published PDF and every downloadable attachment link from the source attachment endpoint and caches them in local state.
 4. Compares SHA-256 fingerprints with local state.
 5. Sends a short Telegram HTML message with the official links, then uploads the published PDF and every downloadable attachment for new or changed notices: the bytes are fetched into memory and posted in multipart `sendDocument` bodies, bounded at 50 MB and never written to disk. Each document URL is sent once; the caption identifies the act number and year.
-6. Regenerates `public/index.json`, `public/index.md` and `public/index.html` from the same published fields.
-7. Saves state incrementally after each successful message and document, and commits a notice fingerprint only after all its documents have uploaded.
-8. A scheduled GitHub Actions workflow publishes new and changed acts hourly, regenerates the index, writes hourly and daily Markdown reports, and commits generated files.
+6. Saves each successful Telegram `message_id` with its notice identity and fingerprint; the GitHub Action exports the message and PDF references to `public/telegram-index.json`. Historical messages without saved IDs remain unknown.
+7. Regenerates `public/index.json`, `public/index.md` and `public/index.html` from the same published fields.
+8. Saves state incrementally after each successful message and document, and commits a notice fingerprint only after all its documents have uploaded.
+9. The hourly GitHub Action publishes new and changed notices, writes hourly and daily reports, and commits generated files.
 
 Messages are always published oldest to newest, so within one run the newest act is the last message in
 the chat. The index keeps the source order, newest first.
@@ -32,9 +33,9 @@ quote lines for pathological input. When the
 source has no expiry date, the quote uses the tested Italian unknown-expiry marker. Every dynamic value is HTML-escaped, and the rendered HTML is bounded to 4096
 characters.
 
-The first run seeds state from the current source without publishing. This avoids an initial channel flood.
+The first scheduled run seeds notice state from the current source without publishing. This avoids an initial channel flood. Scheduled seeding treats index membership as sent, except where `public/telegram-index.json` already proves a newer text delivery: a run that sent an updated notice and then failed before rebuilding the index does not resend that text. For a notice the Telegram index already tracks, its recorded PDFs are the delivery evidence: a URL it does not record stays pending and is retried, even if `public/index.json` was already rebuilt. The manual Action's dry-run reports eligible notices without sending them or committing delivery state: it seeds a scratch state under the runner temp directory, so `APT_STATE_PATH` is never created or modified by a dry run.
 
-State tracks the fingerprint of the last sent text message separately from the notice fingerprint. If a run stops after the message, the next unchanged run uploads only the missing document URLs and sends no second message. A legacy state seeds that sent-message fingerprint only for notices whose document was already uploaded, so migration does not duplicate text messages or upload documents for acts that were only seeded.
+State tracks the fingerprint of the last sent text message separately from the notice fingerprint. If a run stops after the message, the next unchanged run uploads only the missing document URLs and sends no second message. A legacy state seeds that sent-message fingerprint only for notices whose document was already uploaded, so migration does not duplicate text messages or upload documents for acts that were only seeded. A text change opens a new fingerprint record, while each PDF `message_id` stays under the fingerprint whose run uploaded it, so the cross-index never reattributes an earlier document to a later text version.
 
 Fingerprints cover every published field, so a deploy that changes the field set changes every fingerprint. Move or delete `APT_STATE_PATH` once before the first run after such a change; otherwise that run publishes every current notice as an update.
 
@@ -69,7 +70,7 @@ No third-party Python package is required.
 | `APT_DETAIL_BASE` | no | `https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio` | Base URL used to build official detail links |
 | `APT_ATTACHMENTS_BASE` | no | `https://siopi.publisys.it/kapi-aptbasilicata/api/pap/files` | Base URL for official PDF and attachment link lookup |
 | `APT_INDEX_DIR` | no | `public` | Directory receiving generated index files |
-| `APT_STATE_PATH` | no | `state/notices.json` | File holding fingerprints, cached document links and sent document URLs |
+| `APT_STATE_PATH` | no | `state/notices.json` | File holding fingerprints, cached document links, sent document URLs and Telegram message IDs |
 | `APT_ENV_FILE` | no | `.env` in the repository root | Alternative `KEY=VALUE` file loaded before any setting |
 
 The generated `state/` directory and Telegram credentials are not committed.
@@ -206,9 +207,14 @@ or chat values to a shell command, crontab or commit.
 
 The hourly `.github/workflows/update-index.yml` workflow publishes new or changed acts and refreshes
 the generated index. It uses the protected `APT_TEST_TELEGRAM_*` repository secrets with the `test`
-profile; ADR 0014 classifies those values as production Destination-channel credentials. Each run
-seeds runner-local state from the committed `public/index.json`, calls `apt_cron.py`, writes an hourly Markdown report and a daily Markdown report, and commits `public/index.*` and `reports/**/*.md` with the repository `GITHUB_TOKEN`. Runtime state is never committed.
-The job summary shows the check time in `Europe/Rome`, the outcome and the same counts as the report.
+profile; ADR 0014 classifies those values as production Destination-channel credentials. Live runs
+first resync the checkout to the publisher branch tip after taking the `publish-acts` concurrency slot,
+so a run queued behind another publisher seeds from the committed delivery progress instead of the
+commit it was queued on. Scheduled runs seed state from `public/index.json` and
+`public/telegram-index.json`. Successful Telegram IDs are
+exported to `public/telegram-index.json`, including partial progress after a failed run, and the Action
+commits `public/`, reports and the cross-index with the repository `GITHUB_TOKEN`. Runtime notice state
+is never committed. The job summary shows the check time in `Europe/Rome` and the run outcome.
 
 To check whether a local dry run would send anything, convert its JSON output to a readable report:
 
@@ -230,7 +236,7 @@ scheduled result.
 
 **When:** once per invocation. The intended schedule is hourly, but scheduling is the operator's choice and is not performed by the script.
 
-**Where it is saved:** raw responses and document bytes stay in memory. SHA-256 fingerprints, cached official document URLs and URLs already sent to Telegram are written to `APT_STATE_PATH` (`state/notices.json` by default). Generated public index files are written to `APT_INDEX_DIR` (`public/` by default) and are committed to this repository by the hourly workflow, so the repository and any hosting of it are a publication surface. No document bytes are written. The field allowlist publishes every public field of an act, so the free-text fields (`Titolo`, `Categoria`, `Settore`, `Proponente`, `Autorita mittente`, notes) are published text; it excludes only the internal account, login, audit and remaining responsible-person keys listed above.
+**Where it is saved:** raw responses and document bytes stay in memory. SHA-256 fingerprints, cached official document URLs, sent URLs and Telegram message IDs are written to runner-local `APT_STATE_PATH` (`state/notices.json` by default). The workflow exports numeric message references, keyed by Notice identity and fingerprint, to `public/telegram-index.json`; it never includes the configured token or `chat_id`. Generated public index files are committed by GitHub Actions and published by GitHub Pages. No document bytes are written. The field allowlist publishes every public field of a notice, so free-text fields are published text; it excludes only the internal account, login, audit and remaining responsible-person keys listed above.
 
 **What the project does:** reads public metadata and official document links, publishes a short message followed by the published PDF and every downloadable attachment, records fingerprints and sent URLs, and regenerates the published index from the same allowed fields. It does not copy official documents into the repository or into a local archive.
 
