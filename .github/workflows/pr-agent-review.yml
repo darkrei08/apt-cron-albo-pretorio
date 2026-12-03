@@ -15,16 +15,20 @@ permissions:
   issues: write
   pull-requests: write
 
+concurrency:
+  group: pr-agent-${{ github.event.pull_request.number || inputs.pr_number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   review:
-    if: github.event_name == 'workflow_dispatch' || github.event.sender.type != 'Bot'
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.sender.type != 'Bot')
     runs-on: [self-hosted, pr-agent]
     steps:
       - name: Run PR-Agent
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OPENAI_KEY: ${{ secrets.PR_AGENT_API_KEY }}
-          PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number || 39 }}
+          PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number }}
         run: |
           set -euo pipefail
           [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
