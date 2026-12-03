@@ -10,6 +10,7 @@ from unittest import mock
 from urllib.error import HTTPError, URLError
 
 import apt_cron
+import publication_state
 
 
 FIXTURE = Path(__file__).parent / "fixtures" / "source_response.json"
@@ -829,6 +830,54 @@ class FailingArchiveDocumentTransport(SequenceTransport):
         return super().send_document(url, fields, filename, content)
 
 
+class FailingTextTransport(MessageIdSequenceTransport):
+    def __init__(self, source_response, failing_title):
+        super().__init__(source_response)
+        self.failing_title = failing_title
+
+    def request(self, method, url, payload=None):
+        if "sendMessage" in url and self.failing_title in (payload or {}).get("text", ""):
+            raise RuntimeError("temporary telegram failure")
+        return super().request(method, url, payload)
+
+
+class NoticeAttachmentsTransport(MessageIdSequenceTransport):
+    def __init__(self, source_response, attachments, failing_filename=None):
+        super().__init__(source_response)
+        self.attachments = attachments
+        self.failing_filename = failing_filename
+
+    def request(self, method, url, payload=None):
+        if "/api/pap/files/" in url:
+            self.calls.append({"method": method, "url": url, "payload": None})
+            return self.attachments
+        return super().request(method, url, payload)
+
+    def send_document(self, url, fields, filename, content):
+        if filename == self.failing_filename:
+            raise RuntimeError("temporary document failure")
+        return super().send_document(url, fields, filename, content)
+
+
+NOTICE_DOCUMENT = "https://example.test/doc.pdf"
+NOTICE_ATTACHMENT = "https://example.test/allegato.pdf"
+
+
+def notice_attachments():
+    return {
+        "error": False,
+        "results": [
+            {
+                "documentoUnico": {
+                    "mimeType": "application/pdf",
+                    "downloadUrl": NOTICE_DOCUMENT,
+                },
+                "files": [{"downloadUrl": NOTICE_ATTACHMENT}],
+            }
+        ],
+    }
+
+
 def run_config(state_path):
     return {
         "source_url": "https://example.test/filter",
@@ -939,7 +988,6 @@ class RunOnceTest(unittest.TestCase):
             transport.calls.clear()
             config["dry_run"] = True
             response["results"][0]["cntTitle"] = "Titolo aggiornato"
-
             stats = apt_cron.run_once(transport, config)
 
             self.assertEqual(stats, {"notices": 2, "published": 1, "dry_run": True})
@@ -1274,6 +1322,90 @@ class BackfillTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertFalse(index_exists)
         self.assertEqual(json.loads(stdout.getvalue())["published"], 2)
+
+
+class ReseedFromCommittedIndexesTest(unittest.TestCase):
+    def test_reseed_from_stale_index_and_newer_text_delivery_does_not_resend_text(self):
+        response = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        response["totalPages"] = 1
+        with tempfile.TemporaryDirectory() as directory:
+            config = run_config(Path(directory) / "state.json")
+            # The first scheduled run seeds notice state and the generated index without sending.
+            apt_cron.run_once(MessageIdSequenceTransport(response), config)
+            index_path = Path(config["index_dir"]) / "index.json"
+            stale_index = json.loads(index_path.read_text(encoding="utf-8"))
+
+            self.assertEqual(apt_cron.notice_key(response["results"][1]), "791960")
+            response["results"][1]["cntTitle"] = "Titolo aggiornato primo"
+            response["results"][0]["cntTitle"] = "Titolo aggiornato secondo"
+            # One changed notice is published, the next send fails before the index is rebuilt.
+            with self.assertRaises(RuntimeError):
+                apt_cron.run_once(
+                    FailingTextTransport(response, "Titolo aggiornato secondo"), config
+                )
+            self.assertEqual(json.loads(index_path.read_text(encoding="utf-8")), stale_index)
+
+            # The workflow still exports the delivery it made, and the next runner reseeds from
+            # the stale generated index plus that Telegram index.
+            telegram_index_path = Path(directory) / "public" / "telegram-index.json"
+            publication_state.write_telegram_index(
+                telegram_index_path, apt_cron.load_state(config["state_path"])
+            )
+            ledger = json.loads(telegram_index_path.read_text(encoding="utf-8"))
+            apt_cron.save_state(
+                config["state_path"], publication_state.state_from_index(stale_index, ledger)
+            )
+            retry_transport = MessageIdSequenceTransport(response)
+
+            stats = apt_cron.run_once(retry_transport, config)
+
+        sent_texts = [
+            call["payload"]["text"]
+            for call in retry_transport.calls
+            if "sendMessage" in call["url"]
+        ]
+        self.assertFalse([text for text in sent_texts if "Titolo aggiornato primo" in text])
+        self.assertEqual(["Titolo aggiornato secondo" in text for text in sent_texts], [True])
+        self.assertEqual(stats["published"], 1)
+
+    def test_scheduled_reseed_retries_only_the_pdf_that_failed(self):
+        response = {"results": [archive_item(900001, "2026-11-25", 300)], "totalPages": 1}
+        with tempfile.TemporaryDirectory() as directory:
+            config = run_config(Path(directory) / "state.json")
+            state = apt_cron.empty_state()
+            state["notices"] = {"900001": "stale-fingerprint"}
+            apt_cron.save_state(config["state_path"], state)
+
+            # The text and one PDF are delivered; the second PDF fails, yet the run still
+            # rewrites the generated index before exporting its delivery progress.
+            first = apt_cron.run_once(
+                NoticeAttachmentsTransport(response, notice_attachments(), "allegato.pdf"),
+                config,
+            )
+            index_path = Path(config["index_dir"]) / "index.json"
+            index = json.loads(index_path.read_text(encoding="utf-8"))
+            ledger_path = Path(config["index_dir"]) / "telegram-index.json"
+            publication_state.write_telegram_index(
+                ledger_path, apt_cron.load_state(config["state_path"])
+            )
+            apt_cron.save_state(
+                config["state_path"],
+                publication_state.state_from_index(
+                    index, json.loads(ledger_path.read_text(encoding="utf-8"))
+                ),
+            )
+            retry = NoticeAttachmentsTransport(response, notice_attachments())
+
+            retry_stats = apt_cron.run_once(retry, config)
+
+        self.assertEqual(first["document_errors"], 1)
+        telegram_calls = [call for call in retry.calls if "api.telegram.org" in call["url"]]
+        self.assertFalse([call for call in telegram_calls if "sendMessage" in call["url"]])
+        self.assertEqual(
+            [call["filename"] for call in telegram_calls if "sendDocument" in call["url"]],
+            ["allegato.pdf"],
+        )
+        self.assertEqual(retry_stats["published"], 0)
 
 
 class TelegramMessageIdTest(unittest.TestCase):

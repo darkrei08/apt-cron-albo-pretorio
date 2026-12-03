@@ -28,6 +28,10 @@ _Avoid_: hash, checksum, revision
 The durable record of Notice fingerprints, cached PDF links and PDF links already delivered. It is the only memory of past publications.
 _Avoid_: cache, database, log
 
+**Telegram message cross-index**:
+The generated mapping from Notice identity and fingerprint to the Telegram message IDs for its text and delivered PDFs. It does not contain the configured `chat_id` and does not reconstruct historical message IDs.
+_Avoid_: chat history, runtime state, Telegram archive
+
 **PDF link**:
 An official source URL for a PDF that belongs to a Public notice. The project publishes the URL and does not keep the PDF file.
 _Avoid_: attachment, document blob, file
