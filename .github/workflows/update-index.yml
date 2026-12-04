@@ -119,11 +119,12 @@ jobs:
       - name: Build archive backfill report
         if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.backfill }}
         run: |
+          report="$RUNNER_TEMP/apt-cron-report/archive-report.md"
           if [ ! -f "$RUNNER_TEMP/apt-cron-report/stats.json" ]; then
-            echo "Archive run produced no statistics; inspect the preceding step." >> "$GITHUB_STEP_SUMMARY"
+            echo "Archive run produced no statistics; inspect the preceding step." | tee "$report" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          python3 - "$RUNNER_TEMP/apt-cron-report/stats.json" "$DRY_RUN" <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          python3 - "$RUNNER_TEMP/apt-cron-report/stats.json" "$DRY_RUN" > "$report" <<'PY'
           import json, sys
           stats = json.load(open(sys.argv[1], encoding="utf-8"))
           dry_run = sys.argv[2] == "true"
@@ -136,6 +137,17 @@ jobs:
           print(f"- Attachment errors: {stats.get('attachment_errors', 0)}")
           print(f"- Document errors: {stats.get('document_errors', 0)}")
           PY
+          cat "$report" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload archive backfill report
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.backfill && inputs.dry_run }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: archive-backfill-report-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/apt-cron-report/archive-report.md
+            ${{ runner.temp }}/apt-cron-report/stats.json
+          if-no-files-found: warn
 
       - name: Build hourly and daily reports
         if: ${{ github.event_name == 'schedule' || !inputs.backfill }}
