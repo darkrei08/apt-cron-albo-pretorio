@@ -64,6 +64,14 @@ class ActionsSolePublisherTest(unittest.TestCase):
         workflow = self.read(".github/workflows/update-index.yml")
         self.assertIn("- Pending document uploads:", workflow)
 
+    def test_dry_run_uploads_a_downloadable_archive_report(self):
+        workflow = self.read(".github/workflows/update-index.yml")
+        self.assertIn("archive-report.md", workflow)
+        self.assertIn("stats.json", workflow)
+        self.assertIn("actions/upload-artifact@v4", workflow)
+        self.assertIn("name: archive-backfill-report-${{ github.run_id }}", workflow)
+        self.assertIn("inputs.dry_run", workflow)
+
     def test_telegram_index_triggers_pages_deployment(self):
         workflow = self.read(".github/workflows/pages.yml")
         self.assertIn("public/telegram-index.json", workflow)
