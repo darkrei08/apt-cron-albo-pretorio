@@ -126,6 +126,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Seed or export Telegram publication state")
     parser.add_argument("--index", help="Generated notice index JSON")
     parser.add_argument("--telegram-index", help="Telegram message index JSON")
+    parser.add_argument("--backfill", action="store_true", help="Seed from Telegram delivery history only")
     parser.add_argument("--state", required=True, help="State JSON path")
     parser.add_argument("--export-telegram-index", help="Export Telegram delivery history to this JSON path")
     args = parser.parse_args(argv)
@@ -136,13 +137,16 @@ def main(argv=None):
                 raise RuntimeError("publication state does not exist")
             write_telegram_index(args.export_telegram_index, state)
             return 0
-        if not args.index:
-            parser.error("--index is required unless --export-telegram-index is used")
         telegram_index = None
         if args.telegram_index and Path(args.telegram_index).exists():
             telegram_index = json.loads(Path(args.telegram_index).read_text(encoding="utf-8"))
-        index = json.loads(Path(args.index).read_text(encoding="utf-8"))
-        state = state_from_index(index, telegram_index)
+        if args.backfill:
+            state = state_from_telegram_index(telegram_index)
+        else:
+            if not args.index:
+                parser.error("--index is required unless --backfill is used")
+            index = json.loads(Path(args.index).read_text(encoding="utf-8"))
+            state = state_from_index(index, telegram_index)
         apt_cron.save_state(args.state, state)
     except Exception as error:
         print(f"error: {error}", file=sys.stderr)
