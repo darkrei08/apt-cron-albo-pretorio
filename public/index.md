@@ -1,5 +1,31 @@
 # APT Basilicata public notices index
 
+- 2026-12-04 - Approvazione schema di Accordo di collaborazione ex art. 15 della L. 241/1990 tra l’APT Basilicata e il Comune di Venosa per la realizzazione del progetto “Venosa celebra Orazio – Carpe Diem tra ViaAppia e Aglianico del Vulture” (5 – 8 dicembre 2026).
+
+  - Atto: 257/2026
+  - ID: 797505
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2026-12-19
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 797505
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-03
+  - Data numero PAP: 2026-12-04
+  - Ora numero PAP: 08:46:46
+  - Data numero RPAP: 2026-12-04
+  - Ora numero RPAP: 08:27:15
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 256
+  - Numero RPAP: 257
+  - Responsabile: LOTITO MARIA TERESA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/797505/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/797505)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/797505/6b126f0a9c31ea6657b70e02/Del.n.256_Approvazione_Accordo_coll._APT_e_Comune_di_Venosa_Venosa_celebra_Orazio_signed.pdf)
 - 2026-12-02 - D.G.R. 423/2025 - "P.A.R.T.I. Basilicata! Piano di Azione per la Ripresa del Turismo in Basilicata" biennio 2025 - 2026 [Azione 1.2 - Piano comunicazione rilancio e media planning] Affidamento servizio di diffusione dello spot "Basilicata Motherland. Patrimonio Vivo" nel periodo natalizio su Netflix.
   - Atto: 256/2026
   - ID: 796175
@@ -475,28 +501,3 @@
   - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/791821/dettaglio-pap)
   - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/791821)
   - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/791821/6b06b3060d3f8634ee0cdf8f/Del.n.237_Affidamento_servizio_di_stampa_guida_digitale.pdf)
-- 2026-11-23 - C.C.D.I. 2024. Liquidazione della retribuzione di risultato anno 2024 ai titolari di Elevata Qualificazione.
-  - Atto: 237/2026
-  - ID: 789545
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2026-12-09
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 789545
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-11-20
-  - Data numero PAP: 2026-11-23
-  - Ora numero PAP: 09:53:31
-  - Data numero RPAP: 2026-11-23
-  - Ora numero RPAP: 09:53:10
-  - Durata pubblicazione: 16
-  - Natura atto: 200152
-  - Numero documento di origine: 236
-  - Numero RPAP: 237
-  - Responsabile: SARLI MARGHERITA
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/789545/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/789545)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/789545/6b03ff04b5116f5f1d21692b/Del.n.236_Liquidazione_retribuzione_anno_2024_Elevata_Qualificazione.pdf)
