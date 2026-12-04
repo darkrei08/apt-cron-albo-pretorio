@@ -156,18 +156,18 @@ available, confirm the truncated caption is accepted.
 
 Result: HISTORICAL PASS for the plain-text run; the caption path is unchanged.
 
-## V7 — Message identifier decision
+## V7 — Message identifier index
 
-`publish_message` and `publish_document` return Telegram's `result` object, which contains
-`message_id`; `run_once` discards both. Nothing in `$APT_STATE_PATH`
-therefore identifies a published message.
+`publish_message` and `publish_document` return Telegram's `result` object, including `message_id`.
+The runtime records each successful text and PDF ID; GitHub Actions exports the future delivery map to
+`public/telegram-index.json` by notice identity and fingerprint. The public file contains no token or
+`chat_id`. Historic IDs were discarded and cannot be reconstructed from the Bot API.
 
-- **Store `message_id`?** Accepted decision: no. ADR 0004 keeps messages as the permanent record and
-  performs no deletion, so state does not need message identifiers.
-- Observation for the record: note whether the Telegram client shows any way to locate a message by
-  content if `message_id` were absent (search by title, by hashtag) and how reliable it is.
+- **Store `message_id`?** Accepted in ADR 0004: yes, in a separate generated delivery cross-index.
+- Do not infer historic IDs or delete Telegram messages as part of this change.
 
-Result: PASS (historical plain-text run; message identifiers are unused by design)
+Result: implementation and simulated resume covered by unit tests. Publication of this candidate's
+cross-index and live-channel verification are NOT RUN.
 
 ## V8 — Failure path
 
