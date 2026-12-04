@@ -1,0 +1,5476 @@
+{
+  "notices": {
+    "273658": [
+      {
+        "documents": [],
+        "fingerprint": "ea4007b624f6843e359e5d4b932943baf5c28fb719e13b8d7d21d52f9fd87819",
+        "text_message_id": 1622
+      }
+    ],
+    "273730": [
+      {
+        "documents": [],
+        "fingerprint": "1df6d67885e2ce010b53555bea9d5d96ab5e35f77f258e906a5fcfc1fdee7221",
+        "text_message_id": 1623
+      }
+    ],
+    "275938": [
+      {
+        "documents": [],
+        "fingerprint": "0b5f851044eeec94a8e31934ee93e56c598b657fc2a634410ec61617c5f9d0c5",
+        "text_message_id": 1624
+      }
+    ],
+    "278124": [
+      {
+        "documents": [],
+        "fingerprint": "7ec21545ff5360c9f4483b198a0a094bdd1106c2d86494da1bc392f2396eb4b2",
+        "text_message_id": 1625
+      }
+    ],
+    "278621": [
+      {
+        "documents": [],
+        "fingerprint": "fbf14017b76253f7bd478eea1ba534a62bebe060b8f4967ece9cdf35f5e9f558",
+        "text_message_id": 1617
+      }
+    ],
+    "278633": [
+      {
+        "documents": [],
+        "fingerprint": "4cf722b137463ae8b4469731e41919a82085204108dff23f2c0778e8bf6c8e3a",
+        "text_message_id": 1618
+      }
+    ],
+    "278678": [
+      {
+        "documents": [],
+        "fingerprint": "24e90dc48c14e0aa899b6918970f6667eb2768cc5e2b96ef717dee9f47dda45f",
+        "text_message_id": 1619
+      }
+    ],
+    "278719": [
+      {
+        "documents": [],
+        "fingerprint": "1e406a4d3ffcdcaf97d3e38f16688dcc261a5658e63c21394b497069c961d4b7",
+        "text_message_id": 1620
+      }
+    ],
+    "278721": [
+      {
+        "documents": [],
+        "fingerprint": "071be8569be33c0cc7a4b9d6896cf695c5908afaddba3873f83ca6c4c3a278ab",
+        "text_message_id": 1621
+      }
+    ],
+    "279946": [
+      {
+        "documents": [],
+        "fingerprint": "03cb4448ab7f0dc652f6e7b0d8c2c58c901341cb56c5fbd41b2b06c792c054ba",
+        "text_message_id": 1626
+      }
+    ],
+    "280293": [
+      {
+        "documents": [],
+        "fingerprint": "7cbdfe91749a3c815e55fa90e078cf1071c7c46c614208163533e4cae1f4ffaf",
+        "text_message_id": 1627
+      }
+    ],
+    "281077": [
+      {
+        "documents": [],
+        "fingerprint": "eee82f2957ac2ecb4f9548024adbc75038aaf121b25ea6d4c74bc3db8eafb6b0",
+        "text_message_id": 1628
+      }
+    ],
+    "282623": [
+      {
+        "documents": [],
+        "fingerprint": "50e6fc4b6c6c7bb1adbee1d88d520b9beca6d316dde5d0675b597ad080c471d3",
+        "text_message_id": 1629
+      }
+    ],
+    "283150": [
+      {
+        "documents": [],
+        "fingerprint": "4133ffed0d5f6f5c1216309d1b6c6b0d10d3897198dba4aff4794f9c4ba8af00",
+        "text_message_id": 1630
+      }
+    ],
+    "285296": [
+      {
+        "documents": [],
+        "fingerprint": "58a5c775936a9904eba18fcbc45836bf77dd82b87b2a1254e8a2fc9096ee40b5",
+        "text_message_id": 1631
+      }
+    ],
+    "285298": [
+      {
+        "documents": [],
+        "fingerprint": "cfb9d375c77d236bb67ffb73d036f31f01caf8d3a6de025fc833de702e28169b",
+        "text_message_id": 1632
+      }
+    ],
+    "285300": [
+      {
+        "documents": [],
+        "fingerprint": "b2320f1ac48a8a649537e1e940b9e39ed86cb52fc0e7cdd31e71a654afa25422",
+        "text_message_id": 1633
+      }
+    ],
+    "287762": [
+      {
+        "documents": [],
+        "fingerprint": "bf8313e2222b59075e464bed93447e45b8c8e0e362276565af91c33b910dde0f",
+        "text_message_id": 1634
+      }
+    ],
+    "287764": [
+      {
+        "documents": [],
+        "fingerprint": "45f16d356dae528eca7cefc0b4be79867486c7596d85d631443e110ac1f496b4",
+        "text_message_id": 1635
+      }
+    ],
+    "288394": [
+      {
+        "documents": [],
+        "fingerprint": "83d01d123acf6577748402cb9e2d8b0f5b4c4f05f5673f9a0332bf08203aec62",
+        "text_message_id": 1636
+      }
+    ],
+    "289075": [
+      {
+        "documents": [],
+        "fingerprint": "329159f051567b36e97096ba6d340c9d2c5f331024054c7b98c8a990fd4ed98b",
+        "text_message_id": 1637
+      }
+    ],
+    "290066": [
+      {
+        "documents": [],
+        "fingerprint": "d3ff11343fe06c3b57e1aeb026fe54c7c094d49d568219db7e4b9b431364f7fb",
+        "text_message_id": 1638
+      }
+    ],
+    "290068": [
+      {
+        "documents": [],
+        "fingerprint": "9567a65d82373b72a2555ba3b2f774e5ca1e0e7f0ef7bc1eb190792bff82755d",
+        "text_message_id": 1639
+      }
+    ],
+    "291511": [
+      {
+        "documents": [],
+        "fingerprint": "2c0b673ad763b2d3d6e3681da9b627dcbb8577abd8ba8c930038bae7d7f3d0b1",
+        "text_message_id": 1640
+      }
+    ],
+    "292085": [
+      {
+        "documents": [],
+        "fingerprint": "0d4f5e8c54d0f977328f697ac0f0fa463cd392f50b12ef0f8882a88705f24bda",
+        "text_message_id": 1641
+      }
+    ],
+    "292113": [
+      {
+        "documents": [],
+        "fingerprint": "4360ff6b6a1137e4f14bda0ae28694de9728bfb73d2fbcca61165919fdc763af",
+        "text_message_id": 1642
+      }
+    ],
+    "293547": [
+      {
+        "documents": [],
+        "fingerprint": "ad0a2cbab1ef97a89514f4cc5991e09b00e58b90079c5d8685c76c4defdcff4e",
+        "text_message_id": 1643
+      }
+    ],
+    "294029": [
+      {
+        "documents": [],
+        "fingerprint": "3957f75f5f1e62c40ca2fecd990b64f059ec8c70e6f78c94b485df481966e1b4",
+        "text_message_id": 1644
+      }
+    ],
+    "294350": [
+      {
+        "documents": [],
+        "fingerprint": "61945ecc168cec280c45935551c852e23069b92bac813f01f9172e28475bd198",
+        "text_message_id": 1645
+      }
+    ],
+    "296985": [
+      {
+        "documents": [],
+        "fingerprint": "6d18baa10d62dd1f3190bbf1b13717888566f0fa80978e6981b6e239f2f55016",
+        "text_message_id": 1646
+      }
+    ],
+    "296995": [
+      {
+        "documents": [],
+        "fingerprint": "2bb20a07c648261bdc433f1b8bf1c3565bac2d37b2703b92f426c03143ffaedc",
+        "text_message_id": 1647
+      }
+    ],
+    "297001": [
+      {
+        "documents": [],
+        "fingerprint": "9216926308f1509ce7a2debca39984bb0ab0c57fdcddb26440ed7d01840e4772",
+        "text_message_id": 1648
+      }
+    ],
+    "297015": [
+      {
+        "documents": [],
+        "fingerprint": "27e139a59fac8f59f8510ff537f41435676d052dff8037728d238043291e32c5",
+        "text_message_id": 1649
+      }
+    ],
+    "297025": [
+      {
+        "documents": [],
+        "fingerprint": "153c9e12b723943fa762c49323aaf23d9893687cb5c3081a7a950ee1e697d33d",
+        "text_message_id": 1650
+      }
+    ],
+    "298829": [
+      {
+        "documents": [],
+        "fingerprint": "244c1c8b3af0ecd39168270339929211f01780275b39994444796b7dd35676cb",
+        "text_message_id": 1651
+      }
+    ],
+    "299332": [
+      {
+        "documents": [],
+        "fingerprint": "e7f535d173f515771ae011bb443a6274635128fe19cdc302e2c6063b735040a1",
+        "text_message_id": 1652
+      }
+    ],
+    "299575": [
+      {
+        "documents": [],
+        "fingerprint": "5892a5308c82d0fa8ef46250a100e2e6622188e1d80a014ceb864281f6bf6201",
+        "text_message_id": 1653
+      }
+    ],
+    "301681": [
+      {
+        "documents": [],
+        "fingerprint": "6089fd3a87abf87015759f6a1d84055a20d425888c3c7efc6897b72ff5c9a48a",
+        "text_message_id": 1654
+      }
+    ],
+    "302197": [
+      {
+        "documents": [],
+        "fingerprint": "1734c5d3a592f21ab59eed791892184bd29c07ecfed0e0f9bc2f9715e7c08192",
+        "text_message_id": 1655
+      }
+    ],
+    "302966": [
+      {
+        "documents": [],
+        "fingerprint": "b4251ca5d67b0d8ea243923d711cf5ef04d22166f333cfc37843327abcf9cb53",
+        "text_message_id": 1656
+      }
+    ],
+    "306144": [
+      {
+        "documents": [],
+        "fingerprint": "4dc5b078a26e5b0e0922f109d123936616309551be897fd905394647e326b6e8",
+        "text_message_id": 1657
+      }
+    ],
+    "306146": [
+      {
+        "documents": [],
+        "fingerprint": "26747adb3af6d49c802de73b0dd345218ec97a37093537c8069aa14b85424b88",
+        "text_message_id": 1658
+      }
+    ],
+    "307393": [
+      {
+        "documents": [],
+        "fingerprint": "c244b4b641fcf2a21b17e6939e5d9d95df01bcd3e7d2b2b3608b56f5a46122f8",
+        "text_message_id": 1659
+      }
+    ],
+    "307405": [
+      {
+        "documents": [],
+        "fingerprint": "c2038614eb1e5af55638ff5845eecc10c72666b20d3caaf349d8c35465a05331",
+        "text_message_id": 1660
+      }
+    ],
+    "308586": [
+      {
+        "documents": [],
+        "fingerprint": "0ef97355ecdfe41c7351adf504c3402aae71041c15bea0adaa5d86797b31ffc0",
+        "text_message_id": 1661
+      }
+    ],
+    "308593": [
+      {
+        "documents": [],
+        "fingerprint": "2a0f417bd77a5a6bc7101f07c845770873b1b3144ba2da058a5cf4d7007554e1",
+        "text_message_id": 1662
+      }
+    ],
+    "308904": [
+      {
+        "documents": [],
+        "fingerprint": "62102e3823ddb577cbb35358b698e58a3309ee254fc52bc5d7c16cd5c9d9a545",
+        "text_message_id": 1663
+      }
+    ],
+    "310710": [
+      {
+        "documents": [],
+        "fingerprint": "f5075325f076089429f5e3bd176910b8ad79ea4a0bfa4998cd178e38fbeacbf1",
+        "text_message_id": 1664
+      }
+    ],
+    "310712": [
+      {
+        "documents": [],
+        "fingerprint": "576fa373f4e4216413a21b88b5fb003e03e9215af08c7f5a990fdbd442270e12",
+        "text_message_id": 1665
+      }
+    ],
+    "313016": [
+      {
+        "documents": [],
+        "fingerprint": "652924741c664401ac6b760438b1dc22ec8ae827d6db62ff0784b97b801ed3e1",
+        "text_message_id": 1666
+      }
+    ],
+    "313347": [
+      {
+        "documents": [],
+        "fingerprint": "389e02d76bd48d7a91887d6102477ba7bba702ab7c4152afc9be741f8cdc8200",
+        "text_message_id": 1667
+      }
+    ],
+    "315539": [
+      {
+        "documents": [],
+        "fingerprint": "a384093e4d1e20f46b339bcf33984954bf0c35c762b5ec6b324468871c11208b",
+        "text_message_id": 1668
+      }
+    ],
+    "316896": [
+      {
+        "documents": [],
+        "fingerprint": "6a556182380c9db07cf73e1c051eb8e9b764933444eefba6af535b44d047e2a6",
+        "text_message_id": 1669
+      }
+    ],
+    "318280": [
+      {
+        "documents": [],
+        "fingerprint": "8d63246ac9a7059f61fbb0333302acf3035b56d80fdcdf5683e51af28e1fba58",
+        "text_message_id": 1670
+      }
+    ],
+    "318484": [
+      {
+        "documents": [],
+        "fingerprint": "8dd26faca7e2f3d78738671963218a545f3b4deb5e87749d658d61a840e64a69",
+        "text_message_id": 1671
+      }
+    ],
+    "320897": [
+      {
+        "documents": [],
+        "fingerprint": "e46fc43a2509d40a572886aabf2817392f7b1af122b21b0262857d1354851f16",
+        "text_message_id": 1672
+      }
+    ],
+    "322762": [
+      {
+        "documents": [],
+        "fingerprint": "20e3eb4cbe99b08a92a9c595e0afb869557839e794430e0f4e61b9c73067131f",
+        "text_message_id": 1673
+      }
+    ],
+    "325118": [
+      {
+        "documents": [],
+        "fingerprint": "d8b614be187cd2fbbce35d259982ecd7f877d163809873286dadd5df90637b42",
+        "text_message_id": 1674
+      }
+    ],
+    "325123": [
+      {
+        "documents": [],
+        "fingerprint": "78ea8904ce1c07265f10f157ca0f47fe7fe2379497a9fff211f17e2483b405e0",
+        "text_message_id": 1675
+      }
+    ],
+    "325125": [
+      {
+        "documents": [],
+        "fingerprint": "93a1574cb4d53934f25ca4650c3aad85056610d78370fe466a51750c9145bb80",
+        "text_message_id": 1676
+      }
+    ],
+    "325127": [
+      {
+        "documents": [],
+        "fingerprint": "8f70a4c9b7efd57d705b8cf4a225209327b7fe2905c98d97e629543f38774620",
+        "text_message_id": 1677
+      }
+    ],
+    "327442": [
+      {
+        "documents": [],
+        "fingerprint": "f50a7a69d5c749d27fc438bfdf87fa6b05a78dc66ea9ceb15be980fe11d00c50",
+        "text_message_id": 1678
+      }
+    ],
+    "332309": [
+      {
+        "documents": [],
+        "fingerprint": "afe0b00839b930dbf94bd807f73fc8de8b4c84856b324b40a065160e5ec4b111",
+        "text_message_id": 1679
+      }
+    ],
+    "332735": [
+      {
+        "documents": [],
+        "fingerprint": "926a756439960c1123c19b14dbc44227f6894c74ab2bac011b9543485d29e55d",
+        "text_message_id": 1680
+      }
+    ],
+    "332738": [
+      {
+        "documents": [],
+        "fingerprint": "b42d9f8c4b88359c5042e75997b9d90e2a3f732ae6a64535701039dc73091fac",
+        "text_message_id": 1681
+      }
+    ],
+    "334460": [
+      {
+        "documents": [],
+        "fingerprint": "20053ef2231f0c7b7b4b02cc43f897f67c07da64f3ba6b3aa80fb1dc5ac07941",
+        "text_message_id": 1682
+      }
+    ],
+    "339401": [
+      {
+        "documents": [],
+        "fingerprint": "2d4708eebe1b6dc82978bf01825ce8fb9d0bdbe33dbc46046ce10386966df6d2",
+        "text_message_id": 1683
+      }
+    ],
+    "339407": [
+      {
+        "documents": [],
+        "fingerprint": "594e348cbc0ef08440efa0335fc2a89b886e78a31ce0e4329f4d94b2558f8dc8",
+        "text_message_id": 1684
+      }
+    ],
+    "339417": [
+      {
+        "documents": [],
+        "fingerprint": "61dee6e68293fecab07cbc844a086c91f4e6392f69e740baf521f8b7f6d2aa0a",
+        "text_message_id": 1685
+      }
+    ],
+    "341469": [
+      {
+        "documents": [],
+        "fingerprint": "45224ebf21bcca1d444d1af4e9821822dee2f3fa981307319bb2fd4900a19b19",
+        "text_message_id": 1686
+      }
+    ],
+    "341471": [
+      {
+        "documents": [],
+        "fingerprint": "8a44fa7649f1df27d596df4ccec7b27cd8c209c2c1862cd81d11cfcb79139755",
+        "text_message_id": 1687
+      }
+    ],
+    "341894": [
+      {
+        "documents": [],
+        "fingerprint": "e3130221f4bb1ef75df1f9066f50761087c81e9f7d64d635b720890245642578",
+        "text_message_id": 1688
+      }
+    ],
+    "342608": [
+      {
+        "documents": [],
+        "fingerprint": "87bbd1938f9e7b566f6ee35f6306b99624a08e133a719983acb1b1ff85754517",
+        "text_message_id": 1689
+      }
+    ],
+    "342616": [
+      {
+        "documents": [],
+        "fingerprint": "4903fe1327f9cf51af0a634788625fa039a172417b395d137a2a0b5b7bbe40f6",
+        "text_message_id": 1690
+      }
+    ],
+    "346977": [
+      {
+        "documents": [],
+        "fingerprint": "b2b1c4fa7cc445936936b203fad16edf8f2446f675e1c463905a34a528d410f1",
+        "text_message_id": 1691
+      }
+    ],
+    "346979": [
+      {
+        "documents": [],
+        "fingerprint": "e506c2e1aa54f701009d0ea1e8a0fc446587119a147e2385e517d4fb9e2f80e9",
+        "text_message_id": 1692
+      }
+    ],
+    "346981": [
+      {
+        "documents": [],
+        "fingerprint": "3f740ac71b483d21147966160e0ff17a1f852d198aa19b9869ae1d05b00dbd48",
+        "text_message_id": 1693
+      }
+    ],
+    "348826": [
+      {
+        "documents": [],
+        "fingerprint": "8df0a6797a005467cecb5f7197ef1e9f0117b65a8222f83e570d431e484dcc35",
+        "text_message_id": 1694
+      }
+    ],
+    "349293": [
+      {
+        "documents": [],
+        "fingerprint": "b651228930788c846b2b706decdac55d6ef396efac4a8c22cbe7017544e463c7",
+        "text_message_id": 1695
+      }
+    ],
+    "351068": [
+      {
+        "documents": [],
+        "fingerprint": "ebd87988d25d22bb0a38841b15c261097fe6cc1e30109aa1176f4b085124106c",
+        "text_message_id": 1696
+      }
+    ],
+    "351274": [
+      {
+        "documents": [],
+        "fingerprint": "1cefc222b4adbe2ccbacc473bd8713e2636a479e60324b3441b184f140b11362",
+        "text_message_id": 1697
+      }
+    ],
+    "351276": [
+      {
+        "documents": [],
+        "fingerprint": "56decaf53d56df690c89ff98593ac1c7a51beda16ca1fe533b0953cb2b9ed7b2",
+        "text_message_id": 1698
+      }
+    ],
+    "351820": [
+      {
+        "documents": [],
+        "fingerprint": "d130ccda03494ce1510c1e873d291d53a9957c1e4cb209058d23293a72bd22fa",
+        "text_message_id": 1699
+      }
+    ],
+    "351899": [
+      {
+        "documents": [],
+        "fingerprint": "e383d9d53dde1c6345e15cd80839c8845cb5d73b9e2a1651e55f04134e69d7f6",
+        "text_message_id": 1700
+      }
+    ],
+    "351950": [
+      {
+        "documents": [],
+        "fingerprint": "9274cb321284f31fd7e7d2bdcf77f53f041cb83b081beb612056e87ea7a6c89a",
+        "text_message_id": 1701
+      }
+    ],
+    "352211": [
+      {
+        "documents": [],
+        "fingerprint": "f0b1b1d66dd1bff05798c853533e8b8350e04da84917183e70b5ae5acdbdf6ae",
+        "text_message_id": 1702
+      }
+    ],
+    "353300": [
+      {
+        "documents": [],
+        "fingerprint": "1c20b19af1e2591990dd9e6176d6e386363923fd1c7938135ee4a423c4a5eb90",
+        "text_message_id": 1703
+      }
+    ],
+    "353313": [
+      {
+        "documents": [],
+        "fingerprint": "2ec985ab9b1853defd43502b19eea1d8f3a52afc13a4e39e5e2e55a1e87b4ed5",
+        "text_message_id": 1704
+      }
+    ],
+    "353318": [
+      {
+        "documents": [],
+        "fingerprint": "ad41b7c2d402d27b8b006ac8dd708d9b82c73654f88d5c072c150d64fd77536f",
+        "text_message_id": 1705
+      }
+    ],
+    "353338": [
+      {
+        "documents": [],
+        "fingerprint": "a17226493eda93743f707d251bac6eb89bc8c376a529e59af7318e03773b91c9",
+        "text_message_id": 1706
+      }
+    ],
+    "353358": [
+      {
+        "documents": [],
+        "fingerprint": "be486bb937f69d24ee727bee3dd7cc59e795419d0252b80d8c18641475b038c9",
+        "text_message_id": 1707
+      }
+    ],
+    "353372": [
+      {
+        "documents": [],
+        "fingerprint": "f942e469a5dfb79902dae1666780f0ba55ba2ff2533a53ff268296dac19526d3",
+        "text_message_id": 1708
+      }
+    ],
+    "353375": [
+      {
+        "documents": [],
+        "fingerprint": "ce9d41d39b46a2c9639a78a85681db43b65aa39dfaf0253e93cfd2bc3234b8e4",
+        "text_message_id": 1709
+      }
+    ],
+    "353379": [
+      {
+        "documents": [],
+        "fingerprint": "3b5d01539aa4146894b8bba3b2520b5e3a9a7790527ca3f54ef97697cfca847c",
+        "text_message_id": 1710
+      }
+    ],
+    "354027": [
+      {
+        "documents": [],
+        "fingerprint": "aaa155d23f69cac10a7463c2250432eea523ef0c8d4f58e625c57f6de5c805c9",
+        "text_message_id": 1711
+      }
+    ],
+    "354627": [
+      {
+        "documents": [],
+        "fingerprint": "eedc53ec7317943d252e388cd0af9202f7ce1bf9a6c9830692ce027650a41db1",
+        "text_message_id": 1712
+      }
+    ],
+    "355022": [
+      {
+        "documents": [],
+        "fingerprint": "da569cf67063c66c270ebd368702711e3834232f83b3623e816d8daa46408ff3",
+        "text_message_id": 1713
+      }
+    ],
+    "357846": [
+      {
+        "documents": [],
+        "fingerprint": "2e44d2a8e2ab8bfd6c5faa4f8ee1d3d96dfb1af0381faaba479efbda896d5c17",
+        "text_message_id": 1714
+      }
+    ],
+    "359391": [
+      {
+        "documents": [],
+        "fingerprint": "f598e2674c8aa0ee4e81f291ce385b9cecebc2a0cc1975c4998a0b0e698f5cd1",
+        "text_message_id": 1715
+      }
+    ],
+    "360355": [
+      {
+        "documents": [],
+        "fingerprint": "9ac7112027c49bb725a1eadbea2e7af2179c7fec3e4978c01f232f1fcb25f4b0",
+        "text_message_id": 1716
+      }
+    ],
+    "360895": [
+      {
+        "documents": [],
+        "fingerprint": "d834d7c624f7fe881860cef0e32e01ae585e25636d0421c89ce8ebc412e966ea",
+        "text_message_id": 1717
+      }
+    ],
+    "361029": [
+      {
+        "documents": [],
+        "fingerprint": "d424cead53a903c0ef175943c3d0d44ef33ad05075f771641cf18d2174049ba3",
+        "text_message_id": 1718
+      }
+    ],
+    "361070": [
+      {
+        "documents": [],
+        "fingerprint": "1b4d7ef6af0a0bafe2606c7a9be2d63b64bfe799635e95c709af775362143188",
+        "text_message_id": 1719
+      }
+    ],
+    "361911": [
+      {
+        "documents": [],
+        "fingerprint": "7d894a1f5e3b8f1b0ef6160908718664262e12cb55bfdb982019451c865ed2fe",
+        "text_message_id": 1720
+      }
+    ],
+    "361984": [
+      {
+        "documents": [],
+        "fingerprint": "53cc329ad09f30b25d9acd75888b47d46a331b5dfde3923dbd70ef71ec380c0a",
+        "text_message_id": 1721
+      }
+    ],
+    "362098": [
+      {
+        "documents": [],
+        "fingerprint": "610242f9b31582f68dbf61f6fba77fe52f278acc84984294245f898141f903ea",
+        "text_message_id": 1722
+      }
+    ],
+    "362999": [
+      {
+        "documents": [],
+        "fingerprint": "d15a213ae73f70ba987fac01d7d60ce25129c02748d6d4ee59e276296ee12a01",
+        "text_message_id": 1723
+      }
+    ],
+    "364561": [
+      {
+        "documents": [],
+        "fingerprint": "ddce04ef806a9d9fb370775e650cafd76541460133f35b80b3b20306578b74b3",
+        "text_message_id": 1724
+      }
+    ],
+    "368431": [
+      {
+        "documents": [],
+        "fingerprint": "d9ceb3c35a3dffac0fda912a6708bdc1913f25d56d693d31722f34cf1c98a505",
+        "text_message_id": 1725
+      }
+    ],
+    "369170": [
+      {
+        "documents": [],
+        "fingerprint": "2aa3de1370a138be2f6f7e804d074d7d3aafd16b659c4f45b329aad154d6eff7",
+        "text_message_id": 1726
+      }
+    ],
+    "369208": [
+      {
+        "documents": [],
+        "fingerprint": "e9c19575a387a46b081154df12ab1c43efc7d15d76556ea265b70a9034556f4d",
+        "text_message_id": 1727
+      }
+    ],
+    "374755": [
+      {
+        "documents": [],
+        "fingerprint": "5d305b7c115b634d8c0153ff936a4d74222d54f0759b310262e38d1535b01b33",
+        "text_message_id": 1728
+      }
+    ],
+    "374757": [
+      {
+        "documents": [],
+        "fingerprint": "2821c2e6b9f051e5e8b9e6b18f61fabf48715874affb80bd0dc49b09a3f4b152",
+        "text_message_id": 1729
+      }
+    ],
+    "374821": [
+      {
+        "documents": [],
+        "fingerprint": "49743529ec3f60803129864e39ba5ec60ce50c74c38be7a09189f2757f9f0154",
+        "text_message_id": 1730
+      }
+    ],
+    "375876": [
+      {
+        "documents": [],
+        "fingerprint": "b85ef6f7f477ed527add57a372fcae4d6a80be227616b444f41182d8120b4da5",
+        "text_message_id": 1731
+      }
+    ],
+    "377516": [
+      {
+        "documents": [],
+        "fingerprint": "8a1816ed28284685f517629360a2a73459733bd8b749c27515980db134a1422e",
+        "text_message_id": 1732
+      }
+    ],
+    "379104": [
+      {
+        "documents": [],
+        "fingerprint": "bf44d85d5c3419158ff1b069bdc73acd3fbca8cebd11fb8eb4b5ac15e3395585",
+        "text_message_id": 1733
+      }
+    ],
+    "380512": [
+      {
+        "documents": [],
+        "fingerprint": "926e43ad3e11097cf0f2815fda35ec3792519b1a6ee14386b227079ef15dd75d",
+        "text_message_id": 1734
+      }
+    ],
+    "381616": [
+      {
+        "documents": [],
+        "fingerprint": "eadae76de19be88446c9eeef72cf7e83bdeef5c46eee86d6d9ae41d40cc939fa",
+        "text_message_id": 1735
+      }
+    ],
+    "382369": [
+      {
+        "documents": [],
+        "fingerprint": "bd808635051761f26d1b7e1c606d7401dc10ff334b079368a6f177b154242a0b",
+        "text_message_id": 1736
+      }
+    ],
+    "382495": [
+      {
+        "documents": [],
+        "fingerprint": "11eaccfa353dce8dc1134cf114fd5309052954f55dc00991cd8ca2a0521a58e9",
+        "text_message_id": 1737
+      }
+    ],
+    "382498": [
+      {
+        "documents": [],
+        "fingerprint": "6eeced227b0d0878cde275b8837de66c50a05acc2f46f67f619b77bd65248ea3",
+        "text_message_id": 1738
+      }
+    ],
+    "384807": [
+      {
+        "documents": [],
+        "fingerprint": "71b2d6e38b08f97c52a1d76cae2efb549855bebfa0fb53ba3245c146e16bab35",
+        "text_message_id": 1739
+      }
+    ],
+    "384967": [
+      {
+        "documents": [],
+        "fingerprint": "fa3eebd51a17c637cc905d62d81011809f82550bc748045b7e103bdd6606b9d5",
+        "text_message_id": 1740
+      }
+    ],
+    "385356": [
+      {
+        "documents": [],
+        "fingerprint": "c6457a72f4194b50713a12c58d61d6c9d79cc533a2ee2b35a13efa3439fc68f8",
+        "text_message_id": 1741
+      }
+    ],
+    "385383": [
+      {
+        "documents": [],
+        "fingerprint": "429bb374308261b47e10039b85c4859f1e816e80a26f6f652cdf0ebb5772e30d",
+        "text_message_id": 1742
+      }
+    ],
+    "385398": [
+      {
+        "documents": [],
+        "fingerprint": "4863bd6821f56a31cd22ba7f70620b7e61517234d01bd063c8d7bb58519865dc",
+        "text_message_id": 1743
+      }
+    ],
+    "385402": [
+      {
+        "documents": [],
+        "fingerprint": "88c671d371e217792cb7452317eeca4baa56ef81600631096784437f008d57cb",
+        "text_message_id": 1744
+      }
+    ],
+    "385762": [
+      {
+        "documents": [],
+        "fingerprint": "1c92170a8308c0b69b0c60ea9b614bb991aacbdcc925168d427db9173fbe4385",
+        "text_message_id": 1745
+      }
+    ],
+    "386906": [
+      {
+        "documents": [],
+        "fingerprint": "4fa2934e0bd600e5b4404668591a78c84447cde79499f490864222952f4c1d1e",
+        "text_message_id": 1746
+      }
+    ],
+    "386908": [
+      {
+        "documents": [],
+        "fingerprint": "c2e63655f279a6c96006135a729ffa744f5880c44dd3be29e0e11eb90ec521c4",
+        "text_message_id": 1747
+      }
+    ],
+    "386910": [
+      {
+        "documents": [],
+        "fingerprint": "a6fe16328357df49e75425ac41e72cd4b651dfbeeee159ea623ca7783f10a746",
+        "text_message_id": 1748
+      }
+    ],
+    "386912": [
+      {
+        "documents": [],
+        "fingerprint": "7127beef6b919956f7c26709786877badd05550d7983a3de1300ae3f6f14dfc9",
+        "text_message_id": 1749
+      }
+    ],
+    "386971": [
+      {
+        "documents": [],
+        "fingerprint": "80422526c3becb6b763abd1aee0decc456dad0d2453b4786ed9d2b98c485f01a",
+        "text_message_id": 1750
+      }
+    ],
+    "387785": [
+      {
+        "documents": [],
+        "fingerprint": "62158be29c952b5362f2ba09b90529e64a36f5f77031c41fa4d72dcdc03ef39a",
+        "text_message_id": 1751
+      }
+    ],
+    "388266": [
+      {
+        "documents": [],
+        "fingerprint": "f03b0bf8ad7a323b73b11ee2086d4d35fcff7b3b72329ce3c693c307287b56de",
+        "text_message_id": 1752
+      }
+    ],
+    "388284": [
+      {
+        "documents": [],
+        "fingerprint": "e53275284229e098060f61fca3ce8aadc10d2b7ce34e87ae040708d89d72e361",
+        "text_message_id": 1753
+      }
+    ],
+    "388286": [
+      {
+        "documents": [],
+        "fingerprint": "673d3839270082673969cd7f70c88c8023330c1dbc0c76c8ccdf250c298ce7a2",
+        "text_message_id": 1754
+      }
+    ],
+    "388288": [
+      {
+        "documents": [],
+        "fingerprint": "1addb757d56c08888b797656a33b0330b1fd1daaf826b8e640dcf48c4209e6cc",
+        "text_message_id": 1755
+      }
+    ],
+    "389242": [
+      {
+        "documents": [],
+        "fingerprint": "861adf724c2aaf647c5cee319236fcabdaeebd87373313ed36bb522512a7d35c",
+        "text_message_id": 1756
+      }
+    ],
+    "389392": [
+      {
+        "documents": [],
+        "fingerprint": "a0fd9468aff64470504ac8f8f85070ea94580eb0e54d2f1d60de9ffaa4d1ec49",
+        "text_message_id": 1757
+      }
+    ],
+    "389850": [
+      {
+        "documents": [],
+        "fingerprint": "593856a51b8c91959aacd148fb294c4dc3089076b366e0f8d13e2d01e3c2b9ef",
+        "text_message_id": 1758
+      }
+    ],
+    "390122": [
+      {
+        "documents": [],
+        "fingerprint": "974e6bdbd8bedd6e0a1548fa74eb69a73e4d2ac4281dfab1a3d74d4c1db1432d",
+        "text_message_id": 1759
+      }
+    ],
+    "390825": [
+      {
+        "documents": [],
+        "fingerprint": "6e294941b2c4425c9a5606dd4736c1221f9371614b1c07b184aa75460ddec1f5",
+        "text_message_id": 1760
+      }
+    ],
+    "390841": [
+      {
+        "documents": [],
+        "fingerprint": "c3f1ee51e678ff46ada77e777b7c95f2f1d18cfaa451df24c1c9d0fa6adc710d",
+        "text_message_id": 1761
+      }
+    ],
+    "391613": [
+      {
+        "documents": [],
+        "fingerprint": "d8a99df92153ecdc8c3a73da649069cebf056b33261cf5d551f8ca7e7019c814",
+        "text_message_id": 1762
+      }
+    ],
+    "393276": [
+      {
+        "documents": [],
+        "fingerprint": "8dd601570b16ad37c88e5917e8d542908a126d4945ad4dc783449796d4cd131d",
+        "text_message_id": 1763
+      }
+    ],
+    "395082": [
+      {
+        "documents": [],
+        "fingerprint": "8d7ab49f7ca06fddde7bec0acc2add501c56911f13eac8cab3ee91e7fdc2f2d6",
+        "text_message_id": 1764
+      }
+    ],
+    "395129": [
+      {
+        "documents": [],
+        "fingerprint": "18975b6e78336f7eebc32e777ded1d118e83877b09324e35e6973b57d36ff3c7",
+        "text_message_id": 1765
+      }
+    ],
+    "396011": [
+      {
+        "documents": [],
+        "fingerprint": "3fcde3c929e9907b536bf3daf34b0e752cad63d598afa5d75739c7d4539ebb0d",
+        "text_message_id": 1766
+      }
+    ],
+    "402641": [
+      {
+        "documents": [],
+        "fingerprint": "15dc09d34555410f4d1a758688edda26786ddc2901ef002aecd84fc90fe2130f",
+        "text_message_id": 1767
+      }
+    ],
+    "402645": [
+      {
+        "documents": [],
+        "fingerprint": "138e9e17669fa5771e5e5df92893d1945d13abcb2a74994e621d948535affb35",
+        "text_message_id": 1768
+      }
+    ],
+    "402648": [
+      {
+        "documents": [],
+        "fingerprint": "ccc51bce6859de8cbfe9e4ba5619bbade46bc7e8810e2604fad8252d21485b03",
+        "text_message_id": 1769
+      }
+    ],
+    "402650": [
+      {
+        "documents": [],
+        "fingerprint": "b15b3489db20e40bef0b13925fb08ac333e45baf01d6164130078398fbca78b7",
+        "text_message_id": 1770
+      }
+    ],
+    "402653": [
+      {
+        "documents": [],
+        "fingerprint": "78c44b8d6f1166f10a1950ca230761ebeb8750a9f7d1752cd677d48c72656b7c",
+        "text_message_id": 1771
+      }
+    ],
+    "402671": [
+      {
+        "documents": [],
+        "fingerprint": "441601c6e932e4bf74acb12713fc851ff5704518c7264eec4dbfad31dd3037b1",
+        "text_message_id": 1772
+      }
+    ],
+    "402673": [
+      {
+        "documents": [],
+        "fingerprint": "87d3d9dd64c55184aa72bfdead5d8f5dc82f75371405d48008fff0782c47e1d5",
+        "text_message_id": 1773
+      }
+    ],
+    "402676": [
+      {
+        "documents": [],
+        "fingerprint": "94f6209474f5faed3895ffa9579151861fb95bd907d82ada091d970328964e75",
+        "text_message_id": 1774
+      }
+    ],
+    "402682": [
+      {
+        "documents": [],
+        "fingerprint": "45705a288d7caaba7435e7e75cea3a28730aa41ee08b8329109543e532f5dfe7",
+        "text_message_id": 1775
+      }
+    ],
+    "402684": [
+      {
+        "documents": [],
+        "fingerprint": "69320dd6dedd6f9bd9a38885b8aed20fb7a264cf72a983ba1e3998d60c6114ce",
+        "text_message_id": 1776
+      }
+    ],
+    "402686": [
+      {
+        "documents": [],
+        "fingerprint": "008fe57d097025d0e8854a0457127c2a48a43e9029d89f6d9ead92223c497d1d",
+        "text_message_id": 1777
+      }
+    ],
+    "402976": [
+      {
+        "documents": [],
+        "fingerprint": "79bc1ebb81ba4ea7e05961f9286ad5068590c5f015525624c16b867d5f9e651c",
+        "text_message_id": 1778
+      }
+    ],
+    "402989": [
+      {
+        "documents": [],
+        "fingerprint": "2296acee821085b11bc799bf5ecfc5f601898de873758289119d26b061b7a4c9",
+        "text_message_id": 1779
+      }
+    ],
+    "402997": [
+      {
+        "documents": [],
+        "fingerprint": "6040cba948e693e0e8aedfb11739a838fc8a02e2f60bc40c8fc18cddb3ca1ae5",
+        "text_message_id": 1780
+      }
+    ],
+    "403115": [
+      {
+        "documents": [],
+        "fingerprint": "5db37002db0f3315d0ab1bc68035a1a2b675192b020c3420408d14e7da65ac81",
+        "text_message_id": 1781
+      }
+    ],
+    "403117": [
+      {
+        "documents": [],
+        "fingerprint": "b6ae7f200532f1450b21739ecfa055b14eaee9cdc1b94072bfcccaefce640251",
+        "text_message_id": 1782
+      }
+    ],
+    "403541": [
+      {
+        "documents": [],
+        "fingerprint": "0835c5639fe484cbe58e22edf00c9a8e4a6a734ed0688da67d6067de68085528",
+        "text_message_id": 1783
+      }
+    ],
+    "403621": [
+      {
+        "documents": [],
+        "fingerprint": "18c0d108195fd85bc805250aff8eb98188376458f6dac3a545499a289a6ba673",
+        "text_message_id": 1784
+      }
+    ],
+    "404700": [
+      {
+        "documents": [],
+        "fingerprint": "44e4f903d788397f6a4eedc9a4ddcd951c6f0aa32c23ffb9f060a3b944a3f108",
+        "text_message_id": 1785
+      }
+    ],
+    "404882": [
+      {
+        "documents": [],
+        "fingerprint": "3d57bae8da5a52caee64a6d2df93a3f9ca9fdf2862273b92ddb8a3dd2ace0ba3",
+        "text_message_id": 1786
+      }
+    ],
+    "404884": [
+      {
+        "documents": [],
+        "fingerprint": "616a7b2ee9c06061b41515d459c3d4dc4640e48f159e1d5a1354ed850ad7a429",
+        "text_message_id": 1787
+      }
+    ],
+    "406049": [
+      {
+        "documents": [],
+        "fingerprint": "983dee33354e239b34a131824afb1b4e0933f1a7d0efe23589037593e7212fd9",
+        "text_message_id": 1788
+      }
+    ],
+    "406110": [
+      {
+        "documents": [],
+        "fingerprint": "db4692bf938320d85f22f02942415d31325df3304dfd6a66c2f3e67d90b5ab3e",
+        "text_message_id": 1789
+      }
+    ],
+    "406634": [
+      {
+        "documents": [],
+        "fingerprint": "bbc887de55fb31d8597bb00e9b7f6cbd0a4294c8b6f70e10e0a8631d768333e8",
+        "text_message_id": 1790
+      }
+    ],
+    "406636": [
+      {
+        "documents": [],
+        "fingerprint": "4543e5b3ca746c8a16baa31d98e82ee9c96440e9f3abd1d523bd0de06faf71a0",
+        "text_message_id": 1791
+      }
+    ],
+    "408021": [
+      {
+        "documents": [],
+        "fingerprint": "aff8bf4937bfafcc1a19fab7abe8c496dd1e9728ce7d5ec8028ab49327a2a326",
+        "text_message_id": 1792
+      }
+    ],
+    "408213": [
+      {
+        "documents": [],
+        "fingerprint": "24bfb13824543344d6cfe8761a0a585e186c5cdc575e0eedec0e1a519ba586af",
+        "text_message_id": 1793
+      }
+    ],
+    "409398": [
+      {
+        "documents": [],
+        "fingerprint": "e3c5324737369583314e51287bcba5a285dbc189deaaa65ee090593c98a27997",
+        "text_message_id": 1794
+      }
+    ],
+    "409400": [
+      {
+        "documents": [],
+        "fingerprint": "9f1f6306940c7d14e7af388d3caf18c28f9fc78b906974416ed27ca1f02151ac",
+        "text_message_id": 1795
+      }
+    ],
+    "410331": [
+      {
+        "documents": [],
+        "fingerprint": "e1db81c79b532187c10918789214ce1fc741f1b1c8becd63c2abc2afc5183c70",
+        "text_message_id": 1796
+      }
+    ],
+    "410333": [
+      {
+        "documents": [],
+        "fingerprint": "3107af209c057c3f9d7df2dc03856cdcac2748e05b8781bf139820fafc5e5802",
+        "text_message_id": 1797
+      }
+    ],
+    "410335": [
+      {
+        "documents": [],
+        "fingerprint": "b5a6f2c5a9f59611c826e439c4d87a053eff94929e268855428098e6ab830b18",
+        "text_message_id": 1798
+      }
+    ],
+    "410452": [
+      {
+        "documents": [],
+        "fingerprint": "8e1f02323b3bce9027da0205639d99f6824a5b9d3648a25c04bc9a8baac37b37",
+        "text_message_id": 1799
+      }
+    ],
+    "410454": [
+      {
+        "documents": [],
+        "fingerprint": "b615f696c45a549329217ba29528a93fa09aa0c7654760f383981ad9ccf05cba",
+        "text_message_id": 1800
+      }
+    ],
+    "410456": [
+      {
+        "documents": [],
+        "fingerprint": "12dda42e9d579aa4f9010659364d04abb48afba7a437eccf1b10c6d18e8581bc",
+        "text_message_id": 1801
+      }
+    ],
+    "410636": [
+      {
+        "documents": [],
+        "fingerprint": "1074783305c7f4b5613e638000a78194f4737fd327d7f87c3bc0acd27b524ca0",
+        "text_message_id": 1802
+      }
+    ],
+    "410638": [
+      {
+        "documents": [],
+        "fingerprint": "184fc3710a61978009e74f5e3b4f926027dbc1d8df86ddc2912a0e81db67da19",
+        "text_message_id": 1803
+      }
+    ],
+    "410640": [
+      {
+        "documents": [],
+        "fingerprint": "18079cdb71f48536fad9f029490eecfddd61e0eb3eedbc57fe92de7300684229",
+        "text_message_id": 1804
+      }
+    ],
+    "410677": [
+      {
+        "documents": [],
+        "fingerprint": "45fa9422e7964b9931e68aa27538c839365014a7e7fdd1319f729c1048f55606",
+        "text_message_id": 1805
+      }
+    ],
+    "411923": [
+      {
+        "documents": [],
+        "fingerprint": "d28dd64e2ffe76a0bfd6c2e2e63550061da5f7efa61ca07f047bbd4ddea86d68",
+        "text_message_id": 1806
+      }
+    ],
+    "411925": [
+      {
+        "documents": [],
+        "fingerprint": "cad3b0864d609b89714f68cbc2ed04e3ef02079c5253314b68931a9b2e2a8f4d",
+        "text_message_id": 1807
+      }
+    ],
+    "414597": [
+      {
+        "documents": [],
+        "fingerprint": "779b6b47ea26ebd7d0fb4cd3b05fdc233055959b78a3172a92f9eb6c7c4cfaf1",
+        "text_message_id": 1808
+      }
+    ],
+    "414745": [
+      {
+        "documents": [],
+        "fingerprint": "4bc6bc13950857d1ad10d8d4131c2dc949159298194be7454835971da233d9f6",
+        "text_message_id": 1809
+      }
+    ],
+    "416667": [
+      {
+        "documents": [],
+        "fingerprint": "7ecdf547ff5b8be5236a6981ac483d8816fba3e1bf475be7585911cd79881057",
+        "text_message_id": 1810
+      }
+    ],
+    "416669": [
+      {
+        "documents": [],
+        "fingerprint": "3365f1e05c964af978abb12e05c33de29f9d2ad4774774d73829caee6bbc34bc",
+        "text_message_id": 1811
+      }
+    ],
+    "420978": [
+      {
+        "documents": [],
+        "fingerprint": "b01e13bc2e53027c26f7aef5a4fb7ddcc1d76a740ddcf599b095b657932ea6d7",
+        "text_message_id": 1812
+      }
+    ],
+    "423067": [
+      {
+        "documents": [],
+        "fingerprint": "8554aed530702574b9b5ec351eab294d94ad00e4d05a5a99f62e1c7685525f64",
+        "text_message_id": 1813
+      }
+    ],
+    "423073": [
+      {
+        "documents": [],
+        "fingerprint": "5decaab188ca7790ed9eec0921b1b324642610a1a52fdd65c7d81113114c085d",
+        "text_message_id": 1814
+      }
+    ],
+    "423683": [
+      {
+        "documents": [],
+        "fingerprint": "978db59bdf8839bb57cef74c5481c7c587bbde6e07e6dcfe4489338f982ae4b1",
+        "text_message_id": 1815
+      }
+    ],
+    "424921": [
+      {
+        "documents": [],
+        "fingerprint": "41d60f4118f8a56dd224534e6c4e22324b2070b28436adafc5ed7e10de010d05",
+        "text_message_id": 1816
+      }
+    ],
+    "426362": [
+      {
+        "documents": [],
+        "fingerprint": "c5180473c08174f8bfb98a6299aea1ad1de837e8b68dfdfd08c808aadd93b882",
+        "text_message_id": 1817
+      }
+    ],
+    "436195": [
+      {
+        "documents": [],
+        "fingerprint": "2dcccdd7c13454aa54e01cec64e3921ef15b0e42ffa32b6f40c278ad0545fd7b",
+        "text_message_id": 1818
+      }
+    ],
+    "437006": [
+      {
+        "documents": [],
+        "fingerprint": "502088d82cac7cc3aa2a8d3c505c66ffce44dda1da19e80ed72a90e886693d84",
+        "text_message_id": 1820
+      }
+    ],
+    "437007": [
+      {
+        "documents": [],
+        "fingerprint": "641c4f0edd0dca9a06327752aeb97edc6e8c56a1cf83187c01b72168a88a90c4",
+        "text_message_id": 1819
+      }
+    ],
+    "437020": [
+      {
+        "documents": [],
+        "fingerprint": "19bf8ab5f7a83362a6b5818a8b2f6e760474e95edb50376592ed203f4a8fdcc8",
+        "text_message_id": 1821
+      }
+    ],
+    "437090": [
+      {
+        "documents": [],
+        "fingerprint": "6d3be11355982022bfaef6239c9f1e0e61eff31c19f9d94d86075679322e66c9",
+        "text_message_id": 1822
+      }
+    ],
+    "437092": [
+      {
+        "documents": [],
+        "fingerprint": "4b1d38258206829f054318bd1d203377d4a148db8583694c49b828513d5f480e",
+        "text_message_id": 1823
+      }
+    ],
+    "437102": [
+      {
+        "documents": [],
+        "fingerprint": "fd153625e5904fe9e97d4fe4a34e8a23cccfa0fba91569e28f08a09f779587f8",
+        "text_message_id": 1824
+      }
+    ],
+    "437104": [
+      {
+        "documents": [],
+        "fingerprint": "b67d6ca5e34790603b8356214880c9f2e64277a154362dc4819931e9a52e8efe",
+        "text_message_id": 1825
+      }
+    ],
+    "438504": [
+      {
+        "documents": [],
+        "fingerprint": "b0bfc3085011bce25c8b996cd64892e0f42a8406f5fecd4127f49158accfdfad",
+        "text_message_id": 1826
+      }
+    ],
+    "438935": [
+      {
+        "documents": [],
+        "fingerprint": "75dedf20d3d00bd7a13f3771565e50bcfee12aa93bda61abb20937061605604b",
+        "text_message_id": 1827
+      }
+    ],
+    "438950": [
+      {
+        "documents": [],
+        "fingerprint": "91ff3c06fa89284afd0706724b909b50eeed2bba92363eba9881ed2bb4fe1b61",
+        "text_message_id": 1828
+      }
+    ],
+    "438955": [
+      {
+        "documents": [],
+        "fingerprint": "18799be319c5eff3d2817934343f71fa5d0d1a2867e08d3a77c97ad4cfc090d2",
+        "text_message_id": 1829
+      }
+    ],
+    "438957": [
+      {
+        "documents": [],
+        "fingerprint": "8d9b68ab74d1fbb2f96a4bd4f23d62b9de909014b264af23b2a08997de7022ca",
+        "text_message_id": 1830
+      }
+    ],
+    "441172": [
+      {
+        "documents": [],
+        "fingerprint": "ea0a30b8d401b77dc4978b3109bfd75838d6e8f5ad7947a07a434db38841e291",
+        "text_message_id": 1831
+      }
+    ],
+    "445153": [
+      {
+        "documents": [],
+        "fingerprint": "dceba009fbdc6641a23825e1f3f36f17e35285666a6af3b817a06b5598951683",
+        "text_message_id": 1832
+      }
+    ],
+    "445172": [
+      {
+        "documents": [],
+        "fingerprint": "d13ca59a5904d1cb7d22cbc04c72cc781e2fcdbd9ca025224a5ab14f2b9a9bed",
+        "text_message_id": 1833
+      }
+    ],
+    "445175": [
+      {
+        "documents": [],
+        "fingerprint": "ead4af2790ee0a03481655e255b89bd887e4a5b9758c001ac96740614510531a",
+        "text_message_id": 1834
+      }
+    ],
+    "446851": [
+      {
+        "documents": [],
+        "fingerprint": "16decd2fbef749a275877b2df3300287ce6abcfa3ece4fcaead43b8134a3ddca",
+        "text_message_id": 1835
+      }
+    ],
+    "446941": [
+      {
+        "documents": [],
+        "fingerprint": "d9f0381b21cfd40b831b507f1cf3b223cba1012c21269450233fff6c0c918b2b",
+        "text_message_id": 1836
+      }
+    ],
+    "447522": [
+      {
+        "documents": [],
+        "fingerprint": "135c29b6879f590db6ed1b0ccc6906b4e358ef299d0b2d9fc8b33e5cd874bd03",
+        "text_message_id": 1837
+      }
+    ],
+    "448913": [
+      {
+        "documents": [],
+        "fingerprint": "2f2e53d40ba7e18f409c76f13de85166b9c8c177cd589c24ccb3a1103068c81d",
+        "text_message_id": 1838
+      }
+    ],
+    "449332": [
+      {
+        "documents": [],
+        "fingerprint": "af0a66f003071377af73c35129060c25181eb1be66b30ff7b7d6a6e0e2515306",
+        "text_message_id": 1839
+      }
+    ],
+    "450430": [
+      {
+        "documents": [],
+        "fingerprint": "805d356efcefd67e65067ca02be043f3ee2fb64259ebc3183f1a69daaebc44b4",
+        "text_message_id": 1840
+      }
+    ],
+    "450433": [
+      {
+        "documents": [],
+        "fingerprint": "bb1092d21816379ea65fd53cad819dc15b034d96bbd8a2428cf2102cd499d384",
+        "text_message_id": 1841
+      }
+    ],
+    "450993": [
+      {
+        "documents": [],
+        "fingerprint": "5a27e3312bcee7efb8ffbcfacaaa13df100915fab85bf56dd205a69a33eadf38",
+        "text_message_id": 1842
+      }
+    ],
+    "451006": [
+      {
+        "documents": [],
+        "fingerprint": "02bfd82ba5b197429543162f9ef6406bcb812c821e74080215d53b3a221e9006",
+        "text_message_id": 1843
+      }
+    ],
+    "455808": [
+      {
+        "documents": [],
+        "fingerprint": "376db26b818e074ac63b3ffb5299d554cc38c47ab67fa0b33dab22c204eb81a7",
+        "text_message_id": 1844
+      }
+    ],
+    "457155": [
+      {
+        "documents": [],
+        "fingerprint": "644cfe4dd088aaee17799265f335e52284538e5b6e434e6ade1e3c7520f98566",
+        "text_message_id": 1845
+      }
+    ],
+    "457157": [
+      {
+        "documents": [],
+        "fingerprint": "7368957e2bafea558e10d6cbadfc7f5717dbc7f2fa780c792b8fa749780eea0d",
+        "text_message_id": 1846
+      }
+    ],
+    "458706": [
+      {
+        "documents": [],
+        "fingerprint": "00525fc8b7bb814472df45a3058c852f2e59ca08f83c44abccd688c84c87e117",
+        "text_message_id": 1847
+      }
+    ],
+    "459313": [
+      {
+        "documents": [],
+        "fingerprint": "2a513c9793776aa531cee7a101c5dc275fe84d429e6527d789f24cf2204b6b16",
+        "text_message_id": 1848
+      }
+    ],
+    "460696": [
+      {
+        "documents": [],
+        "fingerprint": "d5bcede0e9cf9443f7c6febd4b8fae29fccfe0ea8e0813e8393ff72dd749378c",
+        "text_message_id": 1849
+      }
+    ],
+    "462784": [
+      {
+        "documents": [],
+        "fingerprint": "d02320571db23289d9ad6be1bb6216aec0422b018fec803a70e7761254a3fb40",
+        "text_message_id": 1850
+      }
+    ],
+    "465260": [
+      {
+        "documents": [],
+        "fingerprint": "7b156c0d1418b9de47167feafc60e646e9f8e9b9fd3aa46aea413b22c3b74bca",
+        "text_message_id": 1851
+      }
+    ],
+    "465276": [
+      {
+        "documents": [],
+        "fingerprint": "76b09f49fe3fb8c56b7738f05475eda924725c4c8d2b256cf282811a6093dfe7",
+        "text_message_id": 1852
+      }
+    ],
+    "466050": [
+      {
+        "documents": [],
+        "fingerprint": "d948c7487718b9b467796e8f9a0c2db7574bb310b527b753971286e7fbac24f9",
+        "text_message_id": 1853
+      }
+    ],
+    "466169": [
+      {
+        "documents": [],
+        "fingerprint": "13f2ffe88d5f6408fbb4e769e81dfb5d6578c0e0e5fc3d93176bfa709a8cf3dd",
+        "text_message_id": 1854
+      }
+    ],
+    "466469": [
+      {
+        "documents": [],
+        "fingerprint": "ddd39347fb6eb7fd70512e4608c21ca1937e0dab6d3943890999ddbffba15f33",
+        "text_message_id": 1855
+      }
+    ],
+    "466477": [
+      {
+        "documents": [],
+        "fingerprint": "8180b5fa5384c084496944e083058d930b2e4baf6cf872f17bb16f4f542a80ab",
+        "text_message_id": 1856
+      }
+    ],
+    "468234": [
+      {
+        "documents": [],
+        "fingerprint": "57b2b79752ed5d70f7a724c3520094ccaadef8e3379eba45fce62d08556bda9e",
+        "text_message_id": 1857
+      }
+    ],
+    "468681": [
+      {
+        "documents": [],
+        "fingerprint": "38c47fbcc0ea0723bf9a90230b22db1854aa666b5f98c2bde8820f382780fc8b",
+        "text_message_id": 1858
+      }
+    ],
+    "468925": [
+      {
+        "documents": [],
+        "fingerprint": "9c4b3d150675a699ede1e4a3b31482ee54b6e1002373e2e27a7579110e8ce0a7",
+        "text_message_id": 1859
+      }
+    ],
+    "470007": [
+      {
+        "documents": [],
+        "fingerprint": "042ebdae1f45d244f1dfe1e0590de6e12b3222fbfd5d14b3d4aee548c56ea6b7",
+        "text_message_id": 1860
+      }
+    ],
+    "470009": [
+      {
+        "documents": [],
+        "fingerprint": "0534de706d7ec10afec9cef1a7c0acaf8ab0faf1adf10a92dec72bb7ec920f30",
+        "text_message_id": 1861
+      }
+    ],
+    "471635": [
+      {
+        "documents": [],
+        "fingerprint": "4143ed8368f29ed17ee8f692a62758c4fb2ff8253ac05c5f6bcc7e6dc63d7d47",
+        "text_message_id": 1862
+      }
+    ],
+    "471637": [
+      {
+        "documents": [],
+        "fingerprint": "bf6802fcd84de337abba68d358b1c0d368e1b2ee363b8fd3eeb42f2e7308d5ee",
+        "text_message_id": 1863
+      }
+    ],
+    "471639": [
+      {
+        "documents": [],
+        "fingerprint": "d97f52f5adc109044b9cce1cd55eedbac323f6f4dc12e13dbcee1b2a918b7a44",
+        "text_message_id": 1864
+      }
+    ],
+    "471641": [
+      {
+        "documents": [],
+        "fingerprint": "b465d5f4405240934771c0da5fb161cc81cce9841f4b0eae10cfe2a8ff4152d4",
+        "text_message_id": 1865
+      }
+    ],
+    "474583": [
+      {
+        "documents": [],
+        "fingerprint": "2112559d7178aa53e6eaa0806b2ed93de6c036a2182752e61866ed4987deab3f",
+        "text_message_id": 1866
+      }
+    ],
+    "476892": [
+      {
+        "documents": [],
+        "fingerprint": "407eee6c91b1728dc758803906b7f267566c8cd6f02d55fb0c37285093c19fd7",
+        "text_message_id": 1867
+      }
+    ],
+    "476894": [
+      {
+        "documents": [],
+        "fingerprint": "d66e6ef3222f89a6155ef3ad1995e62401476484947e57a05f992cf306def0fb",
+        "text_message_id": 1868
+      }
+    ],
+    "478644": [
+      {
+        "documents": [],
+        "fingerprint": "fcc8a9fd89b14b033e4711b979c975a3b77e979eec81a9bffd0d4ad7cb3f203a",
+        "text_message_id": 1869
+      }
+    ],
+    "478650": [
+      {
+        "documents": [],
+        "fingerprint": "cadc2d39b7c6527e9e1c23958eedc5e5d620d002e0811f9271ece353484247d3",
+        "text_message_id": 1870
+      }
+    ],
+    "478661": [
+      {
+        "documents": [],
+        "fingerprint": "dac72757765bbe44bb9f3c16463be68596a9531fc78bdb41492989892e2b120e",
+        "text_message_id": 1871
+      }
+    ],
+    "481391": [
+      {
+        "documents": [],
+        "fingerprint": "2830cc10a5bd386a1330c84281eaea5a3e8b1e1ce2594153a1e0aa1cf72f0721",
+        "text_message_id": 1872
+      }
+    ],
+    "481393": [
+      {
+        "documents": [],
+        "fingerprint": "a1ded21ba84fd4e8bf7519cb3684fb5488b26bccdb433be706eaa4877f69fe99",
+        "text_message_id": 1873
+      }
+    ],
+    "481395": [
+      {
+        "documents": [],
+        "fingerprint": "b16701e66cf15f4b5724edc79feb9a013a5278f02cb7416305d2f37755310035",
+        "text_message_id": 1874
+      }
+    ],
+    "484049": [
+      {
+        "documents": [],
+        "fingerprint": "0a8c7c5588efae801c2b7e202b2494597a245010ebc22385d4995ede5e562350",
+        "text_message_id": 1875
+      }
+    ],
+    "484697": [
+      {
+        "documents": [],
+        "fingerprint": "b790d327d80a9226495037a9fe88a8b8470ccc19febb74c76507b533fba81d17",
+        "text_message_id": 1876
+      }
+    ],
+    "485057": [
+      {
+        "documents": [],
+        "fingerprint": "a9b41e18cd345e339422f42ca1c94d045eecfda8e3ff29fd51b00e29e58fc93d",
+        "text_message_id": 1877
+      }
+    ],
+    "485618": [
+      {
+        "documents": [],
+        "fingerprint": "f0c53e7f6b153b22038ab6f1af22c91d81a2019700eed4a57a43b9853dbf963a",
+        "text_message_id": 1878
+      }
+    ],
+    "485881": [
+      {
+        "documents": [],
+        "fingerprint": "3df77b8ab3ab404f73de76ec2be3e5c72256057132feec472fd2d1011ee3b600",
+        "text_message_id": 1879
+      }
+    ],
+    "486335": [
+      {
+        "documents": [],
+        "fingerprint": "fb528c30fe65c53146a601c237088d312a42883eed1e3dc9214f03abd28b9373",
+        "text_message_id": 1880
+      }
+    ],
+    "487653": [
+      {
+        "documents": [],
+        "fingerprint": "0fe1c5d035815c728921df8255fb700f21355350dcc9377210614341ca768b4b",
+        "text_message_id": 1881
+      }
+    ],
+    "487747": [
+      {
+        "documents": [],
+        "fingerprint": "43146cf1513d3a461f642951d225b63aeb989ca9d9abbee02bf3d4525caba920",
+        "text_message_id": 1882
+      }
+    ],
+    "487749": [
+      {
+        "documents": [],
+        "fingerprint": "4577b46e4091171f8e505e425c9e25953a2bf3dbffff82e2de54680aa42eb58c",
+        "text_message_id": 1883
+      }
+    ],
+    "487751": [
+      {
+        "documents": [],
+        "fingerprint": "7290622a723a11b67972a464abb80df479dafcd4cd72fe563b8f00eefa4ec57f",
+        "text_message_id": 1884
+      }
+    ],
+    "487753": [
+      {
+        "documents": [],
+        "fingerprint": "9c7a5a4ce586cb73c7bd163063b3423d57505f303e7a271e28493b0ec84fe617",
+        "text_message_id": 1885
+      }
+    ],
+    "488874": [
+      {
+        "documents": [],
+        "fingerprint": "e9d942c601389c7fb9bfde5c90aa50e259c06becf5eb4b8e3f832b25dd18dffe",
+        "text_message_id": 1886
+      }
+    ],
+    "488876": [
+      {
+        "documents": [],
+        "fingerprint": "4997734b154036859f4ae289a0cbcc8356acd3f5ce1cc9233c9b92c8c58f5d70",
+        "text_message_id": 1887
+      }
+    ],
+    "489760": [
+      {
+        "documents": [],
+        "fingerprint": "4a2a2a6aea9caab5f03da82961a09a616063d1d6893ecb5adf33541ce94c90ce",
+        "text_message_id": 1888
+      }
+    ],
+    "489836": [
+      {
+        "documents": [],
+        "fingerprint": "17f4140c6f2dd179dbe905a912ea1ce767a9a98566b683153890ed0e714a5930",
+        "text_message_id": 1889
+      }
+    ],
+    "491986": [
+      {
+        "documents": [],
+        "fingerprint": "c68202650b50230a33b5ae72f997894f60ecc934a81c285c784e4bb55f60e292",
+        "text_message_id": 1890
+      }
+    ],
+    "492427": [
+      {
+        "documents": [],
+        "fingerprint": "1dbbc0b18ba36779a97481775848fdf099fae0188d8db8c6658b49559b92c555",
+        "text_message_id": 1891
+      }
+    ],
+    "494437": [
+      {
+        "documents": [],
+        "fingerprint": "0fb503f204f3de3fa591105c4d5bc273e87193dd8f79057ca9ce1ca089c10c77",
+        "text_message_id": 1892
+      }
+    ],
+    "494954": [
+      {
+        "documents": [],
+        "fingerprint": "49bd423c634f43aa76aa86275432da350f72a99379b4b6d71978a026c45c4b42",
+        "text_message_id": 1893
+      }
+    ],
+    "494956": [
+      {
+        "documents": [],
+        "fingerprint": "bc37890ed55b78f23ea81b91a43841cd34b3ac17aa978ed36cc89e8c666df0ed",
+        "text_message_id": 1894
+      }
+    ],
+    "495977": [
+      {
+        "documents": [],
+        "fingerprint": "533f2a3dd5a209238e58b7201c7e90cca21f4d309d7a8127c4b8e67f340f7b1a",
+        "text_message_id": 1895
+      }
+    ],
+    "496018": [
+      {
+        "documents": [],
+        "fingerprint": "f52456ba77cf773503085ba66f80f71a60417de7043970dc35a286cbed7021c6",
+        "text_message_id": 1896
+      }
+    ],
+    "496023": [
+      {
+        "documents": [],
+        "fingerprint": "0024c7ce826c4cd38020020a477941e9db5cf8a2c467481cde58501bf29b7b28",
+        "text_message_id": 1897
+      }
+    ],
+    "496363": [
+      {
+        "documents": [],
+        "fingerprint": "934485cf977374b5db1c0e3893e3728101f0ce400bac621ee366837ad0f27a4a",
+        "text_message_id": 1898
+      }
+    ],
+    "498021": [
+      {
+        "documents": [],
+        "fingerprint": "a5573c6eef5b8c90925b607fa0af8d6a2a49559e5d4630a199c0ba07544e856d",
+        "text_message_id": 1899
+      }
+    ],
+    "498256": [
+      {
+        "documents": [],
+        "fingerprint": "3771f19387d16a2bae0c86a0b54f9a0fa92276a384a29105ae9e78615dba7a72",
+        "text_message_id": 1900
+      }
+    ],
+    "501743": [
+      {
+        "documents": [],
+        "fingerprint": "4963bbff32ba9d215449ccdfb847729c959bba5e9b116dfb22eeca1ab5b52f6f",
+        "text_message_id": 1901
+      }
+    ],
+    "502176": [
+      {
+        "documents": [],
+        "fingerprint": "4a1268ba26db2cf9cf079419fdb6e60bf4ee6cf51fa6b7380bb04a7bfc99faca",
+        "text_message_id": 1902
+      }
+    ],
+    "502178": [
+      {
+        "documents": [],
+        "fingerprint": "1e3ab309d6c3be90802f4f2bec40fd489995031c0a006e861f7de9b24b71f746",
+        "text_message_id": 1903
+      }
+    ],
+    "502180": [
+      {
+        "documents": [],
+        "fingerprint": "ac27dd19dcfdebf1e101529312b0518625a3105194715863cc6a98ac72fef7dc",
+        "text_message_id": 1904
+      }
+    ],
+    "503093": [
+      {
+        "documents": [],
+        "fingerprint": "8bcb62417ca93303d88d52d82fb064d079dce02036cfb662ceb7048c4c9437eb",
+        "text_message_id": 1905
+      }
+    ],
+    "503329": [
+      {
+        "documents": [],
+        "fingerprint": "dca548ca50ce33c5a7fc628786670590abe4a405a35dbb3491a4e1286d473064",
+        "text_message_id": 1906
+      }
+    ],
+    "504789": [
+      {
+        "documents": [],
+        "fingerprint": "e3e3494c39dc537c46ef1240565b6f698692afd1d1c1b466418cf6422c4375d8",
+        "text_message_id": 1907
+      }
+    ],
+    "505196": [
+      {
+        "documents": [],
+        "fingerprint": "6628d775030e171f914ee9257499c3f527d26db43b6052a0796b2d84a52d22b0",
+        "text_message_id": 1908
+      }
+    ],
+    "507006": [
+      {
+        "documents": [],
+        "fingerprint": "b45f0241ff08e7315d50124a27e6fd04531e5c54f1e2ee098c57c5a4e7af2416",
+        "text_message_id": 1909
+      }
+    ],
+    "507008": [
+      {
+        "documents": [],
+        "fingerprint": "7e881b0b305ff079392158c0f1354b0f4b0f8e660d3f56b992f2d5040db0c091",
+        "text_message_id": 1910
+      }
+    ],
+    "507010": [
+      {
+        "documents": [],
+        "fingerprint": "f22d20a4710565b810442e8f944483017ae8cce97c50c6bea81eb71c3c246147",
+        "text_message_id": 1911
+      }
+    ],
+    "507012": [
+      {
+        "documents": [],
+        "fingerprint": "4ed7cdb48105863a96f2acfb12a4fbcce26db818e8ece3b1ee5080441914a5dc",
+        "text_message_id": 1912
+      }
+    ],
+    "507014": [
+      {
+        "documents": [],
+        "fingerprint": "bbde5d864d9e1c6674e62849d451e51fa09ca5d35d0d3240b80d6eb79cd2e64a",
+        "text_message_id": 1913
+      }
+    ],
+    "507054": [
+      {
+        "documents": [],
+        "fingerprint": "ce3d8a59aa0fa4397699be735778a6e2a08c5cf5834f6f7d590337fa912d0c55",
+        "text_message_id": 1914
+      }
+    ],
+    "507056": [
+      {
+        "documents": [],
+        "fingerprint": "a9491e26080c12e594b15f9c3118ddcd19a7f30f94124800fc3d39f3596210f7",
+        "text_message_id": 1915
+      }
+    ],
+    "507058": [
+      {
+        "documents": [],
+        "fingerprint": "2b5169d044a6e9ac0ebb3ddde90fe688d137f8cda6e4ecbee0f5d8778973c1d5",
+        "text_message_id": 1916
+      }
+    ],
+    "508703": [
+      {
+        "documents": [],
+        "fingerprint": "3ba8edb51f15bcc68143f70064c27b134021aaf957b4ecb1644635b4b7b4db75",
+        "text_message_id": 1917
+      }
+    ],
+    "509507": [
+      {
+        "documents": [],
+        "fingerprint": "88b5368cdc20b9681250dd8f160cd6e43b90eb01ac94fa53216d2cf70847267f",
+        "text_message_id": 1918
+      }
+    ],
+    "511341": [
+      {
+        "documents": [],
+        "fingerprint": "b9beab55333682e3d78616b46705a15715d9eca522acded235b724d8695b6c06",
+        "text_message_id": 1919
+      }
+    ],
+    "511343": [
+      {
+        "documents": [],
+        "fingerprint": "e6757d813093d3be80965b1923bec5919c6f94fa66d1c9fadea1168017d3dbc1",
+        "text_message_id": 1920
+      }
+    ],
+    "511921": [
+      {
+        "documents": [],
+        "fingerprint": "dfe762a103c1177b446d880eb1517a6fc2d5db8308e5c4ff88bf0f1d157aeef5",
+        "text_message_id": 1921
+      }
+    ],
+    "511944": [
+      {
+        "documents": [],
+        "fingerprint": "3d86459a1043c5030d108241b30f74c9f3492d0d0e569f7e176507a42be0944a",
+        "text_message_id": 1922
+      }
+    ],
+    "512689": [
+      {
+        "documents": [],
+        "fingerprint": "6e8a9622feca16fd29ab1e7602a2a0984dbd4d1d19dcddff72bbc975edfda93b",
+        "text_message_id": 1923
+      }
+    ],
+    "512693": [
+      {
+        "documents": [],
+        "fingerprint": "b48b400b0cf07b1976a4e995156254b79438514dbd6442d2ebf74f920175b683",
+        "text_message_id": 1924
+      }
+    ],
+    "512823": [
+      {
+        "documents": [],
+        "fingerprint": "7bbafe6e7a34a6450e2ea19dc4156c2348d5a47f44a182f4876b970c15bc9d73",
+        "text_message_id": 1925
+      }
+    ],
+    "512825": [
+      {
+        "documents": [],
+        "fingerprint": "904ee1989b5067d1d9414c088a6a1f4662d54273b6cbe279d9e425e325b10d2a",
+        "text_message_id": 1926
+      }
+    ],
+    "512900": [
+      {
+        "documents": [],
+        "fingerprint": "d79d56d9080f73078a35b5ea930be45659f7919ef34ba30ed5a74e0749ba2fb0",
+        "text_message_id": 1927
+      }
+    ],
+    "512902": [
+      {
+        "documents": [],
+        "fingerprint": "4894f7ad5cd35658200c37a84b8114d4ccca8f3450b29736a35c016bc670ee66",
+        "text_message_id": 1928
+      }
+    ],
+    "512904": [
+      {
+        "documents": [],
+        "fingerprint": "f51d7f1d7a5ac43a4219184c78448074afd0d81376969e321ae17674a3c3d7e8",
+        "text_message_id": 1929
+      }
+    ],
+    "513233": [
+      {
+        "documents": [],
+        "fingerprint": "aacf85da50fc51e0abda1d44f3a1a7c8bb245c90e1f90f9d3fea86fab0f7cc20",
+        "text_message_id": 1930
+      }
+    ],
+    "513585": [
+      {
+        "documents": [],
+        "fingerprint": "77e1f99d0d9e6544be4a57891af676e80f49ba25ed25da6d5b31e9a8f7a37a02",
+        "text_message_id": 1931
+      }
+    ],
+    "515070": [
+      {
+        "documents": [],
+        "fingerprint": "bc4860630035a6e2759797429860817be38bf5bf8f1706e9ad0752609ce6f9db",
+        "text_message_id": 1932
+      }
+    ],
+    "515072": [
+      {
+        "documents": [],
+        "fingerprint": "dbfec1e5f8c1f3fcae8ff9180592ffc0062ff7e4ba145caed670a411647667b8",
+        "text_message_id": 1933
+      }
+    ],
+    "515074": [
+      {
+        "documents": [],
+        "fingerprint": "c17617002730358ea413cc34abe37d2f77acef8a0cfd612f6801d918471bc1e2",
+        "text_message_id": 1934
+      }
+    ],
+    "515077": [
+      {
+        "documents": [],
+        "fingerprint": "e96b3608dbd9e1e3c6cc0ffbded1eccf1516cb28c43884c364bd8bb92b1efd95",
+        "text_message_id": 1935
+      }
+    ],
+    "515087": [
+      {
+        "documents": [],
+        "fingerprint": "efe9b0a587ef026592d9f5cd0999484e20681149eef40a2f5e8da6fd9dd99ee1",
+        "text_message_id": 1936
+      }
+    ],
+    "515132": [
+      {
+        "documents": [],
+        "fingerprint": "09ea524bec7112f331becaec39c500ef54fe13b1a412ac8ef285c80d2384f22f",
+        "text_message_id": 1937
+      }
+    ],
+    "515136": [
+      {
+        "documents": [],
+        "fingerprint": "5b9510a9be791c1c53b6962e33c5c19fd79d71f5acd0e09f7f75e524f4d669c6",
+        "text_message_id": 1938
+      }
+    ],
+    "515839": [
+      {
+        "documents": [],
+        "fingerprint": "abb6e01f30c34007508fc9021137d79f92b3aaef3b2d64c32e03c6ee40a08e32",
+        "text_message_id": 1939
+      }
+    ],
+    "515841": [
+      {
+        "documents": [],
+        "fingerprint": "6412b1a80f0fa3257399f81e16770613a3aff41ee96a85f284a202f28f1fd8c6",
+        "text_message_id": 1940
+      }
+    ],
+    "516707": [
+      {
+        "documents": [],
+        "fingerprint": "89717f458eb1550a854bf7bd819e5753648752335f43c7c8af38680ba552ad5d",
+        "text_message_id": 1941
+      }
+    ],
+    "517634": [
+      {
+        "documents": [],
+        "fingerprint": "aea30506e705a3841d829fe2a0a6fde13c5f900857197045bc3f85e0c7981e5c",
+        "text_message_id": 1942
+      }
+    ],
+    "518096": [
+      {
+        "documents": [],
+        "fingerprint": "73f43575450fc9e58cc5a56fc66a011646cd7ac7ea5f7c944f15de2313011a08",
+        "text_message_id": 1943
+      }
+    ],
+    "518238": [
+      {
+        "documents": [],
+        "fingerprint": "d810cd9be9bed79e57b4fafb770fdb694774ee35912ba86d21e20c908fc36452",
+        "text_message_id": 1944
+      }
+    ],
+    "518357": [
+      {
+        "documents": [],
+        "fingerprint": "ab94d2e4ecf1567584fd1aa7ab49ecd1c57d97c54e67ba5a26858bb75487a44f",
+        "text_message_id": 1945
+      }
+    ],
+    "518359": [
+      {
+        "documents": [],
+        "fingerprint": "184438e1867f0c4ad5fb01d532c507783d3b781b296364b6dfaf59946ab7e587",
+        "text_message_id": 1946
+      }
+    ],
+    "518361": [
+      {
+        "documents": [],
+        "fingerprint": "d2d7d394ca55edb42b2fc922ed3298675db579345b2bfc6af470f1023fc28bfe",
+        "text_message_id": 1947
+      }
+    ],
+    "518387": [
+      {
+        "documents": [],
+        "fingerprint": "136f7114a40456d8f7fb44d90909c78e0acd974a3ca9896f0f4876e1b43e8bf7",
+        "text_message_id": 1948
+      }
+    ],
+    "518395": [
+      {
+        "documents": [],
+        "fingerprint": "d4ae6104d3d90a5c922088f49f0fc6a25f183a416c360039655da439d3f55893",
+        "text_message_id": 1949
+      }
+    ],
+    "520429": [
+      {
+        "documents": [],
+        "fingerprint": "3fe4f5ef4273193deb002798d7dfc88dc076080b744027a69f1c5531e46deca0",
+        "text_message_id": 1950
+      }
+    ],
+    "520577": [
+      {
+        "documents": [],
+        "fingerprint": "77380cc4d2a6025c23962706d4ddac5e46fb1bd03de64cbec4ef0e18d6d765a1",
+        "text_message_id": 1951
+      }
+    ],
+    "521752": [
+      {
+        "documents": [],
+        "fingerprint": "57b140c6f8b6d05fa17418450c064e165fc731f560168caf1842066e2653da69",
+        "text_message_id": 1952
+      }
+    ],
+    "522186": [
+      {
+        "documents": [],
+        "fingerprint": "fefd4f2f54fa2003fcfbde13fa9d299c780a21293c931d1f416d89f23a5e3043",
+        "text_message_id": 1953
+      }
+    ],
+    "522188": [
+      {
+        "documents": [],
+        "fingerprint": "9f503f5bdfe37d93319735e4ee5bd73c6bf1ce4700a283ea15be8b9da1271f42",
+        "text_message_id": 1954
+      }
+    ],
+    "523106": [
+      {
+        "documents": [],
+        "fingerprint": "762119d5a4afb9e6c9ec76c1e1cbe9edc06aad77b975088360799c06cd80ea4d",
+        "text_message_id": 1955
+      }
+    ],
+    "524765": [
+      {
+        "documents": [],
+        "fingerprint": "05bdfb287f1f59ae34dc746dea4a3aca1a8cf77cc0df7f0d790324fc53aba5b7",
+        "text_message_id": 1956
+      }
+    ],
+    "524768": [
+      {
+        "documents": [],
+        "fingerprint": "a85592fcf1def93bc5e3e58a6e8fcbc43e3cfdef8175c3dc0bafa96fd0e4a564",
+        "text_message_id": 1957
+      }
+    ],
+    "525034": [
+      {
+        "documents": [],
+        "fingerprint": "1968a053fc8dc7e168d75c2881b6174ec2797622fb03897c209f25cb12cd54b0",
+        "text_message_id": 1958
+      }
+    ],
+    "525505": [
+      {
+        "documents": [],
+        "fingerprint": "cd21e6360cf3037520b0d5e371a63c08a48f70db71bd0ab13555aa657819b08a",
+        "text_message_id": 1959
+      }
+    ],
+    "525901": [
+      {
+        "documents": [],
+        "fingerprint": "c7e8de3e805d289903152ef6c7fe4a09324159173f331e6a20901fa54c79fa90",
+        "text_message_id": 1960
+      }
+    ],
+    "527346": [
+      {
+        "documents": [],
+        "fingerprint": "588fc9255836efa01c43dfa363c8b050fa1393178e80af5a240de38d577c5601",
+        "text_message_id": 1961
+      }
+    ],
+    "527349": [
+      {
+        "documents": [],
+        "fingerprint": "4af927ea72b868d1c2cd3fdb7de910a5e0c282b6474ddf90dc0386c9a1f0cab2",
+        "text_message_id": 1962
+      }
+    ],
+    "528216": [
+      {
+        "documents": [],
+        "fingerprint": "a13aefc774d345f44d084ffd1dbab87d6d98747c1fc0519f451b62aee2f0599f",
+        "text_message_id": 1963
+      }
+    ],
+    "528332": [
+      {
+        "documents": [],
+        "fingerprint": "21edcd93022aa5f5ab59d92cd8c8f2968ea62bba7b7f097c02bceca0d7ae4e7d",
+        "text_message_id": 1964
+      }
+    ],
+    "528334": [
+      {
+        "documents": [],
+        "fingerprint": "bbfadd6f2d2ad64655d72753583c364630f5fb17a332d906f3ca9be0554f7018",
+        "text_message_id": 1965
+      }
+    ],
+    "528461": [
+      {
+        "documents": [],
+        "fingerprint": "f68cb8bcdc0d0096effb1aa27042f2d79046cc4057e9e3c17ca8dccc7d3926ad",
+        "text_message_id": 1966
+      }
+    ],
+    "528558": [
+      {
+        "documents": [],
+        "fingerprint": "641b5d44957b0956df5b622ea0d6ea1921103a7943e4f836a7fd445bb5d6a28e",
+        "text_message_id": 1967
+      }
+    ],
+    "529124": [
+      {
+        "documents": [],
+        "fingerprint": "87bbd69e496a364383d123e9d25de04c3eb3d3aad67cdd15471db782e4c94efa",
+        "text_message_id": 1968
+      }
+    ],
+    "529126": [
+      {
+        "documents": [],
+        "fingerprint": "bc9b39e7526fa948a75f3e04a756b98d962f6bcb8b4dd687556bc8e61a7a6f38",
+        "text_message_id": 1969
+      }
+    ],
+    "529144": [
+      {
+        "documents": [],
+        "fingerprint": "b42d6541ab51aee10e919692387465e93294f80e3b53e9711c48a9c00a540ba3",
+        "text_message_id": 1970
+      }
+    ],
+    "530764": [
+      {
+        "documents": [],
+        "fingerprint": "30b1a4c4465c8524b6ec2da9683f0fc6eabedf6be6a81fb7fe056d46f9072600",
+        "text_message_id": 1971
+      }
+    ],
+    "532371": [
+      {
+        "documents": [],
+        "fingerprint": "100184c3938dc5ad91345cba44454aab0dde74941aac130e1d7223333826f078",
+        "text_message_id": 1972
+      }
+    ],
+    "532515": [
+      {
+        "documents": [],
+        "fingerprint": "8d67c8c577a6128e6a845f2bdacb3e391bcb9c915a15cb6d642f38f59679042f",
+        "text_message_id": 1973
+      }
+    ],
+    "534637": [
+      {
+        "documents": [],
+        "fingerprint": "f42ec024c8f3e912ad7de7d2a223bacba1368f98e77af6edb7467185b2ffcd83",
+        "text_message_id": 1974
+      }
+    ],
+    "534838": [
+      {
+        "documents": [],
+        "fingerprint": "730a94a0ec36471778d33241bf93ddd7ca1d06acbab3ee1b3081fefdadf53a0d",
+        "text_message_id": 1975
+      }
+    ],
+    "535857": [
+      {
+        "documents": [],
+        "fingerprint": "0cec3efe12fc53d395e7ec0498995c641ed52fe49e395c7aaaa23e20036f80fb",
+        "text_message_id": 1976
+      }
+    ],
+    "536277": [
+      {
+        "documents": [],
+        "fingerprint": "31652103dcc668d00b8325e77fd18e681a598a98fde96427e4c55c5ea6510300",
+        "text_message_id": 1977
+      }
+    ],
+    "541905": [
+      {
+        "documents": [],
+        "fingerprint": "fbecdd0e2f5dc819d4eede81ac8992a04208d53863acac24c26821eb37af1fa2",
+        "text_message_id": 1978
+      }
+    ],
+    "542788": [
+      {
+        "documents": [],
+        "fingerprint": "62465619cdf0472ee4c242bfb555d912c7be46affdb6496f09d5280dd91c443e",
+        "text_message_id": 1979
+      }
+    ],
+    "542790": [
+      {
+        "documents": [],
+        "fingerprint": "140bfcb6e3d12667f2c685e53201d75c4f0dc5022e599c9906549603d809224e",
+        "text_message_id": 1980
+      }
+    ],
+    "545708": [
+      {
+        "documents": [],
+        "fingerprint": "c5254c1a5d87e12aa4f73cb7f134f6e4bb1956cd86dce7e294fb9e24e3aa7d21",
+        "text_message_id": 1981
+      }
+    ],
+    "545746": [
+      {
+        "documents": [],
+        "fingerprint": "dde81641a23353a1561b2a568f4ab6a45569f2ea1b194d2efa516c6ee073325e",
+        "text_message_id": 1982
+      }
+    ],
+    "547764": [
+      {
+        "documents": [],
+        "fingerprint": "4747c7932f73998bfd7baab71947b700f40658677a7278295502d94722ace8d0",
+        "text_message_id": 1983
+      }
+    ],
+    "547766": [
+      {
+        "documents": [],
+        "fingerprint": "2ef819c35bcaea1b8581af6f83b3dd297487491ca5ba0d602d4897b46a09404f",
+        "text_message_id": 1984
+      }
+    ],
+    "549578": [
+      {
+        "documents": [],
+        "fingerprint": "7eb13b6a424c2bd6761a4979cfddf4a383c25fa8b627a22d852b31c4e4bce30a",
+        "text_message_id": 1985
+      }
+    ],
+    "549585": [
+      {
+        "documents": [],
+        "fingerprint": "1dddbbbe9e26f35892ff92a1a52c271c5f966da2e3734f04533f4f6a8405e501",
+        "text_message_id": 1986
+      }
+    ],
+    "549601": [
+      {
+        "documents": [],
+        "fingerprint": "b54c0c0eeab144a27e695432c7c46afe777af9934457445345ac3c9392031129",
+        "text_message_id": 1987
+      }
+    ],
+    "550304": [
+      {
+        "documents": [],
+        "fingerprint": "2b3a1ced38a125b7a527cda6ed59bab6faa0a6c470adfce1c00491af7bd8d91f",
+        "text_message_id": 1988
+      }
+    ],
+    "550306": [
+      {
+        "documents": [],
+        "fingerprint": "0ccab6e15ba034860be945f29bd007f763781a9d7edfb05b7c2958248392aad9",
+        "text_message_id": 1989
+      }
+    ],
+    "551510": [
+      {
+        "documents": [],
+        "fingerprint": "f314d27a2053c8edf5b33360f2231740973fe35239773b95d2e872934a60741e",
+        "text_message_id": 1990
+      }
+    ],
+    "552797": [
+      {
+        "documents": [],
+        "fingerprint": "a70a799130f2ea37017c68bb73a98acc35488cf1f9bc98ab057962a780f925ee",
+        "text_message_id": 1991
+      }
+    ],
+    "552824": [
+      {
+        "documents": [],
+        "fingerprint": "b1d3af597de2c3574a2679ba01849f21cb233f63948c297bf7cf11f95ee1b91f",
+        "text_message_id": 1992
+      }
+    ],
+    "552834": [
+      {
+        "documents": [],
+        "fingerprint": "e735d2125e3be815d4e087c7e5d7335ada01d686373b11122bcd709f161f6017",
+        "text_message_id": 1993
+      }
+    ],
+    "554608": [
+      {
+        "documents": [],
+        "fingerprint": "548fa6e654f449415dc8ab2388d7b1fbbcae247b5cd2911ae73dea05194fdb42",
+        "text_message_id": 1994
+      }
+    ],
+    "554642": [
+      {
+        "documents": [],
+        "fingerprint": "51c09920457be9b9c3b888878aad681da56b59875dacb76b185afe681f32bdc7",
+        "text_message_id": 1995
+      }
+    ],
+    "556616": [
+      {
+        "documents": [],
+        "fingerprint": "7143a67ed82fd4e311d59c8cc5a84d79b645c27fbfb81a5cbf06a5291d7c5380",
+        "text_message_id": 1996
+      }
+    ],
+    "556618": [
+      {
+        "documents": [],
+        "fingerprint": "137b120fa6e8fc356d8eba73603ce137f52e75d15545afc4a1d9ae1f0c3f4941",
+        "text_message_id": 1997
+      }
+    ],
+    "560763": [
+      {
+        "documents": [],
+        "fingerprint": "75eebce05ea4660ee0cbea3795e9c53acc5b4d196e842d99e4f85c56c5bef5a9",
+        "text_message_id": 1998
+      }
+    ],
+    "560783": [
+      {
+        "documents": [],
+        "fingerprint": "b377eb3883990443932247820acd183a4d7dbc55dc41e92838f86b9a10e319ae",
+        "text_message_id": 1999
+      }
+    ],
+    "561231": [
+      {
+        "documents": [],
+        "fingerprint": "786d5b42b3f1b3082b007bbd68218d6c2d4dc4541f5f66222a8bebf43ca3d4a0",
+        "text_message_id": 2000
+      }
+    ],
+    "562040": [
+      {
+        "documents": [],
+        "fingerprint": "95657a4e06d3c30f06a88667ce8898b20d260ec771a2b8c3811bc32af0bb1c43",
+        "text_message_id": 2001
+      }
+    ],
+    "562051": [
+      {
+        "documents": [],
+        "fingerprint": "22ac660e9a7a52e77fe55c46791464c08b379a49b1adb4e717694bd6abeb06a9",
+        "text_message_id": 2002
+      }
+    ],
+    "562058": [
+      {
+        "documents": [],
+        "fingerprint": "354fdb6372bbcf0038d189ae41b06478b6e1dd44d5b606befb27e3247c1bf101",
+        "text_message_id": 2003
+      }
+    ],
+    "562332": [
+      {
+        "documents": [],
+        "fingerprint": "7372c376d724e21bd0f80902da06c17f2df648240e62e6749ba6fc0ef46886c1",
+        "text_message_id": 2004
+      }
+    ],
+    "564319": [
+      {
+        "documents": [],
+        "fingerprint": "b88227369d856c6e02104836a0331a6b4bb38556c4f00a049563ca831840bb0e",
+        "text_message_id": 2005
+      }
+    ],
+    "565736": [
+      {
+        "documents": [],
+        "fingerprint": "cbd6ecb2d439758205b7fc92620a4a8841115f674bd8005764ac2b862f15cff1",
+        "text_message_id": 2006
+      }
+    ],
+    "569206": [
+      {
+        "documents": [],
+        "fingerprint": "d20ae51295aecaa804b0b1a677e13e51602ff11a9c68287cc0ca063da356e24f",
+        "text_message_id": 2007
+      }
+    ],
+    "569212": [
+      {
+        "documents": [],
+        "fingerprint": "ceadf5c226f510286c058aacb7c53bca4d1ac828ea759bc24d8c30ae4f130d58",
+        "text_message_id": 2008
+      }
+    ],
+    "569229": [
+      {
+        "documents": [],
+        "fingerprint": "9d88760fd6c7cc8eefe6bcb1c694673c19815eda5f243d9232c7aa5d5f9a2c16",
+        "text_message_id": 2009
+      }
+    ],
+    "569231": [
+      {
+        "documents": [],
+        "fingerprint": "8dd8371b362c3ecf9d4a2f28f68bcee8569363c14b60ce1aa1659424bc78ed24",
+        "text_message_id": 2010
+      }
+    ],
+    "569236": [
+      {
+        "documents": [],
+        "fingerprint": "48f95721f6d08f5c025088030494199f11980bec939c1fe98fe1b813a5dedb06",
+        "text_message_id": 2011
+      }
+    ],
+    "569243": [
+      {
+        "documents": [],
+        "fingerprint": "a9436a94647f4afdb133d3c14fd4a3a76149c2b19ceeca152965b75d506b88a4",
+        "text_message_id": 2012
+      }
+    ],
+    "571019": [
+      {
+        "documents": [],
+        "fingerprint": "5052f04e69c083783f2c8b1b5c4a030e5538949cfe9058cd7fc530f30d235986",
+        "text_message_id": 2013
+      }
+    ],
+    "571021": [
+      {
+        "documents": [],
+        "fingerprint": "7c0103e916263c4f5c41374fd8b67665d262fcc1a5764b67b33a935cd9583cc5",
+        "text_message_id": 2014
+      }
+    ],
+    "572582": [
+      {
+        "documents": [],
+        "fingerprint": "590ecd9f9a8205aadc546d59d19a6bf6401a24a2a638e66a35cce5c1981c7218",
+        "text_message_id": 2015
+      }
+    ],
+    "572589": [
+      {
+        "documents": [],
+        "fingerprint": "b79b37b428043b2918be44710fd323c1309b695959d2223826c5acc168d03b69",
+        "text_message_id": 2016
+      }
+    ],
+    "573144": [
+      {
+        "documents": [],
+        "fingerprint": "c8e5ace24db209beabcc3aeb9439b6ad824b779a902f55f97bc6aa417069e5b1",
+        "text_message_id": 2017
+      }
+    ],
+    "573275": [
+      {
+        "documents": [],
+        "fingerprint": "009551c5be53f9ec70fdf7dd652e6c061ddf442897825861d08d5e15c589f3fb",
+        "text_message_id": 2018
+      }
+    ],
+    "574424": [
+      {
+        "documents": [],
+        "fingerprint": "095601b62c6f411584f6a3cc9fd3b9613d5beb7a61a97da8e87fa6eb9f58ff58",
+        "text_message_id": 2019
+      }
+    ],
+    "574448": [
+      {
+        "documents": [],
+        "fingerprint": "e93fccabcfc459a13fc15a0c942f937efbaf1701c78ca6ab0218a145886b30ab",
+        "text_message_id": 2020
+      }
+    ],
+    "574477": [
+      {
+        "documents": [],
+        "fingerprint": "dc93c49db4341288095c7e46b265240132ce178d1df0b6cd022aaf87070a4185",
+        "text_message_id": 2021
+      }
+    ],
+    "574479": [
+      {
+        "documents": [],
+        "fingerprint": "c27d471a3406a25ef5ba467077c7401c2b3913173ccc1e2579344a9ff545d1b1",
+        "text_message_id": 2022
+      }
+    ],
+    "575151": [
+      {
+        "documents": [],
+        "fingerprint": "a434eb7576b741b9f79d93978f9f62367defdd9d9fa52fee61e2eef852267cd0",
+        "text_message_id": 2023
+      }
+    ],
+    "575153": [
+      {
+        "documents": [],
+        "fingerprint": "43c303ece06a020fb7866ab7f9a267ddf566044efce895554dd62f4775ceec26",
+        "text_message_id": 2024
+      }
+    ],
+    "575155": [
+      {
+        "documents": [],
+        "fingerprint": "51ceb9a6cbc48137c748b3c2ce443f280ea16d4f75701252d4b3a18b77ecc131",
+        "text_message_id": 2025
+      }
+    ],
+    "575310": [
+      {
+        "documents": [],
+        "fingerprint": "52c9187207f9730ee7d1b8f34b715cc7495ad81f8b0188da3d769fe96d4b00ac",
+        "text_message_id": 2026
+      }
+    ],
+    "578306": [
+      {
+        "documents": [],
+        "fingerprint": "293b0e8f7906f6e4cb0a170b332c608369cd402fcdf9a85c9ca620a00ef89763",
+        "text_message_id": 2027
+      }
+    ],
+    "578308": [
+      {
+        "documents": [],
+        "fingerprint": "437b66b7926370dfcb1f9c4f91d75cd2ea2c3dcf12bc0830f3dc2d2f9aa74524",
+        "text_message_id": 2028
+      }
+    ],
+    "578310": [
+      {
+        "documents": [],
+        "fingerprint": "b11116e550975e6524fb618dd1c4b624432c932a24fc657a02757dba2902cbd2",
+        "text_message_id": 2029
+      }
+    ],
+    "578348": [
+      {
+        "documents": [],
+        "fingerprint": "2f50c52f3f611a22e7c885c0aefa32a3ffba0dfea22702c154e9d604868f5d47",
+        "text_message_id": 2030
+      }
+    ],
+    "578847": [
+      {
+        "documents": [],
+        "fingerprint": "bb330fc1e5188dda0cca4aced620f7594f2e4228eaa25e9f070afc5bc2ac5fd4",
+        "text_message_id": 2031
+      }
+    ],
+    "580084": [
+      {
+        "documents": [],
+        "fingerprint": "1a9ffba3f325b9be12486c263ace27618d68525458f6783e3a7045f52f9710f5",
+        "text_message_id": 2032
+      }
+    ],
+    "581001": [
+      {
+        "documents": [],
+        "fingerprint": "b8022491bc9e564de119dc6d444bef7a794d01f07c8d12c28f1d59bd7f3eeba5",
+        "text_message_id": 2033
+      }
+    ],
+    "581369": [
+      {
+        "documents": [],
+        "fingerprint": "e64ee652436cc5283df6e151460e595c21e78355c31ade3ecc819cff513afe87",
+        "text_message_id": 2034
+      }
+    ],
+    "582265": [
+      {
+        "documents": [],
+        "fingerprint": "3d9d99e563903b813141b564fa79a97ca884fec5500e03a435e638135a3f1c1d",
+        "text_message_id": 2035
+      }
+    ],
+    "582267": [
+      {
+        "documents": [],
+        "fingerprint": "04471fc1bea7fbdb6524ea8f905abd180fae419ff582b230ce7d73eb6b030d41",
+        "text_message_id": 2036
+      }
+    ],
+    "582271": [
+      {
+        "documents": [],
+        "fingerprint": "42219b156886995f59331fdd62ee7982486c62d0444f48229f31a0d874fff42e",
+        "text_message_id": 2037
+      }
+    ],
+    "582275": [
+      {
+        "documents": [],
+        "fingerprint": "46a1e69a28ed23a4db6c6c08ac7bef719360b9237111b0ff79c250834b4137a5",
+        "text_message_id": 2038
+      }
+    ],
+    "583030": [
+      {
+        "documents": [],
+        "fingerprint": "be0de3413f2ecadfb9bc456ea418931d51fe9dddc6538030ab6d76c792da5174",
+        "text_message_id": 2039
+      }
+    ],
+    "583032": [
+      {
+        "documents": [],
+        "fingerprint": "f2eb6aee0ae4bdd44f8b4511fc328942d98d2e96b801892b2183f44397bb8e6e",
+        "text_message_id": 2040
+      }
+    ],
+    "584440": [
+      {
+        "documents": [],
+        "fingerprint": "32f801012ce2dfa332e7b62c1466e9f5f7278b79c830a62372b15f10556d96d1",
+        "text_message_id": 2041
+      }
+    ],
+    "584796": [
+      {
+        "documents": [],
+        "fingerprint": "61ec6790565b28292940c4d0b896ce204a38cc7d28f5b1dd6291d50e1c9bbc04",
+        "text_message_id": 2042
+      }
+    ],
+    "586481": [
+      {
+        "documents": [],
+        "fingerprint": "183fbee4b54d7fcb2c57140febaff25fe7a536b4d89cc58e4c921ea27b9af757",
+        "text_message_id": 2043
+      }
+    ],
+    "586771": [
+      {
+        "documents": [],
+        "fingerprint": "75c65abdbe35eb92bbda0782eca4d9e5a93057a1e9eacea6dad047be8d9eec24",
+        "text_message_id": 2044
+      }
+    ],
+    "588358": [
+      {
+        "documents": [],
+        "fingerprint": "2694be84fd19b1228f78db04c43aad782798887e292492d4282c29525751a6ad",
+        "text_message_id": 2045
+      }
+    ],
+    "588614": [
+      {
+        "documents": [],
+        "fingerprint": "f19ff74aa8f043de1547aba910354f5eef0ac89ce9e10caaf1e2b00e3685f67d",
+        "text_message_id": 2046
+      }
+    ],
+    "589017": [
+      {
+        "documents": [],
+        "fingerprint": "dc5e4be0617db4e2f952f40fabf94120123d8953c4c5163343eb9b7a8b64d248",
+        "text_message_id": 2047
+      }
+    ],
+    "589019": [
+      {
+        "documents": [],
+        "fingerprint": "2171cd9f021382e5b4c3de7f6c0c2d297f3e15ebdc5b21ff7aaa2daa02e696ba",
+        "text_message_id": 2048
+      }
+    ],
+    "589021": [
+      {
+        "documents": [],
+        "fingerprint": "dc817a215b699656a22b5abe59927b85ad8858b3e03c19734195afad31da6dda",
+        "text_message_id": 2049
+      }
+    ],
+    "590296": [
+      {
+        "documents": [],
+        "fingerprint": "00d20c82baf582905dc71dcdb08a8abba1cdad404313805a8cb8922d1cd04070",
+        "text_message_id": 2050
+      }
+    ],
+    "590298": [
+      {
+        "documents": [],
+        "fingerprint": "5b552ae3cce6d000003eb369dacb4ba95d66a773531b20bc39d9e54b61239c65",
+        "text_message_id": 2051
+      }
+    ],
+    "590307": [
+      {
+        "documents": [],
+        "fingerprint": "d1c7f8cd772b44d87dda96b793be1ccc23b49c72b96a4a9ef4909c2e71318ac5",
+        "text_message_id": 2052
+      }
+    ],
+    "594630": [
+      {
+        "documents": [],
+        "fingerprint": "5e78a1932619f37bdb9affed54107311dfa2b1e6d7d042f11129b769970abbfe",
+        "text_message_id": 2053
+      }
+    ],
+    "594633": [
+      {
+        "documents": [],
+        "fingerprint": "833bc4a577b64a4f3195d3d7376a4c5490fe25a9782f7684118aac65e014aaa1",
+        "text_message_id": 2054
+      }
+    ],
+    "594635": [
+      {
+        "documents": [],
+        "fingerprint": "ffeef912aa240bfd9b84e276505a37a5a770eaea94cb1a119c9b710e50aae806",
+        "text_message_id": 2055
+      }
+    ],
+    "594637": [
+      {
+        "documents": [],
+        "fingerprint": "ed04648217186e86a7a9f0bbc54122bb3b0fbee437a7b22d72c102f3e21ac233",
+        "text_message_id": 2056
+      }
+    ],
+    "594841": [
+      {
+        "documents": [],
+        "fingerprint": "1d89ee4a374693cd99427197a053404bb3fb4eaccd941b7e4d39da24322048c2",
+        "text_message_id": 2057
+      }
+    ],
+    "595541": [
+      {
+        "documents": [],
+        "fingerprint": "3cf78f81668100fa1e0ce8bd34dd46a7ed81bdf31b3b526311a3c2e823301948",
+        "text_message_id": 2058
+      }
+    ],
+    "595543": [
+      {
+        "documents": [],
+        "fingerprint": "f1cd06f5b5f3e149b6f6791bbfd84453a7bc66fe3980458ef2aff60f9a88af08",
+        "text_message_id": 2059
+      }
+    ],
+    "595545": [
+      {
+        "documents": [],
+        "fingerprint": "4ba807ea872779718dd46d82d23d0a98f066139f5320ace9389a6dba7a16835e",
+        "text_message_id": 2060
+      }
+    ],
+    "596210": [
+      {
+        "documents": [],
+        "fingerprint": "e2bd058bbfb5e2e62b89079fc8599a8a39e8ac606c78ac4add44f48fee3a91ef",
+        "text_message_id": 2061
+      }
+    ],
+    "596214": [
+      {
+        "documents": [],
+        "fingerprint": "42d545000910f3681b942b0006f66696339a8dd3826b2f4da46aafa5215c8f3a",
+        "text_message_id": 2062
+      }
+    ],
+    "598456": [
+      {
+        "documents": [],
+        "fingerprint": "964517926b16636d47a34fd28ae043a007e8300379b9557ea6a7476cf712b05d",
+        "text_message_id": 2063
+      }
+    ],
+    "598458": [
+      {
+        "documents": [],
+        "fingerprint": "f1bce14837fa7ed20023fec57d3c15ea482bbb9e2d21e4e899ffac2d04ade40f",
+        "text_message_id": 2064
+      }
+    ],
+    "600001": [
+      {
+        "documents": [],
+        "fingerprint": "46a0103620d9e3fd7c6225e5ed18f37c20aadfdf69dfe4e113f445e61d58e972",
+        "text_message_id": 2065
+      }
+    ],
+    "600003": [
+      {
+        "documents": [],
+        "fingerprint": "6e17389ce3edc840ff6e9c3ec89be6737ef587167e6f6203cff03e28ef614218",
+        "text_message_id": 2066
+      }
+    ],
+    "600005": [
+      {
+        "documents": [],
+        "fingerprint": "ee93e29afb935dbe440bc79a0ec8a218159a3abae771fe481a4f8337654aacd1",
+        "text_message_id": 2067
+      }
+    ],
+    "600679": [
+      {
+        "documents": [],
+        "fingerprint": "123e00f33f124b2452cb4a30ba7318d9435de60f60df5586b03a67b47a8bf4ba",
+        "text_message_id": 2068
+      }
+    ],
+    "600681": [
+      {
+        "documents": [],
+        "fingerprint": "08f07332b81ed18723fd55db03a55118f11ef9e4495dbfc7f4a2b0d496107809",
+        "text_message_id": 2069
+      }
+    ],
+    "601174": [
+      {
+        "documents": [],
+        "fingerprint": "bbe10831452fddfd28936aed80c001b083262069a3ac46b0a38a7b4cae756d6e",
+        "text_message_id": 2070
+      }
+    ],
+    "601712": [
+      {
+        "documents": [],
+        "fingerprint": "c872e8a6ae2f8b68236f0e60242836d72945f7593166a85699afa808da1aa19a",
+        "text_message_id": 2071
+      }
+    ],
+    "602572": [
+      {
+        "documents": [],
+        "fingerprint": "0821c23b72e9eb51d3acb4a5c1a982963f2b17222361c088ef326469ea3413e8",
+        "text_message_id": 2072
+      }
+    ],
+    "602588": [
+      {
+        "documents": [],
+        "fingerprint": "b3a05aec62bd6f3c3a5bfbe6f2510696784015b29df6ea91808633cd025de9ea",
+        "text_message_id": 2073
+      }
+    ],
+    "602731": [
+      {
+        "documents": [],
+        "fingerprint": "7460dbc1793ba302b5402f66b30762fb04d75bdcaf5138053937e13e28cf814b",
+        "text_message_id": 2074
+      }
+    ],
+    "602733": [
+      {
+        "documents": [],
+        "fingerprint": "6f9d9bdaeaa2804f2f4fecc25d444116123c7d66ca9619f3ee6ddba704d1ed11",
+        "text_message_id": 2075
+      }
+    ],
+    "602735": [
+      {
+        "documents": [],
+        "fingerprint": "824874c3bb15f4870b2fe0e3910498c2acba1d5e40c4b9493f883c123c5a5b7c",
+        "text_message_id": 2076
+      }
+    ],
+    "602739": [
+      {
+        "documents": [],
+        "fingerprint": "f228e27613993a0f90743240fa7187012ebe451145bf9b3d3b74e6c2a8cb90d7",
+        "text_message_id": 2077
+      }
+    ],
+    "602796": [
+      {
+        "documents": [],
+        "fingerprint": "abcf5d40447416d8680b85f80ae752b4170ee8ea26703df652d468d02fe1ee30",
+        "text_message_id": 2078
+      }
+    ],
+    "602954": [
+      {
+        "documents": [],
+        "fingerprint": "fb39e9e921d460083fcd1d1132ae4d9f65bf5cf55ab7a5d3cafd15184148da46",
+        "text_message_id": 2079
+      }
+    ],
+    "602956": [
+      {
+        "documents": [],
+        "fingerprint": "595467cd58c4fc2c31a113c63a752f0ab9c98580f6efb70a9e9254cd88208048",
+        "text_message_id": 2080
+      }
+    ],
+    "602958": [
+      {
+        "documents": [],
+        "fingerprint": "390c49f4c0f4c09d81b72ec9b8f461af8668d14279a84166cdd254ade6c14426",
+        "text_message_id": 2081
+      }
+    ],
+    "602960": [
+      {
+        "documents": [],
+        "fingerprint": "bb0570bd647dd2708467d012fbe6c578fe67284973159e70b319cdea31220107",
+        "text_message_id": 2082
+      }
+    ],
+    "602962": [
+      {
+        "documents": [],
+        "fingerprint": "ad43dfbb261e6185b8b47c3877e57a9920061223edc0cb6618fb23cdaebd765e",
+        "text_message_id": 2083
+      }
+    ],
+    "602964": [
+      {
+        "documents": [],
+        "fingerprint": "357cfb4ba4c1307cc37f07ecbb0f505c1cec0ddf7ccbd18e1886d5072e58c6c0",
+        "text_message_id": 2084
+      }
+    ],
+    "602966": [
+      {
+        "documents": [],
+        "fingerprint": "c79096f4beb53de45f9f4a448de06335826bbc7ac3128441a48345924606456e",
+        "text_message_id": 2085
+      }
+    ],
+    "602968": [
+      {
+        "documents": [],
+        "fingerprint": "f78935d3c297147c852e7296bbe6919c42100fc16c1ec3dd68c4253d4e6432d8",
+        "text_message_id": 2086
+      }
+    ],
+    "602970": [
+      {
+        "documents": [],
+        "fingerprint": "8236e14df4d3787c1dcafead264092f5612b0fe1225c5f37737c27905effed8e",
+        "text_message_id": 2087
+      }
+    ],
+    "602972": [
+      {
+        "documents": [],
+        "fingerprint": "70862ff2d61c9fd982322431eacfcfd4200066806264c206e59e5cde5313aaf3",
+        "text_message_id": 2088
+      }
+    ],
+    "602974": [
+      {
+        "documents": [],
+        "fingerprint": "67a0aeab55221dbe66688da4907ab88dd8a9adfded66a05e1f424e77abd10f96",
+        "text_message_id": 2089
+      }
+    ],
+    "603173": [
+      {
+        "documents": [],
+        "fingerprint": "32f32be69a48568cefb5a78c990e35d3abdf0bacdd1fda99ea4eabc48f8a9ac5",
+        "text_message_id": 2090
+      }
+    ],
+    "603214": [
+      {
+        "documents": [],
+        "fingerprint": "fa129ea2a945670abc103ff41fe5cfc48c5eef39f7135dc9bf9f0c4fcea8a229",
+        "text_message_id": 2091
+      }
+    ],
+    "603222": [
+      {
+        "documents": [],
+        "fingerprint": "df8922de04e992e910c5a90c6bc50e92ccae3340263c07f9f7ea13f9c8034ff8",
+        "text_message_id": 2092
+      }
+    ],
+    "603369": [
+      {
+        "documents": [],
+        "fingerprint": "9942a8938462a55edeafb48add015330b7c367710c4dad0d09b980c419e1c804",
+        "text_message_id": 2093
+      }
+    ],
+    "603597": [
+      {
+        "documents": [],
+        "fingerprint": "9331a1d3ce8ae389898cf843aac332eca84fa4c379476c65d7cf49399cb7687d",
+        "text_message_id": 2094
+      }
+    ],
+    "603600": [
+      {
+        "documents": [],
+        "fingerprint": "c59c857b424e4b8b0c6634c645b969f1b81773220fba30ead2b6afd61268e05d",
+        "text_message_id": 2095
+      }
+    ],
+    "603609": [
+      {
+        "documents": [],
+        "fingerprint": "4e8fe841582b957c1d98827d03c4fec2e0e71995b9a9dc35ddfd8741f90b43b2",
+        "text_message_id": 2096
+      }
+    ],
+    "603611": [
+      {
+        "documents": [],
+        "fingerprint": "b7a0fc805a4e977dd64aaa19a637441b7bf7afbeed23a9684bc8003c6afb854a",
+        "text_message_id": 2097
+      }
+    ],
+    "604218": [
+      {
+        "documents": [],
+        "fingerprint": "8c1bd8f885246e8d063f7dd156b465dbd0f77b6b56906e792479c3f728d06c6d",
+        "text_message_id": 2098
+      }
+    ],
+    "604898": [
+      {
+        "documents": [],
+        "fingerprint": "1df7dee3dccdedcc08510d49306c349c628e3e60bfd76da51c9619d948831bc4",
+        "text_message_id": 2099
+      }
+    ],
+    "604900": [
+      {
+        "documents": [],
+        "fingerprint": "475bb9da547f292cfe42ee0bbed2931a59634fb581feed98df7d166580a609bb",
+        "text_message_id": 2100
+      }
+    ],
+    "604902": [
+      {
+        "documents": [],
+        "fingerprint": "b0c3c748984593ab2c8fd97a7e827cdc2f0d3174c8c8be60d068e8c0984731ac",
+        "text_message_id": 2101
+      }
+    ],
+    "604904": [
+      {
+        "documents": [],
+        "fingerprint": "9433be3c8559bc46373f1ef80c77badbc55f05df10a4b9abd2c39f7b6a7f15bf",
+        "text_message_id": 2102
+      }
+    ],
+    "604906": [
+      {
+        "documents": [],
+        "fingerprint": "15413fe18e87400b9449594a6b239b3d8453c9e70ed1b289f8116deeb83efcbf",
+        "text_message_id": 2103
+      }
+    ],
+    "604908": [
+      {
+        "documents": [],
+        "fingerprint": "a350a3262b02bf3f76c0b2f4b3e5e2ce3f48d98e94998a3aa539fa8f34f0f34d",
+        "text_message_id": 2104
+      }
+    ],
+    "604910": [
+      {
+        "documents": [],
+        "fingerprint": "48a7af30e831626c873510c89b80fb0c7702bb816a07d761921410fa9193f23f",
+        "text_message_id": 2105
+      }
+    ],
+    "604983": [
+      {
+        "documents": [],
+        "fingerprint": "25a49f908761da8e8cf8d9eae60b3bee775bdec9404b79e57744f7224d84b413",
+        "text_message_id": 2106
+      }
+    ],
+    "604988": [
+      {
+        "documents": [],
+        "fingerprint": "6efb3cb8d27cd4065ae8a67a0c62fbabcfbb656b9e4ef18b7495f1b800d2088e",
+        "text_message_id": 2107
+      }
+    ],
+    "604997": [
+      {
+        "documents": [],
+        "fingerprint": "8e96793b7036bbbfb3e7bd8e55338a160bc1116562fbe8ef9a0aadbb65441de6",
+        "text_message_id": 2108
+      }
+    ],
+    "605055": [
+      {
+        "documents": [],
+        "fingerprint": "b71dbd48ce28a96308eeb867cf1de4af26a3f7cd267d773b2609333123023d2a",
+        "text_message_id": 2109
+      }
+    ],
+    "605057": [
+      {
+        "documents": [],
+        "fingerprint": "a0aa8685864a4155e41a9b87fbcd708dc8e09d0f422d58bf49ce094c4164bcfa",
+        "text_message_id": 2110
+      }
+    ],
+    "605575": [
+      {
+        "documents": [],
+        "fingerprint": "4565465024f1c43d657812a6936ab2958d6c1cd2c28b4ebe24591049d6f9ad49",
+        "text_message_id": 2111
+      }
+    ],
+    "608379": [
+      {
+        "documents": [],
+        "fingerprint": "6779bfd5757317b1733b15c8894f005a2cd8bc975731d0ab1161a903de0ec93e",
+        "text_message_id": 2112
+      }
+    ],
+    "608381": [
+      {
+        "documents": [],
+        "fingerprint": "a13f9efab4cfc4c41e2e1e37bd526112afd337bdf8ba58b4f210bfe9bfa2a32f",
+        "text_message_id": 2113
+      }
+    ],
+    "610876": [
+      {
+        "documents": [],
+        "fingerprint": "ae81f7506321aac7ce98892194d69af1a2af9d4781423790796d0a1da8903cbf",
+        "text_message_id": 2114
+      }
+    ],
+    "612086": [
+      {
+        "documents": [],
+        "fingerprint": "58a612a69bd653fc9a432b43c569707df955a1acf263fc204a4a2a74d25e27c9",
+        "text_message_id": 2115
+      }
+    ],
+    "613780": [
+      {
+        "documents": [],
+        "fingerprint": "f3b5f0367187b48a1a43e83eab7f64b8ba816b60231a66c34cc4c4de84ad06fb",
+        "text_message_id": 2116
+      }
+    ],
+    "613800": [
+      {
+        "documents": [],
+        "fingerprint": "b91f7c6177c4651012a09d98fb7fdc8ff1dfd947d41f70d3b4bf1689f59c128b",
+        "text_message_id": 2117
+      }
+    ],
+    "614859": [
+      {
+        "documents": [],
+        "fingerprint": "f0f4767c203ebe1a53e9e53a73f298ceed9b667fb3016b0709a93af4e8079d3d",
+        "text_message_id": 2118
+      }
+    ],
+    "615680": [
+      {
+        "documents": [],
+        "fingerprint": "52b52fa33619a7ddfe7f208db9708f507c741fba390133d9e8ffc93de9c8fcf3",
+        "text_message_id": 2119
+      }
+    ],
+    "616156": [
+      {
+        "documents": [],
+        "fingerprint": "9097b190a885c0914d8803657529ebb32b357e3a18c3448f709f145337430e74",
+        "text_message_id": 2120
+      }
+    ],
+    "616258": [
+      {
+        "documents": [],
+        "fingerprint": "51d924b73c21a46a947648c9e376e1cc20bc320a204de5c554f02a45be28756c",
+        "text_message_id": 2121
+      }
+    ],
+    "618696": [
+      {
+        "documents": [],
+        "fingerprint": "6c48acb1c9aeecc0124adb520fd942211f0938dc5c8883d9f25d0a23139077c9",
+        "text_message_id": 2122
+      }
+    ],
+    "619401": [
+      {
+        "documents": [],
+        "fingerprint": "06eb3e787855ab51a5c62442cdee48e02ac08f6c61784ef1d97680344fdffa02",
+        "text_message_id": 2123
+      }
+    ],
+    "624038": [
+      {
+        "documents": [],
+        "fingerprint": "13f541641a6ab0cfc9f3fca4e5fe1671b82ce21b74053d9e26e49f6b2e326199",
+        "text_message_id": 2124
+      }
+    ],
+    "624040": [
+      {
+        "documents": [],
+        "fingerprint": "42ac06004f55c8d0689508e2e9d412f4b7c78346f3d76f59f199f6954e729ef1",
+        "text_message_id": 2125
+      }
+    ],
+    "624042": [
+      {
+        "documents": [],
+        "fingerprint": "11537c9d64268461c60383e87549fe2db6228eb25ad30e365f7589acea92fd9a",
+        "text_message_id": 2126
+      }
+    ],
+    "624044": [
+      {
+        "documents": [],
+        "fingerprint": "7f3970f8440d277a9e8ec33e147047b9e59b2f1e1e70cdb5f22915c6b809942a",
+        "text_message_id": 2127
+      }
+    ],
+    "624100": [
+      {
+        "documents": [],
+        "fingerprint": "154663be11ff7fa2a570a77ce8a0cacee5f37d2775615d77234e4c36072625a7",
+        "text_message_id": 2128
+      }
+    ],
+    "625634": [
+      {
+        "documents": [],
+        "fingerprint": "d4bca084cfc5e81fc0bba8dd5faf285c5bbefee8d10304dd5ee42c74cdae55e0",
+        "text_message_id": 2129
+      }
+    ],
+    "625636": [
+      {
+        "documents": [],
+        "fingerprint": "2a5ac7ce3b87cf7d4b5b8067ca83fd6586626de45a9c2e409cb007ebbf19a569",
+        "text_message_id": 2130
+      }
+    ],
+    "625638": [
+      {
+        "documents": [],
+        "fingerprint": "3251d4396079bfdb742a64b75f79e823ec9c7da72d6958ee3db534944b4efb79",
+        "text_message_id": 2131
+      }
+    ],
+    "626214": [
+      {
+        "documents": [],
+        "fingerprint": "2e746ab5373d2985e208562887bd165af7183b3bec96d3c540a51d9699d2cc27",
+        "text_message_id": 2132
+      }
+    ],
+    "628985": [
+      {
+        "documents": [],
+        "fingerprint": "e485661cfcbb8b057135b7e101621fe6b79a84f656ae33dd7bdf3e03bcf8bbc0",
+        "text_message_id": 2133
+      }
+    ],
+    "631082": [
+      {
+        "documents": [],
+        "fingerprint": "f136fed3b758c295fc8aa4994a82aa61a7499a6fd6168bf520c5431a93baafad",
+        "text_message_id": 2134
+      }
+    ],
+    "631203": [
+      {
+        "documents": [],
+        "fingerprint": "bd9cff90ed903e67206188ef3a65e8301950c370a2f839db44ad68ee54495548",
+        "text_message_id": 2135
+      }
+    ],
+    "631209": [
+      {
+        "documents": [],
+        "fingerprint": "55e3e137b8b8d6c2a2955f25bfa6423565ad0f0acd962c0aa7a95b392937f766",
+        "text_message_id": 2136
+      }
+    ],
+    "631215": [
+      {
+        "documents": [],
+        "fingerprint": "ade2edd0cded0d633a1402e690330b60f76506c13b90fbb57bfd9feb9f35b5d1",
+        "text_message_id": 2137
+      }
+    ],
+    "632416": [
+      {
+        "documents": [],
+        "fingerprint": "3e75199b51dfb857e741b8cbaeb055c08be14fe1f701cd20d04ead668347706f",
+        "text_message_id": 2138
+      }
+    ],
+    "632423": [
+      {
+        "documents": [],
+        "fingerprint": "0cd64d4b82e4cb96848e535003832b83b8d009efad75beabfc554361c6d53a63",
+        "text_message_id": 2139
+      }
+    ],
+    "633283": [
+      {
+        "documents": [],
+        "fingerprint": "4bb1fcac9caa6aacfa37254f7c80c11c68137a7774990be0e1b873598da7cb56",
+        "text_message_id": 2140
+      }
+    ],
+    "633754": [
+      {
+        "documents": [],
+        "fingerprint": "7f43fc9a48fcb5632cd20703234f817a5fc17d5a52a913eafc7643e2c657010b",
+        "text_message_id": 2141
+      }
+    ],
+    "634675": [
+      {
+        "documents": [],
+        "fingerprint": "175039fac802c3764c96f7d8e37a860f6099622c83f81ce556ac33115e731711",
+        "text_message_id": 2142
+      }
+    ],
+    "634677": [
+      {
+        "documents": [],
+        "fingerprint": "b87d56aff656665936d635f11d2c626655022c900d8907436295a7487b97bd45",
+        "text_message_id": 2143
+      }
+    ],
+    "635262": [
+      {
+        "documents": [],
+        "fingerprint": "a9c83e7a669eef080661e0bbb2127910770c8a7bb5fe99832750d4ce6d5bb14f",
+        "text_message_id": 2144
+      }
+    ],
+    "635266": [
+      {
+        "documents": [],
+        "fingerprint": "f66f04732d3f134d8f901215bdffb02afde693c6fb23a6941588efa4e75c6232",
+        "text_message_id": 2145
+      }
+    ],
+    "635287": [
+      {
+        "documents": [],
+        "fingerprint": "e45aa9b64e6eae79a1aab4a8551762606731adf462a27c1a27720257ec3155ae",
+        "text_message_id": 2146
+      }
+    ],
+    "636168": [
+      {
+        "documents": [],
+        "fingerprint": "193d32b2ba2468b9d91ad75f00f383dcd7db5ac08787157901fcf2db95822ad9",
+        "text_message_id": 2147
+      }
+    ],
+    "636170": [
+      {
+        "documents": [],
+        "fingerprint": "3660391b1fa4d5128a2e1b88e6846fecb55a715d4cd90f6b5253b58268a1d277",
+        "text_message_id": 2148
+      }
+    ],
+    "636282": [
+      {
+        "documents": [],
+        "fingerprint": "bfa418c0a747cd2f15ecbf2b4b48b5ff9050e9568be13fc702b0c4aa7d5aa162",
+        "text_message_id": 2149
+      }
+    ],
+    "638140": [
+      {
+        "documents": [],
+        "fingerprint": "fc344db8c007cd6e85eec10745d9fdaea985d1f138f5eee887fce51331951065",
+        "text_message_id": 2150
+      }
+    ],
+    "638991": [
+      {
+        "documents": [],
+        "fingerprint": "74e10b18c1a5ce9758c45c2b8777ca98f72d5084ebb7174a1a4a2f5c023e8a79",
+        "text_message_id": 2151
+      }
+    ],
+    "639072": [
+      {
+        "documents": [],
+        "fingerprint": "5d6a0a88735641cd8be6414735ff66baf1d87a543975a574c5999c07a309680a",
+        "text_message_id": 2152
+      }
+    ],
+    "640025": [
+      {
+        "documents": [],
+        "fingerprint": "bf369c1fed57f23d805b6e7fe7b61a54bd033afcc70e31d214e45f8f9f838ba1",
+        "text_message_id": 2153
+      }
+    ],
+    "641262": [
+      {
+        "documents": [],
+        "fingerprint": "a814b90252f1625833ef66dc3ec791c6d3f1d40d0439b377cd40703c1e2f4590",
+        "text_message_id": 2154
+      }
+    ],
+    "641284": [
+      {
+        "documents": [],
+        "fingerprint": "e0d4082ef1a9e8e4b3726c0d5f737cecc33cbae8f9b878c7caf64e0e78217c95",
+        "text_message_id": 2155
+      }
+    ],
+    "642235": [
+      {
+        "documents": [],
+        "fingerprint": "fd5899dc5cb1cdb53b4a3e41fcbd07a342134ac9fc68567d4cc506b571c6f05f",
+        "text_message_id": 2156
+      }
+    ],
+    "643805": [
+      {
+        "documents": [],
+        "fingerprint": "14fd5adb76a312decf25020c5227a22253c7a1f11c69d3bcf5943aaded701277",
+        "text_message_id": 2157
+      }
+    ],
+    "643938": [
+      {
+        "documents": [],
+        "fingerprint": "c04b61c04c0989f905afb38d6c1a2432795d1ca16bcd5b0e061bf6ae6191e85c",
+        "text_message_id": 2158
+      }
+    ],
+    "644588": [
+      {
+        "documents": [],
+        "fingerprint": "2b36c1d069cb6cb5617dedbd4143f5dd5d0190e0a5bd9be8e2faa475493ce89b",
+        "text_message_id": 2159
+      }
+    ],
+    "647068": [
+      {
+        "documents": [],
+        "fingerprint": "bb63f0f058c3a13aa074b50aacacc3c225f02da9e9e97d2bfef621a30484b4eb",
+        "text_message_id": 2160
+      }
+    ],
+    "647071": [
+      {
+        "documents": [],
+        "fingerprint": "ff23c177ba570ca7900e321e5cbb3c0bc55b1f0125bd3412e0c3624f37babe44",
+        "text_message_id": 2161
+      }
+    ],
+    "647080": [
+      {
+        "documents": [],
+        "fingerprint": "af0fb381e2bb2bcbb4fc276d77ca1a682430225b504d8b1c2efb68e68a49fe58",
+        "text_message_id": 2162
+      }
+    ],
+    "647083": [
+      {
+        "documents": [],
+        "fingerprint": "1063e69c0f35efa86601ece466087d48fef1f33a83ca0e24f44a338b4adb790c",
+        "text_message_id": 2163
+      }
+    ],
+    "647092": [
+      {
+        "documents": [],
+        "fingerprint": "c54b3549747bced90ce5589996802fb5e98dfadc4af66cba8747f6c70d7a14ac",
+        "text_message_id": 2164
+      }
+    ],
+    "647123": [
+      {
+        "documents": [],
+        "fingerprint": "4e0efb870b40b37241d88d5298737fefc131d1513a1353597a99f5a8a24aff82",
+        "text_message_id": 2165
+      }
+    ],
+    "647298": [
+      {
+        "documents": [],
+        "fingerprint": "b932428f8a809eb8b2b329d808fa74c664a7d6ceb644d61b13903ada73a59045",
+        "text_message_id": 2166
+      }
+    ],
+    "648388": [
+      {
+        "documents": [],
+        "fingerprint": "25da373b5d8c59c04b87394c9d4f212b3e511e80d85b1062b30b00ae97ce13bf",
+        "text_message_id": 2167
+      }
+    ],
+    "648541": [
+      {
+        "documents": [],
+        "fingerprint": "edaf920d3e760fd53989fef317120b23b4f87ec591f03551556d265d959a23a7",
+        "text_message_id": 2168
+      }
+    ],
+    "648710": [
+      {
+        "documents": [],
+        "fingerprint": "80fc0e1e861d74c084ac3e49e9f3ce4ce09e8925c0fbe72fa649b2c771dbe09e",
+        "text_message_id": 2169
+      }
+    ],
+    "649091": [
+      {
+        "documents": [],
+        "fingerprint": "a1eb022e86d14f83e9df1aae40b8986dfa915b457204b8150c69337246228d06",
+        "text_message_id": 2170
+      }
+    ],
+    "649093": [
+      {
+        "documents": [],
+        "fingerprint": "e8d64af9a9c00abb01f3e4ac16a9416b590d8b099c0b4cd28aaa105a1b326cbe",
+        "text_message_id": 2171
+      }
+    ],
+    "649480": [
+      {
+        "documents": [],
+        "fingerprint": "90d314e0ff4c06d0da99c12a1ff29bb232cf2810df2dd9de634068afeb265096",
+        "text_message_id": 2172
+      }
+    ],
+    "653189": [
+      {
+        "documents": [],
+        "fingerprint": "c947ef6a0ed459a59642c954039357e66f9bacc92ca46576a78147c5a025ef23",
+        "text_message_id": 2173
+      }
+    ],
+    "654411": [
+      {
+        "documents": [],
+        "fingerprint": "f10aad834ab483f32cdc62829accac0805efc89da7eb01722336dbfa5ef2ea12",
+        "text_message_id": 2174
+      }
+    ],
+    "654954": [
+      {
+        "documents": [],
+        "fingerprint": "799e6ebc8b6621dc834d740e5d994b941ddf376a482a78a59261454a10c2b6a2",
+        "text_message_id": 2175
+      }
+    ],
+    "656295": [
+      {
+        "documents": [],
+        "fingerprint": "f68d805969dfaa0276cc217e9147fea6dc89acc3a1a34deab80ebda3b34f1956",
+        "text_message_id": 2176
+      }
+    ],
+    "656629": [
+      {
+        "documents": [],
+        "fingerprint": "a49c42f1f87d4710a8cf55dec041c4ef898b038a7ace6f92ee3fd3f11b15ec62",
+        "text_message_id": 2177
+      }
+    ],
+    "658945": [
+      {
+        "documents": [],
+        "fingerprint": "ab93ffb298ac12ade72dbab74420e18ad25f633841ca6de4db8e6ab73df5e954",
+        "text_message_id": 2178
+      }
+    ],
+    "658966": [
+      {
+        "documents": [],
+        "fingerprint": "4e5edbd2455295ee676ca596e0c42100385e8a2b5ddd0dbdf6c9b16f9270cb3f",
+        "text_message_id": 2179
+      }
+    ],
+    "659740": [
+      {
+        "documents": [],
+        "fingerprint": "a89b6f3fe08ab3970da4e4606e538cca1f6dcebabc1ecc9c0c2044b61f27545c",
+        "text_message_id": 2180
+      }
+    ],
+    "659744": [
+      {
+        "documents": [],
+        "fingerprint": "27ef37141bd2ee8006de2226ed171eacc3674d965e0a4cc5c0da3cb7936234c5",
+        "text_message_id": 2181
+      }
+    ],
+    "660345": [
+      {
+        "documents": [],
+        "fingerprint": "4c5f88fb511a57e3451970b25319add844fb45bf7bdc55a2a692de948c124f2b",
+        "text_message_id": 2182
+      }
+    ],
+    "661788": [
+      {
+        "documents": [],
+        "fingerprint": "2a50ff20946e0b700fafda46b4a328c0c0f19a41da85464dc6824362e75cb690",
+        "text_message_id": 2183
+      }
+    ],
+    "661863": [
+      {
+        "documents": [],
+        "fingerprint": "f6c02b36b51d793145a062e6575d80070f0ede441e55fc18d0acea2f8d540a28",
+        "text_message_id": 2184
+      }
+    ],
+    "666447": [
+      {
+        "documents": [],
+        "fingerprint": "92671f79aeacdd1886e6fba7d8147cd4c5f044dc8e62a1cefbf8c65e2ff6f0a4",
+        "text_message_id": 2185
+      }
+    ],
+    "667926": [
+      {
+        "documents": [],
+        "fingerprint": "808eac953682d2ce6819486a166668a8d3afa3c9f23a7eed6289e1bef4ed67e3",
+        "text_message_id": 2186
+      }
+    ],
+    "669467": [
+      {
+        "documents": [],
+        "fingerprint": "f0d2c85fe7d36ba24ec28e6b6dfa814c6c669ff30cca25c1bc4ac8e90e2079ae",
+        "text_message_id": 2187
+      }
+    ],
+    "669473": [
+      {
+        "documents": [],
+        "fingerprint": "82b9f450ca421579d25094c50aef02b0a66a631c6d3f917f481c75939910e304",
+        "text_message_id": 2188
+      }
+    ],
+    "669486": [
+      {
+        "documents": [],
+        "fingerprint": "d744883245d5279064dc1f44b8d5bdabb56e6ac79ac5dcc92be4b4a5adbbc4be",
+        "text_message_id": 2189
+      }
+    ],
+    "669488": [
+      {
+        "documents": [],
+        "fingerprint": "aae69ef2cd29ab18fcfc89349cfa2029343904caa79239e926ff1349b984028e",
+        "text_message_id": 2190
+      }
+    ],
+    "670819": [
+      {
+        "documents": [],
+        "fingerprint": "571bec0c19cfdac19c33d892737f843a029754f37a8ed9e63d1413e5ee60a0a1",
+        "text_message_id": 2191
+      }
+    ],
+    "671925": [
+      {
+        "documents": [],
+        "fingerprint": "bd966dcb84a0f2ccfd31ddbee7b523162dcd0dff377bfaa2d526307a45ac922a",
+        "text_message_id": 2192
+      }
+    ],
+    "673680": [
+      {
+        "documents": [],
+        "fingerprint": "f3978c447a7b29b387bf37f5ae317361b937af5b05610a36ff7ec13d2d25ce00",
+        "text_message_id": 2193
+      }
+    ],
+    "673682": [
+      {
+        "documents": [],
+        "fingerprint": "ae6b84a59009eca2005a72f28f47332cdb19eac6af0a120ccc299ee0f9f83029",
+        "text_message_id": 2194
+      }
+    ],
+    "675954": [
+      {
+        "documents": [],
+        "fingerprint": "f761039f8fba4aa9d20d19fddc82ff5a689ae18fe9129a9a46e33329b65e3385",
+        "text_message_id": 2195
+      }
+    ],
+    "678260": [
+      {
+        "documents": [],
+        "fingerprint": "9888e70773c3e44faa6356eb7651f36d6acd9fcaa6cc069502d3ad3420c6fd5f",
+        "text_message_id": 2196
+      }
+    ],
+    "680659": [
+      {
+        "documents": [],
+        "fingerprint": "5f24f5cbbe2b6026f6e63b5b4bd37a702a8243f7d2d9021ccad63acd19788de6",
+        "text_message_id": 2197
+      }
+    ],
+    "681849": [
+      {
+        "documents": [],
+        "fingerprint": "2f24726401e796ab14139d2aafaa88106ed653441eedfe7e0aeff159f75b8755",
+        "text_message_id": 2198
+      }
+    ],
+    "681851": [
+      {
+        "documents": [],
+        "fingerprint": "a4f9bc69ce8f4d1fdc5e0c1530eb7ca2a5992143353f5d468a0fd5b5ca0f7366",
+        "text_message_id": 2199
+      }
+    ],
+    "682358": [
+      {
+        "documents": [],
+        "fingerprint": "aeb9163ed33403e04f85df2db1fc45759fd05ca144c665547711a3c2abd0be9e",
+        "text_message_id": 2200
+      }
+    ],
+    "683335": [
+      {
+        "documents": [],
+        "fingerprint": "4e3b9e71499e59031ba5ef8eaf905e3397e70f3b342e68eec8cb1b22463c565b",
+        "text_message_id": 2201
+      }
+    ],
+    "683538": [
+      {
+        "documents": [],
+        "fingerprint": "22251cb0e5dc66929de4d38306b83166712f7cdb5462ac73d3a56ea7af226479",
+        "text_message_id": 2202
+      }
+    ],
+    "684620": [
+      {
+        "documents": [],
+        "fingerprint": "98bce806ab5af7e421e1663149db6a747378caf35364e05f82182d1328376f6f",
+        "text_message_id": 2203
+      }
+    ],
+    "685598": [
+      {
+        "documents": [],
+        "fingerprint": "156822788f834bc3a956a58e4776da041d026e2ee6be6c5e0d59028e3c412df5",
+        "text_message_id": 2204
+      }
+    ],
+    "686644": [
+      {
+        "documents": [],
+        "fingerprint": "dd4285c4bc897394e88377f348098dec392d2a74bf54e882495b7bfd45c2a150",
+        "text_message_id": 2205
+      }
+    ],
+    "686646": [
+      {
+        "documents": [],
+        "fingerprint": "d1736c7cc6da561e42d07fc92fd636d497609193fb7dba5310e1a3de20309a17",
+        "text_message_id": 2206
+      }
+    ],
+    "691177": [
+      {
+        "documents": [],
+        "fingerprint": "12b21d5cab3ad25f97bc537e25fdd686923b9ce255061cba8cf64dfa9d446dda",
+        "text_message_id": 2207
+      }
+    ],
+    "692419": [
+      {
+        "documents": [],
+        "fingerprint": "1889ad04321d1d1acd7ceeb35ee24ff4b53c5103bf4e2cef6bc234e137374abe",
+        "text_message_id": 2208
+      }
+    ],
+    "693102": [
+      {
+        "documents": [],
+        "fingerprint": "9fb49f5d0c93e9685136f2a1b7fbfc7ac507a41a50eb78bb15b3123cc000c632",
+        "text_message_id": 2209
+      }
+    ],
+    "695038": [
+      {
+        "documents": [],
+        "fingerprint": "39a8bd2cdc240d9d41c91a3d6e1582461b941ec76d3dfe1221fc90e154ea355e",
+        "text_message_id": 2210
+      }
+    ],
+    "695043": [
+      {
+        "documents": [],
+        "fingerprint": "3bfd3ea6dce2906e97380e340c76553e6559596363b9d4652edbf575180c3c61",
+        "text_message_id": 2211
+      }
+    ],
+    "695049": [
+      {
+        "documents": [],
+        "fingerprint": "4be221cb21725b91ff39fbde52c72587d1ea6ceb17de59072579940d5bc284b9",
+        "text_message_id": 2212
+      }
+    ],
+    "695051": [
+      {
+        "documents": [],
+        "fingerprint": "a038b58fd2d7fa6328a5e153562576794799795934e9c490193767ac97bdf28a",
+        "text_message_id": 2213
+      }
+    ],
+    "695054": [
+      {
+        "documents": [],
+        "fingerprint": "f4bf63056d274143caeb07b17995e560f8ab931e1f7c9a5565dda0536f6bb40d",
+        "text_message_id": 2214
+      }
+    ],
+    "695919": [
+      {
+        "documents": [],
+        "fingerprint": "9a693e4b91d0144cecfd40e9d845d18ad06a92ec343368dca12b7d61459fbd33",
+        "text_message_id": 2215
+      }
+    ],
+    "697338": [
+      {
+        "documents": [],
+        "fingerprint": "bc2347f8d8d33370b8a904c8b3260b862e0e19ff97a41a0b011c29d97a341943",
+        "text_message_id": 2216
+      }
+    ],
+    "697348": [
+      {
+        "documents": [],
+        "fingerprint": "98528200bf1dbfbdab5c85b63683377491e9c5d51d2def3c35a7760bf6afb165",
+        "text_message_id": 2217
+      }
+    ],
+    "697351": [
+      {
+        "documents": [],
+        "fingerprint": "82316cd1c1d5a71dcd43bc86259e6cc68ceba0ec4db431a4a59b2850f531182a",
+        "text_message_id": 2218
+      }
+    ],
+    "698852": [
+      {
+        "documents": [],
+        "fingerprint": "d98f8dbf128ec189558205a5ed6b44d08a25122d8eb52f0e9e2f610e4963b272",
+        "text_message_id": 2219
+      }
+    ],
+    "699642": [
+      {
+        "documents": [],
+        "fingerprint": "9f1d4617a8648a21b2b2e6c6cd78c5a6562e46c510efeecb6c931183ae7b53c6",
+        "text_message_id": 2220
+      }
+    ],
+    "701356": [
+      {
+        "documents": [],
+        "fingerprint": "051c21d48c84885cb428414f733ee8b3b7a7ed8a0e039d7828388e57e33d6a40",
+        "text_message_id": 2221
+      }
+    ],
+    "702502": [
+      {
+        "documents": [],
+        "fingerprint": "acd308bcb50b7984bd5f277b9f1d25b6494b39014ca4d7718bdf436550c0c05b",
+        "text_message_id": 2222
+      }
+    ],
+    "703134": [
+      {
+        "documents": [],
+        "fingerprint": "bb16de9f64ebf88782bf10cfc59d3e4f73b1b344e92123268569396b3f62a7a0",
+        "text_message_id": 2223
+      }
+    ],
+    "703862": [
+      {
+        "documents": [],
+        "fingerprint": "50fca9a7c219122e26540c465888b93901c20d8ad9a57acb5596f909ba090987",
+        "text_message_id": 2224
+      }
+    ],
+    "703991": [
+      {
+        "documents": [],
+        "fingerprint": "d12ebae4120a062a54fb97c0e70e6a04b7ce759d7fcc80d4fb5afdda2eb3038b",
+        "text_message_id": 2225
+      }
+    ],
+    "704066": [
+      {
+        "documents": [],
+        "fingerprint": "daf9965e481a3d2552434c5170f068b5595e79f28b0035701eca2385920fbca1",
+        "text_message_id": 2226
+      }
+    ],
+    "705974": [
+      {
+        "documents": [],
+        "fingerprint": "d4e7e52beca8dd8bcdef6c7d4b14a91c3bcca6a2835fbf4545246107c6d45bfe",
+        "text_message_id": 2227
+      }
+    ],
+    "709421": [
+      {
+        "documents": [],
+        "fingerprint": "14dea714f5dfd80acdbde31a4f08cd4192844f67ef511c82237c109ebff64e5b",
+        "text_message_id": 2228
+      }
+    ],
+    "710594": [
+      {
+        "documents": [],
+        "fingerprint": "e195c609088c1211b7a9ee4d634fbe82c2389d55484c8deb4bc378151eb31676",
+        "text_message_id": 2229
+      }
+    ],
+    "710597": [
+      {
+        "documents": [],
+        "fingerprint": "028cb1e1355ca4ca3a02b31f0a649dcf91eea970e00d0f6063d0a61f8fb8658c",
+        "text_message_id": 2230
+      }
+    ],
+    "710599": [
+      {
+        "documents": [],
+        "fingerprint": "bbc6fa369d7a82faf43562bbbbc453702556d4fc652c3d90a5e90656919dd30c",
+        "text_message_id": 2231
+      }
+    ],
+    "711680": [
+      {
+        "documents": [],
+        "fingerprint": "748d4fe2192d6fc794d381e73c051f8ab8213f98acc0132db6916322db4577ec",
+        "text_message_id": 2232
+      }
+    ],
+    "712639": [
+      {
+        "documents": [],
+        "fingerprint": "173afded2e5862a7306be6e9fc0db6fd36c79441d1422d631f6573c950a79e80",
+        "text_message_id": 2233
+      }
+    ],
+    "713859": [
+      {
+        "documents": [],
+        "fingerprint": "df416a0772dee95dffe62d552f2d6cee180558f073e3822d61858f11315f0708",
+        "text_message_id": 2234
+      }
+    ],
+    "714062": [
+      {
+        "documents": [],
+        "fingerprint": "5c19bcf5c5c0876f4f77e52ca8cb194aef921cdbcfe4150f3ee635a4e5c59e18",
+        "text_message_id": 2235
+      }
+    ],
+    "714065": [
+      {
+        "documents": [],
+        "fingerprint": "16e8d1641379472bea5ce95e10059464896414c25a5791919c4b7242d2e433e1",
+        "text_message_id": 2236
+      }
+    ],
+    "714067": [
+      {
+        "documents": [],
+        "fingerprint": "9b2facff813cc9a890498baedf50a7ba5980e0619fceb49ebc11d68fc487018f",
+        "text_message_id": 2237
+      }
+    ],
+    "714069": [
+      {
+        "documents": [],
+        "fingerprint": "300add6e4c9448b1a7be54efa04f652c77cddb0b168fa7c443d0e83d31846630",
+        "text_message_id": 2238
+      }
+    ],
+    "714118": [
+      {
+        "documents": [],
+        "fingerprint": "c892e6606e6307cbecdf788aa9a926fc1c19f3f44e116cd8cc2370b85519b4e3",
+        "text_message_id": 2239
+      }
+    ],
+    "714356": [
+      {
+        "documents": [],
+        "fingerprint": "f2b8705ffaa1e6f79a36a50426ebf4b8ef69d7b242abf2fd056b508179343299",
+        "text_message_id": 2240
+      }
+    ],
+    "714542": [
+      {
+        "documents": [],
+        "fingerprint": "d5fdbdcbe2558c931bffa927ae3b8b8d9fae15a0d9c78bd959404074a4922921",
+        "text_message_id": 2241
+      }
+    ],
+    "714993": [
+      {
+        "documents": [],
+        "fingerprint": "92a5559bd7c9d8d4bf981e9f3e78344b90ba44639c5f5a481daeed8ce5785ff0",
+        "text_message_id": 2242
+      }
+    ],
+    "715084": [
+      {
+        "documents": [],
+        "fingerprint": "01c2f0227b2c1c53c45b91745f2264449bf0c8bf54cab2d484c62dcdabd2a88b",
+        "text_message_id": 2243
+      }
+    ],
+    "715086": [
+      {
+        "documents": [],
+        "fingerprint": "e05e382b901b6db41c935cc51f43b4724f325c81e5b35797b21b944eccc69896",
+        "text_message_id": 2244
+      }
+    ],
+    "715211": [
+      {
+        "documents": [],
+        "fingerprint": "eab0d201754d576a36fcd4b3abfa47d682b586a3e94f521390d3cb8ccdc7a3ab",
+        "text_message_id": 2245
+      }
+    ],
+    "716653": [
+      {
+        "documents": [],
+        "fingerprint": "851f0c7465cc9146b11b457cd00854949ad9569306fb1d385fd7572c27777807",
+        "text_message_id": 2246
+      }
+    ],
+    "717387": [
+      {
+        "documents": [],
+        "fingerprint": "be3195695a216c6ad82bfca4a97d0fb51fbfd99c222495b54c236e2047242521",
+        "text_message_id": 2247
+      }
+    ],
+    "717391": [
+      {
+        "documents": [],
+        "fingerprint": "9b6883204eb71f9c3c43427ee7855b6cc0c737e719e5f3f371a651d36f51da5b",
+        "text_message_id": 2248
+      }
+    ],
+    "717394": [
+      {
+        "documents": [],
+        "fingerprint": "5aef79f670f52a08a8534840b113c899a836c23d3f722f775b0f83e8ce6f959b",
+        "text_message_id": 2249
+      }
+    ],
+    "717402": [
+      {
+        "documents": [],
+        "fingerprint": "d3647f90d8d950186b5e2fd4c38c7f00185bdd625270ee3ebf295798386deeaa",
+        "text_message_id": 2250
+      }
+    ],
+    "717404": [
+      {
+        "documents": [],
+        "fingerprint": "96ed0d6ba3b2f0c801f0e25262fcf0f64cf400b005ebb9db59c5e8a61a31a369",
+        "text_message_id": 2251
+      }
+    ],
+    "717406": [
+      {
+        "documents": [],
+        "fingerprint": "1c3127d045ab5f24f41a4e249f3779371237887783ae29b5e531422fdf40c344",
+        "text_message_id": 2252
+      }
+    ],
+    "717682": [
+      {
+        "documents": [],
+        "fingerprint": "d099ddd60087adabb08675d7bba8bcb652eec44cb787c9e51d939077a3d0c382",
+        "text_message_id": 2253
+      }
+    ],
+    "717684": [
+      {
+        "documents": [],
+        "fingerprint": "a48a928b581f58b422d78abf7effcb23ae21bb6ad05a9621ad88df78f5363ab3",
+        "text_message_id": 2254
+      }
+    ],
+    "717686": [
+      {
+        "documents": [],
+        "fingerprint": "7a884409ce627c7e6cb270fced1afe436e4beea799070183e78b5ecb873f05c7",
+        "text_message_id": 2255
+      }
+    ],
+    "717688": [
+      {
+        "documents": [],
+        "fingerprint": "51b359cfece4995a24d722b6811753fd5d5baebbed11f9878ee0a2085f1d97bf",
+        "text_message_id": 2256
+      }
+    ],
+    "717690": [
+      {
+        "documents": [],
+        "fingerprint": "6270f9b0a6ae81560e647dfb2103122cc5e1dd0e4bd9dcb83dbc01366fdab2aa",
+        "text_message_id": 2257
+      }
+    ],
+    "717692": [
+      {
+        "documents": [],
+        "fingerprint": "0eb22d3f4ae6ab076d33adf2bdfe89d865e9697d58fd74dca91708b447dd3bc5",
+        "text_message_id": 2258
+      }
+    ],
+    "719121": [
+      {
+        "documents": [],
+        "fingerprint": "20c1e89018eb66fd3e76e0e5e44737fe80f252a23fbb7d16950ec47caf7d044a",
+        "text_message_id": 2259
+      }
+    ],
+    "720530": [
+      {
+        "documents": [],
+        "fingerprint": "78b325fdd972b4cd49386424aa81daa0eb8026f9d963699e47d688bddcccd27b",
+        "text_message_id": 2260
+      }
+    ],
+    "720716": [
+      {
+        "documents": [],
+        "fingerprint": "25c5de88a0617a6a2c42114d46ee3b407d01308b52e1ef97d0d0d081ebee937d",
+        "text_message_id": 2261
+      }
+    ],
+    "721939": [
+      {
+        "documents": [],
+        "fingerprint": "2dab27798859a7eb9146babf9e6a39b35d765f20eb6fd5b92abd2cfd24cb3f59",
+        "text_message_id": 2262
+      }
+    ],
+    "723029": [
+      {
+        "documents": [],
+        "fingerprint": "b5dcd77df813a0f0caa016c5cd78d7487aa7b11e4232e84255580ba70bd1f933",
+        "text_message_id": 2263
+      }
+    ],
+    "723031": [
+      {
+        "documents": [],
+        "fingerprint": "fe5477679b88f1056dba051ab57954adb891beccccd8890e3128dfceef248db6",
+        "text_message_id": 2264
+      }
+    ],
+    "723033": [
+      {
+        "documents": [],
+        "fingerprint": "2d048b1dc3e8edd55499a30e6c00fcbfaf6152a6fd246b8a3efc3db69824c2ec",
+        "text_message_id": 2265
+      }
+    ],
+    "724223": [
+      {
+        "documents": [],
+        "fingerprint": "26af75b1e2cb0b67b6bb74f1d2d7bff0747de4cf6a1772b06ea72205b3515304",
+        "text_message_id": 2266
+      }
+    ],
+    "724453": [
+      {
+        "documents": [],
+        "fingerprint": "dac963a9d2facb810654ff626644a70eb7ba865908b1235253f0d0f239e18747",
+        "text_message_id": 2267
+      }
+    ],
+    "725219": [
+      {
+        "documents": [],
+        "fingerprint": "1b79feae43cfe88b2765374c85cf8daf26ef7ba657b8a3bbc3cb281af62c9baa",
+        "text_message_id": 2268
+      }
+    ],
+    "725681": [
+      {
+        "documents": [],
+        "fingerprint": "2f57bbb35cd115911feb6fe4334368265ecae6bb2a8f725f94154eca58298106",
+        "text_message_id": 2269
+      }
+    ],
+    "726084": [
+      {
+        "documents": [],
+        "fingerprint": "a1bf7fb1c97d609f0e446dc48fd4aa869abd35e1ef7908779eccfb85e43dabd1",
+        "text_message_id": 2270
+      }
+    ],
+    "726285": [
+      {
+        "documents": [],
+        "fingerprint": "2b1fa1efb1bcf456c7e600ccbc626f08e2e763fe5496b78ec84b43bf9ef423bf",
+        "text_message_id": 2271
+      }
+    ],
+    "726733": [
+      {
+        "documents": [],
+        "fingerprint": "b5b728e091a752c4fadf1bbbba476ead7cd935dce88df9bdd3b5a20bfca7ca0c",
+        "text_message_id": 2272
+      }
+    ],
+    "729868": [
+      {
+        "documents": [],
+        "fingerprint": "dd1440ea7167caaa01d442fcdf0701fddf0bbcca58f4374dff0ed331b90447dc",
+        "text_message_id": 2273
+      }
+    ],
+    "729970": [
+      {
+        "documents": [],
+        "fingerprint": "5cf68d4367a1d84771453a0a213c6d3552204fd0ce43c7e8814e9dd2a48d14cf",
+        "text_message_id": 2274
+      }
+    ],
+    "731132": [
+      {
+        "documents": [],
+        "fingerprint": "6ab74a4495951d271add7507448bd422393cdea064ff773ca531376ef87590f8",
+        "text_message_id": 2275
+      }
+    ],
+    "733023": [
+      {
+        "documents": [],
+        "fingerprint": "c61b8e25fd99028125e096ce87c4ac3ecf6945c5acbbecaa14e7d0856f588ce6",
+        "text_message_id": 2276
+      }
+    ],
+    "733202": [
+      {
+        "documents": [],
+        "fingerprint": "e7223a59bbf88762f1f81300fe30826969c7f525907231be19f6ab226ef80c6d",
+        "text_message_id": 2277
+      }
+    ],
+    "733286": [
+      {
+        "documents": [],
+        "fingerprint": "b3da123f1324779cfd8bbd0d57112e6541ea66b761d407cc06ce3970bb75d6fe",
+        "text_message_id": 2278
+      }
+    ],
+    "734733": [
+      {
+        "documents": [],
+        "fingerprint": "d6191bc5e153a74c2eafdef38d6231a4d112af3dd06eff5768e4da9ebeb4de81",
+        "text_message_id": 2279
+      }
+    ],
+    "736456": [
+      {
+        "documents": [],
+        "fingerprint": "a9b9d58695d5d24d653c6b1f83503bfda70a71c1b20dff20681183be849fd962",
+        "text_message_id": 2280
+      }
+    ],
+    "736511": [
+      {
+        "documents": [],
+        "fingerprint": "ea50c254f070a796046423756aa73b99bd87884f33e920efd7ae8c3d047deb14",
+        "text_message_id": 2281
+      }
+    ],
+    "736517": [
+      {
+        "documents": [],
+        "fingerprint": "4bd671d55126cc6d0b8220dbb994787c9fe7f337b00b9beecc40579b13a26117",
+        "text_message_id": 2282
+      }
+    ],
+    "736535": [
+      {
+        "documents": [],
+        "fingerprint": "f4d2684c52043ddfa71c0af57b130d02eec7e600dd3a20cf2b915e8229796930",
+        "text_message_id": 2283
+      }
+    ],
+    "739307": [
+      {
+        "documents": [],
+        "fingerprint": "3184025a34bc597cc9edb968c6ed226341fd6789bd1765d626c01bcdef83833d",
+        "text_message_id": 2284
+      }
+    ],
+    "741239": [
+      {
+        "documents": [],
+        "fingerprint": "eb0e015f77e31bf076cc6e830be62772cb2a6f9fde29c2de1d44c4262451f714",
+        "text_message_id": 2285
+      }
+    ],
+    "741245": [
+      {
+        "documents": [],
+        "fingerprint": "3f125be5d27df0d4fb86d59a091621194f226bf18b023a7efb8cbaf13663fbbe",
+        "text_message_id": 2286
+      }
+    ],
+    "741403": [
+      {
+        "documents": [],
+        "fingerprint": "aecb5755197d2171cc1cfab5b84d9ecbf9acd4f1238b2f759e6a05e8a1750447",
+        "text_message_id": 2287
+      }
+    ],
+    "741413": [
+      {
+        "documents": [],
+        "fingerprint": "d873a67632409402e308c0b44f52a8d2b5054b64b6050e9b1671a1d933b52660",
+        "text_message_id": 2288
+      }
+    ],
+    "742442": [
+      {
+        "documents": [],
+        "fingerprint": "1d311e2f0b870c978829de1ff7de03029bf4fd16bd82de6a7297de4de05f41a8",
+        "text_message_id": 2289
+      }
+    ],
+    "742444": [
+      {
+        "documents": [],
+        "fingerprint": "10fdd596d03c2c166b537c59b693b05ab6235bd69d109f1b7b314a9146570a89",
+        "text_message_id": 2290
+      }
+    ],
+    "742790": [
+      {
+        "documents": [],
+        "fingerprint": "92833e3ea338368771dfd549da9ffd49b92f5dbf772781b0b8ee185c20138804",
+        "text_message_id": 2291
+      }
+    ],
+    "743402": [
+      {
+        "documents": [],
+        "fingerprint": "e59b41d8c5eaadbf00e7345802fefe7e5b1972294b18d953304190d641051e38",
+        "text_message_id": 2292
+      }
+    ],
+    "744505": [
+      {
+        "documents": [],
+        "fingerprint": "46352f1207529bdea7bdd0799669ebf9f8a3fbc0495def78becb1a3be478bb2a",
+        "text_message_id": 2293
+      }
+    ],
+    "744511": [
+      {
+        "documents": [],
+        "fingerprint": "999b48d35698aae99c16eaadb14dd1aa54a7f11b798068f2b6c1fbcf4903272a",
+        "text_message_id": 2294
+      }
+    ],
+    "744513": [
+      {
+        "documents": [],
+        "fingerprint": "7197bc09ff667ef282af166b09efc8ec015b03d23abf10623f7f07a30f3aa9d3",
+        "text_message_id": 2295
+      }
+    ],
+    "746244": [
+      {
+        "documents": [],
+        "fingerprint": "58898b9665e66eac841f8643c5a69c776f90ab91baa18cb7aaf7a2ac618a538d",
+        "text_message_id": 2296
+      }
+    ],
+    "746785": [
+      {
+        "documents": [],
+        "fingerprint": "63109693657351a483693f38649309f58e0404f98fe4ddaa90d24fc3ec1a1eb4",
+        "text_message_id": 2297
+      }
+    ],
+    "746915": [
+      {
+        "documents": [],
+        "fingerprint": "6e1a8de398c4ea4249d6917a9909b6bcdb130195c65381dd997a65e093319387",
+        "text_message_id": 2298
+      }
+    ],
+    "752508": [
+      {
+        "documents": [],
+        "fingerprint": "e0b5dddb55c4dbc0175c3a59f789b9debf3c7bdcb8be1cf3d78b76290eb6b25f",
+        "text_message_id": 2299
+      }
+    ],
+    "753172": [
+      {
+        "documents": [],
+        "fingerprint": "a000f8b103bafc518a8b87b86a081ee9c3d66687a413c60ad9feb1a7f14222fb",
+        "text_message_id": 2300
+      }
+    ],
+    "753174": [
+      {
+        "documents": [],
+        "fingerprint": "274478848a01ab62f8c2ab87f128cc25512702cc26a334a7d7ca391454435c2b",
+        "text_message_id": 2301
+      }
+    ],
+    "755016": [
+      {
+        "documents": [],
+        "fingerprint": "da86b2a9283c8cdd13884a2146aeaaf2c35b3068907baa6bd0706e523fc9d91e",
+        "text_message_id": 2302
+      }
+    ],
+    "755339": [
+      {
+        "documents": [],
+        "fingerprint": "a6f772d9925201c1fe4eb337061ddc309ab20167cdbf0052beeb54a4a53529d8",
+        "text_message_id": 2303
+      }
+    ],
+    "755562": [
+      {
+        "documents": [],
+        "fingerprint": "77f75150d3bb49f2b061b9b8e00afc23f27fc45f50637964d72f3f0019b803d6",
+        "text_message_id": 2304
+      }
+    ],
+    "755700": [
+      {
+        "documents": [],
+        "fingerprint": "28c30f0cc2bee06de743949f0116e64265c2762dabade1d5fc3980154cbde88c",
+        "text_message_id": 2305
+      }
+    ],
+    "757881": [
+      {
+        "documents": [],
+        "fingerprint": "455c1bd960f7131e65eb2fc60c710d0c7c687073ae178e7e2f640c2678735e03",
+        "text_message_id": 2306
+      }
+    ],
+    "757883": [
+      {
+        "documents": [],
+        "fingerprint": "223d5bbf61afc5a9ceb5deee237ae58d898ec44bfd18a8f10493d9de3c34ef19",
+        "text_message_id": 2307
+      }
+    ],
+    "758697": [
+      {
+        "documents": [],
+        "fingerprint": "6d9630e3baa8b8925a0646182b2371f9c0189d8223cc3133953e33d5dd490a36",
+        "text_message_id": 2308
+      }
+    ],
+    "758729": [
+      {
+        "documents": [],
+        "fingerprint": "48a8e04acbe2d77e4ab20711a6b9948c968e4d55150ef39d57a2a800a5c1e132",
+        "text_message_id": 2309
+      }
+    ],
+    "763135": [
+      {
+        "documents": [],
+        "fingerprint": "b2d9c0acf30fabf976e7bde6d6088474857e0056d2d351fbdc36ca04c30781cb",
+        "text_message_id": 2310
+      }
+    ],
+    "763137": [
+      {
+        "documents": [],
+        "fingerprint": "c161326594c7137f9a721817a80388e71a62060ecf132f9bdbd0660763e1dace",
+        "text_message_id": 2311
+      }
+    ],
+    "763139": [
+      {
+        "documents": [],
+        "fingerprint": "c4902d0f7b8d6bd95a83a862e8cfa0b1dae7ed9ad027e6442761f8cc34e7e243",
+        "text_message_id": 2312
+      }
+    ],
+    "763141": [
+      {
+        "documents": [],
+        "fingerprint": "7e477b4416391887b183135a676d10403d9db1654ddd6d7d80087a113c0a50b0",
+        "text_message_id": 2313
+      }
+    ],
+    "763203": [
+      {
+        "documents": [],
+        "fingerprint": "e5131cff03b72ec51d7baa099c76d88ff0973befe9288cbb197d7a945d418475",
+        "text_message_id": 2314
+      }
+    ],
+    "765142": [
+      {
+        "documents": [],
+        "fingerprint": "b65c33ccce920f7d28d9a01bb033aeb8cb93e98228b2ca7a4fd96e48722d572e",
+        "text_message_id": 2315
+      }
+    ],
+    "768681": [
+      {
+        "documents": [],
+        "fingerprint": "aa49c63426cebc81f8d7df37ef93e93f73809e5bf60cd61feae062a95502c61d",
+        "text_message_id": 2316
+      }
+    ],
+    "769685": [
+      {
+        "documents": [],
+        "fingerprint": "aedb1a1c2ef1b06d9641b28dbfc54a6312a50bafea07bee4a142251a956b6608",
+        "text_message_id": 2317
+      }
+    ],
+    "770489": [
+      {
+        "documents": [],
+        "fingerprint": "22d66bd180628f17d6da4ff6ced599a41264358df7aecd190bb4668ceac92ce9",
+        "text_message_id": 2318
+      }
+    ],
+    "772197": [
+      {
+        "documents": [],
+        "fingerprint": "2da531e07dc7860acb7ca6d8d8fb8ed913601b3a888475d561ec064edbc98ef4",
+        "text_message_id": 2319
+      }
+    ],
+    "772199": [
+      {
+        "documents": [],
+        "fingerprint": "abd013db0a8795d0cd4dc08b82f65b7787ebb77414f7b59ee1af07390ffda02b",
+        "text_message_id": 2320
+      }
+    ],
+    "772201": [
+      {
+        "documents": [],
+        "fingerprint": "96710e8820db1cc58ae736f09ed01deb3fb009d0f8618557f6d0b13f65266d5b",
+        "text_message_id": 2321
+      }
+    ],
+    "774098": [
+      {
+        "documents": [],
+        "fingerprint": "43b203113b93acb12aad3d1f2b7e489e48dbaf924ddf642154c869339d634f33",
+        "text_message_id": 2322
+      }
+    ],
+    "775240": [
+      {
+        "documents": [],
+        "fingerprint": "8f58403b3603f51ce1eb7044e16b1bfedd78fddc08901baf2f2f828d0fd6e651",
+        "text_message_id": 2323
+      }
+    ],
+    "775338": [
+      {
+        "documents": [],
+        "fingerprint": "ba37a5dabe53e6d14b7071b42afd23754d5af2fc5bb9960fbd738c38fefe79d3",
+        "text_message_id": 2324
+      }
+    ],
+    "775418": [
+      {
+        "documents": [],
+        "fingerprint": "df30fa4ae0c168d6f81e34590bafcfa04f5b074d9d23426b94a77854e28fb22b",
+        "text_message_id": 2325
+      }
+    ],
+    "775424": [
+      {
+        "documents": [],
+        "fingerprint": "01a46284c681ee8cd6fb20d8158f14883cdcd2df784283af2bc458e476fca159",
+        "text_message_id": 2326
+      }
+    ],
+    "777518": [
+      {
+        "documents": [],
+        "fingerprint": "118dbb0170e1aae0cf9045491960cd99cca157a3f5ac2ae568f7f89cb026babc",
+        "text_message_id": 2327
+      }
+    ],
+    "777520": [
+      {
+        "documents": [],
+        "fingerprint": "84bb431410ab1014a5b88e705046aa1376efc042802b046729903d5f124038d9",
+        "text_message_id": 2328
+      }
+    ],
+    "777815": [
+      {
+        "documents": [],
+        "fingerprint": "0adbb8647044172f76fee2155997d5e6405bb52d656f089b5bacc1fc377c80a5",
+        "text_message_id": 2329
+      }
+    ],
+    "777817": [
+      {
+        "documents": [],
+        "fingerprint": "02bdb6048bd1da7c04f014edd78e73eb0429314de044a6fc3f0cfbd719f3d493",
+        "text_message_id": 2330
+      }
+    ],
+    "777819": [
+      {
+        "documents": [],
+        "fingerprint": "1508f3b7ae4cf0a2ee117bbdb36e0e967d3080db1ebd43f7c498e8def5a573d1",
+        "text_message_id": 2331
+      }
+    ],
+    "777920": [
+      {
+        "documents": [],
+        "fingerprint": "991371e0ceca5c225136e5725e856e33b9e083a097aedcada4b6e931b7c8b80b",
+        "text_message_id": 2332
+      }
+    ],
+    "778003": [
+      {
+        "documents": [],
+        "fingerprint": "6ff2f40e15c9928f432eed21de48b0cd1b2f9dcbfcc8a2cd8f872a1218a3b5b8",
+        "text_message_id": 2333
+      }
+    ],
+    "779175": [
+      {
+        "documents": [],
+        "fingerprint": "1538cd9c8551cebe901eec3899c418957e8e93d9df07b65987602600a55e9e6c",
+        "text_message_id": 2334
+      }
+    ],
+    "779796": [
+      {
+        "documents": [],
+        "fingerprint": "4c161c6829efa57fdb102fb7703a828f7b7bbab74898383844b4570d029ae7fe",
+        "text_message_id": 2335
+      }
+    ],
+    "779798": [
+      {
+        "documents": [],
+        "fingerprint": "5482877fab90eb576f8dbbdee153b624f202255d4cf89ec4ec45bdcf9d68249e",
+        "text_message_id": 2336
+      }
+    ],
+    "779800": [
+      {
+        "documents": [],
+        "fingerprint": "47aaae1f44b9b280a47fb16e0c058e4feac4a83971e6be23fe7383701770ddf5",
+        "text_message_id": 2337
+      }
+    ],
+    "780785": [
+      {
+        "documents": [],
+        "fingerprint": "b776398e22765e411409c43f9bfcf7efdb60394d058990e97b3b96b5dd9226ff",
+        "text_message_id": 2338
+      }
+    ],
+    "780919": [
+      {
+        "documents": [],
+        "fingerprint": "f5901fb7443e75227244a54339e080e8c3554d003071e7225eaa41eefb9d0b5e",
+        "text_message_id": 2339
+      }
+    ],
+    "782302": [
+      {
+        "documents": [],
+        "fingerprint": "d14bdb3566e2b29c56d5d9442cde5fbf26aeba0ad5367a7dca9cc0d453fea09d",
+        "text_message_id": 2340
+      }
+    ],
+    "782304": [
+      {
+        "documents": [],
+        "fingerprint": "8822b657c0ac1101b392e7bce9002e1deb53b171f91309a9f33dcce077f75fce",
+        "text_message_id": 2341
+      }
+    ],
+    "784701": [
+      {
+        "documents": [],
+        "fingerprint": "73c76dc5446a227b191dc5988902e61bfcea62ea26a3125f2987d6ba3bfbfbd7",
+        "text_message_id": 2342
+      }
+    ],
+    "784703": [
+      {
+        "documents": [],
+        "fingerprint": "bc59498f33f4bb3045a6b6fed3116b00d9905c075c53a3cf2b73e6a154c47726",
+        "text_message_id": 2343
+      }
+    ],
+    "784987": [
+      {
+        "documents": [],
+        "fingerprint": "4b4764268d788063e05ed6643a025b3905f1314ba091f70c9f08058dd6525360",
+        "text_message_id": 2344
+      }
+    ],
+    "787428": [
+      {
+        "documents": [],
+        "fingerprint": "dcacf3aafcb28011d0257573a5b0e866929f04fc0f0cb0b4b18ac8ec8ae040fd",
+        "text_message_id": 2345
+      }
+    ],
+    "788467": [
+      {
+        "documents": [
+          {
+            "message_id": 2348,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/788467/6afeeafccfeafc3efd1c561c/Del.n.234_Obiettivi_strategici_in_materia_di_prevenzione_corruzione_e_trasparenza.pdf"
+          },
+          {
+            "message_id": 2347,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/788467"
+          }
+        ],
+        "fingerprint": "9f235e355f595ea09e65ed05e477b73fb177474f081a6ad3252c80317e0320dd",
+        "text_message_id": 2346
+      }
+    ],
+    "789542": [
+      {
+        "documents": [
+          {
+            "message_id": 2351,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/789542/6b03fec0a0ccbd378cb42d0c/Del.n.235_Liquidazione_premi_performance_anno_2024.pdf"
+          },
+          {
+            "message_id": 2350,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/789542"
+          }
+        ],
+        "fingerprint": "ef9e5d74cb3062e521ffbfe16e62297ff02e23f4cf27121933f3ed1bc3e8918c",
+        "text_message_id": 2349
+      }
+    ],
+    "789545": [
+      {
+        "documents": [
+          {
+            "message_id": 2354,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/789545/6b03ff04b5116f5f1d21692b/Del.n.236_Liquidazione_retribuzione_anno_2024_Elevata_Qualificazione.pdf"
+          },
+          {
+            "message_id": 2353,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/789545"
+          }
+        ],
+        "fingerprint": "30abea65078f0f115832565eda9326331499899f1c40de40deb15b933e608444",
+        "text_message_id": 2352
+      }
+    ],
+    "791821": [
+      {
+        "documents": [
+          {
+            "message_id": 2357,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/791821/6b06b3060d3f8634ee0cdf8f/Del.n.237_Affidamento_servizio_di_stampa_guida_digitale.pdf"
+          },
+          {
+            "message_id": 2356,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/791821"
+          }
+        ],
+        "fingerprint": "5bfd61b1869384ab754da5b52b5bc94faf5fc14865977a24e318c05a82cf8a02",
+        "text_message_id": 2355
+      }
+    ],
+    "791823": [
+      {
+        "documents": [
+          {
+            "message_id": 2360,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/791823/6b06b3427d9b592327a18f9f/Del.n.238_Affidamento_servizio_realizzazione_prodotti_redazionali.pdf"
+          },
+          {
+            "message_id": 2359,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/791823"
+          }
+        ],
+        "fingerprint": "b415620453c3f2b2f274aae70a6bb69accb1e6916a9f084595d92632481e8d33",
+        "text_message_id": 2358
+      }
+    ],
+    "791891": [
+      {
+        "documents": [
+          {
+            "message_id": 2363,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/791891/6b06d3daf9d41f07f2eb0c0d/Del.n.239_Quinto_d_obbligo_spesa_integrativa_operatori_economici.pdf"
+          },
+          {
+            "message_id": 2362,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/791891"
+          }
+        ],
+        "fingerprint": "329ec98f2a762d4a0a8f620455672b4abcdee825552070eca6e1eb5a07d8905f",
+        "text_message_id": 2361
+      }
+    ],
+    "791899": [
+      {
+        "documents": [
+          {
+            "message_id": 2366,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/791899/6b06bf727d9b592327a1a396/Del.n.240_Partecipazione_APT_fiera_ILTM_a_Cannes.pdf"
+          },
+          {
+            "message_id": 2365,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/791899"
+          }
+        ],
+        "fingerprint": "e304f8f490bdaa3b5c88d29fc32a2450cde746ecc16f8a6cdc8e742f6179a870",
+        "text_message_id": 2364
+      }
+    ],
+    "791906": [
+      {
+        "documents": [
+          {
+            "message_id": 2369,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/791906/6b06d4617d9b592327a1d110/Del.n.241.pdf"
+          },
+          {
+            "message_id": 2368,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/791906"
+          }
+        ],
+        "fingerprint": "8055625094b2a2badfc69443e2382c13c4635cbe275606782dc7bc422a2157b5",
+        "text_message_id": 2367
+      }
+    ],
+    "791960": [
+      {
+        "documents": [
+          {
+            "message_id": 2372,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/791960/6b06c5b0237a6d59e1b7b869/Del.n.242_A.Q._Addendum_del_2020_reintegrazione.pdf"
+          },
+          {
+            "message_id": 2371,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/791960"
+          }
+        ],
+        "fingerprint": "f3fe62bff206279bba6dff0fb461059f6831eba89fb7b21809f81e736bfa4011",
+        "text_message_id": 2370
+      }
+    ],
+    "791962": [
+      {
+        "documents": [
+          {
+            "message_id": 2375,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/791962/6b06d9e2a83cfe7ccf8f9351/Del.n.243_Affidamento_servizio_riadattamento_sala_espositiva_allestimento_Motherland.pdf"
+          },
+          {
+            "message_id": 2374,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/791962"
+          }
+        ],
+        "fingerprint": "dac541c3264c87a2f2afa0078d2134e25750b290cbb545e5930bfed2752c989e",
+        "text_message_id": 2373
+      }
+    ],
+    "793313": [
+      {
+        "documents": [
+          {
+            "message_id": 2378,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/793313/6b0860ac291a15273941fe6f/Del.n.244_Missioni_varie_e_partecipazioni_a_manifestazioni.pdf"
+          },
+          {
+            "message_id": 2377,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/793313"
+          }
+        ],
+        "fingerprint": "37b725df200085183168a684d081465d699684f9f3e0dbaadfc212803e109cca",
+        "text_message_id": 2376
+      }
+    ],
+    "793315": [
+      {
+        "documents": [
+          {
+            "message_id": 2381,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/793315/6b0860e350b93f028259fe2a/Del.n.245_Spese_condominiali.pdf"
+          },
+          {
+            "message_id": 2380,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/793315"
+          }
+        ],
+        "fingerprint": "a67c6afe3e5d96b4f78559293610762b66c112491fb68a5cd60fc5fff2517cb5",
+        "text_message_id": 2379
+      }
+    ],
+    "793319": [
+      {
+        "documents": [
+          {
+            "message_id": 2384,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/793319/6b08611c50b93f028259feaf/Del.n.246_Impegno_spesa_gestione_carte_di_credito.pdf"
+          },
+          {
+            "message_id": 2383,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/793319"
+          }
+        ],
+        "fingerprint": "a7e76e5446a1022235f24b23835a251a9f093faeb8183fbeb2b1f1d359b5b964",
+        "text_message_id": 2382
+      }
+    ],
+    "793321": [
+      {
+        "documents": [
+          {
+            "message_id": 2387,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/793321/6b0861551a1c1217b9ac60f0/Del.n.247_Spese_telepass.pdf"
+          },
+          {
+            "message_id": 2386,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/793321"
+          }
+        ],
+        "fingerprint": "798642ac61354075540fb899c3edac171a237f08de7bcc168c7eb00b8d384182",
+        "text_message_id": 2385
+      }
+    ],
+    "793323": [
+      {
+        "documents": [
+          {
+            "message_id": 2390,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/793323/6b08618c50b93f028259ff4f/Del.n.248_Contributo_ANAC.pdf"
+          },
+          {
+            "message_id": 2389,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/793323"
+          }
+        ],
+        "fingerprint": "43815b7c99cd5bf7d268ec342fdf4e42afdac837f35cabb60a5a222f3b92e6e0",
+        "text_message_id": 2388
+      }
+    ],
+    "793325": [
+      {
+        "documents": [
+          {
+            "message_id": 2393,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/793325/6b0861c3291a15273941ffec/Del.n.249_Affidamento_servizi_promopubblicitari.pdf"
+          },
+          {
+            "message_id": 2392,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/793325"
+          }
+        ],
+        "fingerprint": "249a2dc9f9453f11b53aa8f4e7080793e3b3f26089cfa30f405f3e8e857d2c36",
+        "text_message_id": 2391
+      }
+    ],
+    "793327": [
+      {
+        "documents": [
+          {
+            "message_id": 2396,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/793327/6b0861fe1ef3d1378cd7132f/Del.n.250_Affidamento_servizio_vigilanza_mostra_Ercolano_a_Venosa.pdf"
+          },
+          {
+            "message_id": 2395,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/793327"
+          }
+        ],
+        "fingerprint": "b496dd83866bac0d11b34eef3ed3e7e4345a813ab62811947192d3de4a0ae1eb",
+        "text_message_id": 2394
+      }
+    ],
+    "793329": [
+      {
+        "documents": [
+          {
+            "message_id": 2399,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/793329/6b08624d77bbd936da87cd77/Del.n.251_Attivazione_convenzione_universit__di_Bergamo.pdf"
+          },
+          {
+            "message_id": 2398,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/793329"
+          }
+        ],
+        "fingerprint": "5e713eb7e927d075b46ecfc830cc7a7f61159b26db095d6338901da5cf71f90d",
+        "text_message_id": 2397
+      }
+    ],
+    "793331": [
+      {
+        "documents": [
+          {
+            "message_id": 2402,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/793331/6b0862821a1c1217b9ac6286/Del.n.252_Affidamento_manutenzione_siepi_area_parcheggio_APT.pdf"
+          },
+          {
+            "message_id": 2401,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/793331"
+          }
+        ],
+        "fingerprint": "0e56deb3d4c9738cff6b1744bb4fbbd55ff717c2de1b95df5e34bfda58dfa95c",
+        "text_message_id": 2400
+      }
+    ],
+    "794232": [
+      {
+        "documents": [
+          {
+            "message_id": 2405,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/794232/6b097c835fa8b266425e6866/Del.n.253_Approvazione_schema_accordo_APt_-_Comune_di_Lauria.pdf"
+          },
+          {
+            "message_id": 2404,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/794232"
+          }
+        ],
+        "fingerprint": "c8b1c8ce79bac159dd0f28a6b3f84289af7cbf4d6c2644c69359e7c13952585d",
+        "text_message_id": 2403
+      }
+    ],
+    "794234": [
+      {
+        "documents": [
+          {
+            "message_id": 2408,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/794234/6b097cbb58974f0a2c080d84/Del.n.254_Contributi_10__concessione__iniziative_ed_eventi.pdf"
+          },
+          {
+            "message_id": 2407,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/794234"
+          }
+        ],
+        "fingerprint": "7511c37c9bb15025accfef07b0dbbdcfa124c7861b9980eff8b9d918194fd07c",
+        "text_message_id": 2406
+      }
+    ],
+    "796175": [
+      {
+        "documents": [
+          {
+            "message_id": 2411,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/796175/6b0fd752a9cc975f2c02b35c/Del.n.255_Affidamento_servizio_diffusione_spot_Basilicata_Motherland.pdf"
+          },
+          {
+            "message_id": 2410,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/796175"
+          }
+        ],
+        "fingerprint": "68bd27405c3febd1faafc349a6eaa4c2c3081967644b98cccc2a60f7c20f1077",
+        "text_message_id": 2409
+      }
+    ],
+    "797505": [
+      {
+        "documents": [
+          {
+            "message_id": 2414,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/797505/6b126f0a9c31ea6657b70e02/Del.n.256_Approvazione_Accordo_coll._APT_e_Comune_di_Venosa_Venosa_celebra_Orazio_signed.pdf"
+          },
+          {
+            "message_id": 2413,
+            "url": "https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/797505"
+          }
+        ],
+        "fingerprint": "d107f8f93a9522f1171445715e1cd74fa2c36af9388cbefd83096591d248118d",
+        "text_message_id": 2412
+      }
+    ]
+  },
+  "version": 1
+}
