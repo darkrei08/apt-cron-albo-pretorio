@@ -10,6 +10,7 @@ from unittest import mock
 from urllib.error import HTTPError, URLError
 
 import apt_cron
+import publication_state
 
 
 FIXTURE = Path(__file__).parent / "fixtures" / "source_response.json"
@@ -729,7 +730,7 @@ class DeduplicationTest(unittest.TestCase):
         changes, state = apt_cron.select_changes(notices, None)
 
         self.assertEqual(changes, [])
-        self.assertEqual(state["version"], 2)
+        self.assertEqual(state["version"], 3)
         self.assertEqual(set(state["notices"]), {"791962", "791960"})
         self.assertEqual(state["attachments"], {})
         self.assertEqual(state["sent_documents"], {})
@@ -797,6 +798,24 @@ class SequenceTransport:
         return self.telegram_response
 
 
+class MessageIdSequenceTransport(SequenceTransport):
+    def __init__(self, source_response, attachments_response=None):
+        super().__init__(source_response, {"ok": True, "result": {}}, attachments_response)
+        self.next_message_id = 100
+
+    def _next_response(self):
+        self.next_message_id += 1
+        return {"ok": True, "result": {"message_id": self.next_message_id}}
+
+    def request(self, method, url, payload=None):
+        response = super().request(method, url, payload)
+        return self._next_response() if "api.telegram.org" in url else response
+
+    def send_document(self, url, fields, filename, content):
+        super().send_document(url, fields, filename, content)
+        return self._next_response()
+
+
 class FailingAttachmentTransport(SequenceTransport):
     def request(self, method, url, payload=None):
         if url.endswith("/api/pap/files/791962"):
@@ -809,6 +828,61 @@ class FailingArchiveDocumentTransport(SequenceTransport):
         if fields.get("caption") == "PDF ufficiale: Atto 243/2026":
             raise RuntimeError("temporary document failure")
         return super().send_document(url, fields, filename, content)
+
+
+class FailingIndexedArchiveDocumentTransport(MessageIdSequenceTransport):
+    def send_document(self, url, fields, filename, content):
+        if fields.get("caption") == "PDF ufficiale: Atto 243/2026":
+            raise RuntimeError("temporary document failure")
+        return super().send_document(url, fields, filename, content)
+
+
+class FailingTextTransport(MessageIdSequenceTransport):
+    def __init__(self, source_response, failing_title):
+        super().__init__(source_response)
+        self.failing_title = failing_title
+
+    def request(self, method, url, payload=None):
+        if "sendMessage" in url and self.failing_title in (payload or {}).get("text", ""):
+            raise RuntimeError("temporary telegram failure")
+        return super().request(method, url, payload)
+
+
+class NoticeAttachmentsTransport(MessageIdSequenceTransport):
+    def __init__(self, source_response, attachments, failing_filename=None):
+        super().__init__(source_response)
+        self.attachments = attachments
+        self.failing_filename = failing_filename
+
+    def request(self, method, url, payload=None):
+        if "/api/pap/files/" in url:
+            self.calls.append({"method": method, "url": url, "payload": None})
+            return self.attachments
+        return super().request(method, url, payload)
+
+    def send_document(self, url, fields, filename, content):
+        if filename == self.failing_filename:
+            raise RuntimeError("temporary document failure")
+        return super().send_document(url, fields, filename, content)
+
+
+NOTICE_DOCUMENT = "https://example.test/doc.pdf"
+NOTICE_ATTACHMENT = "https://example.test/allegato.pdf"
+
+
+def notice_attachments():
+    return {
+        "error": False,
+        "results": [
+            {
+                "documentoUnico": {
+                    "mimeType": "application/pdf",
+                    "downloadUrl": NOTICE_DOCUMENT,
+                },
+                "files": [{"downloadUrl": NOTICE_ATTACHMENT}],
+            }
+        ],
+    }
 
 
 def run_config(state_path):
@@ -921,16 +995,25 @@ class RunOnceTest(unittest.TestCase):
             transport.calls.clear()
             config["dry_run"] = True
             response["results"][0]["cntTitle"] = "Titolo aggiornato"
+            before = Path(config["state_path"]).read_bytes()
 
             stats = apt_cron.run_once(transport, config)
 
-            self.assertEqual(stats, {"notices": 2, "published": 1, "dry_run": True})
+            self.assertEqual(
+                stats,
+                {
+                    "notices": 2,
+                    "published": 1,
+                    "dry_run": True,
+                    "pending_documents": 3,
+                },
+            )
             # The changed notice also re-reads its PDF links; nothing reaches Telegram.
             self.assertEqual(
                 [call["url"] for call in transport.calls if "api.telegram.org" in call["url"]],
                 [],
             )
-            self.assertTrue(apt_cron.load_state(config["state_path"]))
+            self.assertEqual(Path(config["state_path"]).read_bytes(), before)
 
 
 class BackfillHeadlineTest(unittest.TestCase):
@@ -1083,6 +1166,56 @@ class BackfillTest(unittest.TestCase):
             source_response, {"ok": True, "result": {"message_id": 1}}, {"results": []}
         )
 
+    def test_archive_dry_run_reports_pending_document_uploads(self):
+        response = {"results": [archive_item(800001, "2026-09-01", 12)], "totalPages": 1}
+        with tempfile.TemporaryDirectory() as directory:
+            config = run_config(Path(directory) / "state.json")
+            config["archive"] = True
+            first = apt_cron.run_once(
+                NoticeAttachmentsTransport(response, notice_attachments(), "allegato.pdf"),
+                config,
+            )
+            before = Path(config["state_path"]).read_bytes()
+            config["dry_run"] = True
+            transport = NoticeAttachmentsTransport(response, notice_attachments())
+
+            stats = apt_cron.run_once(transport, config)
+
+            self.assertEqual(Path(config["state_path"]).read_bytes(), before)
+        self.assertEqual(first["document_errors"], 1)
+        self.assertEqual(
+            stats,
+            {"notices": 1, "published": 0, "pending_documents": 1, "dry_run": True},
+        )
+        self.assertFalse([call for call in transport.calls if "api.telegram.org" in call["url"]])
+
+    def test_archive_dry_run_reports_pending_sends_without_writing_delivery_state(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = run_config(Path(directory) / "state.json")
+            config["archive"] = True
+            apt_cron.run_once(
+                self.backfill_transport({"results": [archive_item(800001, "2026-09-01", 12)]}),
+                config,
+            )
+            response = {
+                "results": [
+                    archive_item(800002, "2026-11-25", 243),
+                    archive_item(800001, "2026-09-01", 12),
+                ]
+            }
+            transport = self.backfill_transport(response)
+            before = Path(config["state_path"]).read_bytes()
+            config["dry_run"] = True
+
+            stats = apt_cron.run_once(transport, config)
+
+            self.assertEqual(stats, {"notices": 2, "published": 1, "dry_run": True})
+            self.assertFalse(
+                [call for call in transport.calls if "api.telegram.org" in call["url"]]
+            )
+            self.assertEqual(Path(config["state_path"]).read_bytes(), before)
+            self.assertFalse(Path(config["index_dir"]).exists())
+
     def test_backfill_publishes_notices_seeded_by_a_normal_run(self):
         response = json.loads(FIXTURE.read_text(encoding="utf-8"))
         response["totalPages"] = 1
@@ -1150,6 +1283,28 @@ class BackfillTest(unittest.TestCase):
         self.assertEqual(retry_stats["published"], 0)
         self.assertEqual(retry_messages, [])
         self.assertEqual(set(retry_state["notices"]), {"791962", "791960"})
+
+    def test_backfill_resumes_from_exported_telegram_index_without_duplicate_text(self):
+        response = {"results": [archive_item(799960, "2026-11-25", 243)], "totalPages": 1}
+        transport = FailingIndexedArchiveDocumentTransport(response)
+        with tempfile.TemporaryDirectory() as directory:
+            config = run_config(Path(directory) / "state.json")
+            config["archive"] = True
+            apt_cron.run_once(transport, config)
+            state = apt_cron.load_state(config["state_path"])
+            telegram_index_path = Path(directory) / "public" / "telegram-index.json"
+            publication_state.write_telegram_index(telegram_index_path, state)
+            ledger = json.loads(telegram_index_path.read_text(encoding="utf-8"))
+            resumed_state = publication_state.state_from_telegram_index(ledger)
+            apt_cron.save_state(config["state_path"], resumed_state)
+
+            retry_transport = SequenceTransport(response, {"ok": True, "result": {"message_id": 90}})
+            retry_stats = apt_cron.run_once(retry_transport, config)
+            retry_posts = [call for call in retry_transport.calls if "api.telegram.org" in call["url"]]
+
+        self.assertEqual(retry_stats["published"], 0)
+        self.assertFalse([call for call in retry_posts if "sendMessage" in call["url"]])
+        self.assertTrue([call for call in retry_posts if "sendDocument" in call["url"]])
 
     def test_backfill_publishes_the_archive_oldest_first_without_writing_the_index(self):
         response = {
@@ -1258,6 +1413,143 @@ class BackfillTest(unittest.TestCase):
         self.assertEqual(json.loads(stdout.getvalue())["published"], 2)
 
 
+class ReseedFromCommittedIndexesTest(unittest.TestCase):
+    def test_reseed_from_stale_index_and_newer_text_delivery_does_not_resend_text(self):
+        response = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        response["totalPages"] = 1
+        with tempfile.TemporaryDirectory() as directory:
+            config = run_config(Path(directory) / "state.json")
+            # The first scheduled run seeds notice state and the generated index without sending.
+            apt_cron.run_once(MessageIdSequenceTransport(response), config)
+            index_path = Path(config["index_dir"]) / "index.json"
+            stale_index = json.loads(index_path.read_text(encoding="utf-8"))
+
+            self.assertEqual(apt_cron.notice_key(response["results"][1]), "791960")
+            response["results"][1]["cntTitle"] = "Titolo aggiornato primo"
+            response["results"][0]["cntTitle"] = "Titolo aggiornato secondo"
+            # One changed notice is published, the next send fails before the index is rebuilt.
+            with self.assertRaises(RuntimeError):
+                apt_cron.run_once(
+                    FailingTextTransport(response, "Titolo aggiornato secondo"), config
+                )
+            self.assertEqual(json.loads(index_path.read_text(encoding="utf-8")), stale_index)
+
+            # The workflow still exports the delivery it made, and the next runner reseeds from
+            # the stale generated index plus that Telegram index.
+            telegram_index_path = Path(directory) / "public" / "telegram-index.json"
+            publication_state.write_telegram_index(
+                telegram_index_path, apt_cron.load_state(config["state_path"])
+            )
+            ledger = json.loads(telegram_index_path.read_text(encoding="utf-8"))
+            apt_cron.save_state(
+                config["state_path"], publication_state.state_from_index(stale_index, ledger)
+            )
+            retry_transport = MessageIdSequenceTransport(response)
+
+            stats = apt_cron.run_once(retry_transport, config)
+
+        sent_texts = [
+            call["payload"]["text"]
+            for call in retry_transport.calls
+            if "sendMessage" in call["url"]
+        ]
+        self.assertFalse([text for text in sent_texts if "Titolo aggiornato primo" in text])
+        self.assertEqual(["Titolo aggiornato secondo" in text for text in sent_texts], [True])
+        self.assertEqual(stats["published"], 1)
+
+    def test_scheduled_reseed_retries_only_the_pdf_that_failed(self):
+        response = {"results": [archive_item(900001, "2026-11-25", 300)], "totalPages": 1}
+        with tempfile.TemporaryDirectory() as directory:
+            config = run_config(Path(directory) / "state.json")
+            state = apt_cron.empty_state()
+            state["notices"] = {"900001": "stale-fingerprint"}
+            apt_cron.save_state(config["state_path"], state)
+
+            # The text and one PDF are delivered; the second PDF fails, yet the run still
+            # rewrites the generated index before exporting its delivery progress.
+            first = apt_cron.run_once(
+                NoticeAttachmentsTransport(response, notice_attachments(), "allegato.pdf"),
+                config,
+            )
+            index_path = Path(config["index_dir"]) / "index.json"
+            index = json.loads(index_path.read_text(encoding="utf-8"))
+            ledger_path = Path(config["index_dir"]) / "telegram-index.json"
+            publication_state.write_telegram_index(
+                ledger_path, apt_cron.load_state(config["state_path"])
+            )
+            apt_cron.save_state(
+                config["state_path"],
+                publication_state.state_from_index(
+                    index, json.loads(ledger_path.read_text(encoding="utf-8"))
+                ),
+            )
+            retry = NoticeAttachmentsTransport(response, notice_attachments())
+
+            retry_stats = apt_cron.run_once(retry, config)
+
+        self.assertEqual(first["document_errors"], 1)
+        telegram_calls = [call for call in retry.calls if "api.telegram.org" in call["url"]]
+        self.assertFalse([call for call in telegram_calls if "sendMessage" in call["url"]])
+        self.assertEqual(
+            [call["filename"] for call in telegram_calls if "sendDocument" in call["url"]],
+            ["allegato.pdf"],
+        )
+        self.assertEqual(retry_stats["published"], 0)
+
+
+class TelegramMessageIdTest(unittest.TestCase):
+    def test_backfill_persists_message_ids_for_text_and_every_document(self):
+        response = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        response["totalPages"] = 1
+        transport = MessageIdSequenceTransport(response)
+        with tempfile.TemporaryDirectory() as directory:
+            config = run_config(Path(directory) / "state.json")
+            config["archive"] = True
+
+            apt_cron.run_once(transport, config)
+            state = apt_cron.load_state(config["state_path"])
+
+        telegram_calls = [call for call in transport.calls if "api.telegram.org" in call["url"]]
+        deliveries = [delivery for records in state["telegram_messages"].values() for delivery in records]
+        recorded_ids = [delivery["text_message_id"] for delivery in deliveries]
+        recorded_ids.extend(
+            message_id
+            for delivery in deliveries
+            for message_id in delivery["documents"].values()
+        )
+        self.assertEqual(sorted(recorded_ids), list(range(101, 101 + len(telegram_calls))))
+        self.assertEqual(sum(bool(delivery["text_message_id"]) for delivery in deliveries), 2)
+        self.assertEqual(
+            sum(len(delivery["documents"]) for delivery in deliveries),
+            sum("sendDocument" in call["url"] for call in telegram_calls),
+        )
+
+    def test_new_text_version_keeps_pdf_message_ids_under_their_original_fingerprint(self):
+        response = {"results": [archive_item(799960, "2026-11-25", 243)], "totalPages": 1}
+        transport = MessageIdSequenceTransport(response)
+        with tempfile.TemporaryDirectory() as directory:
+            config = run_config(Path(directory) / "state.json")
+            config["archive"] = True
+            apt_cron.run_once(transport, config)
+            first_state = apt_cron.load_state(config["state_path"])
+            first_delivery = first_state["telegram_messages"]["799960"][0]
+            self.assertTrue(first_delivery["documents"])
+            response["results"][0]["cntTitle"] = "Updated title"
+            transport.calls.clear()
+
+            apt_cron.run_once(transport, config)
+            state = apt_cron.load_state(config["state_path"])
+            telegram_calls = [call for call in transport.calls if "api.telegram.org" in call["url"]]
+
+        deliveries = state["telegram_messages"]["799960"]
+        self.assertEqual(len(deliveries), 2)
+        self.assertEqual(deliveries[0], first_delivery)
+        self.assertNotEqual(deliveries[1]["text_message_id"], first_delivery["text_message_id"])
+        self.assertEqual(deliveries[1]["documents"], {})
+        self.assertEqual(len([call for call in telegram_calls if "sendMessage" in call["url"]]), 1)
+        self.assertFalse([call for call in telegram_calls if "sendDocument" in call["url"]])
+
+
 class DocumentCaptionTest(unittest.TestCase):
     def test_document_caption_uses_the_act_number_and_stays_within_telegram_limit(self):
         response = json.loads(FIXTURE.read_text(encoding="utf-8"))
@@ -1302,7 +1594,7 @@ class StableIdentityTest(unittest.TestCase):
 
         migrated = apt_cron.migrate_state(legacy)
 
-        self.assertEqual(migrated["version"], 2)
+        self.assertEqual(migrated["version"], 3)
         self.assertEqual(migrated["notices"], {"791962": "old-fingerprint"})
         self.assertEqual(migrated["attachments"], {})
         self.assertEqual(migrated["sent_documents"], {})

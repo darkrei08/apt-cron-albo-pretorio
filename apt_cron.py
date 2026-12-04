@@ -184,11 +184,12 @@ def notice_key(notice):
 
 def empty_state():
     return {
-        "version": 2,
+        "version": 3,
         "notices": {},
         "attachments": {},
         "sent_documents": {},
         "sent_messages": {},
+        "telegram_messages": {},
     }
 
 
@@ -211,6 +212,10 @@ def migrate_state(state):
             if key in documented
         }
     migrated["sent_messages"] = dict(sent_messages)
+    migrated["telegram_messages"] = {
+        key: [dict(record, documents=dict(record.get("documents", {}))) for record in records]
+        for key, records in state.get("telegram_messages", {}).items()
+    }
     return migrated
 
 
@@ -544,8 +549,20 @@ def run_once(transport, config):
         for notice, _ in changes
         if previous_sent.get(notice_key(notice)) != next_state["notices"][notice_key(notice)]
     )
+    updated = {notice_key(notice): was_update for notice, was_update in changes}
     if dry_run:
+        sent_documents = state["sent_documents"] if state else {}
+        pending_documents = 0
+        for notice in notices:
+            key = notice_key(notice)
+            if key in attachment_errors:
+                continue
+            # A live run retries documents only after the notice is announced.
+            if key in updated or previous_sent.get(key) == next_state["notices"][key]:
+                pending_documents += len(missing_documents(notice, sent_documents))
         result = {"notices": len(notices), "published": published, "dry_run": True}
+        if pending_documents:
+            result["pending_documents"] = pending_documents
         if attachment_errors:
             result["attachment_errors"] = len(attachment_errors)
         return result
@@ -556,11 +573,14 @@ def run_once(transport, config):
     working["attachments"] = dict(state["attachments"]) if state else {}
     working["sent_documents"] = dict(state["sent_documents"]) if state else {}
     working["sent_messages"] = dict(previous_sent)
+    working["telegram_messages"] = {
+        key: [dict(record, documents=dict(record.get("documents", {}))) for record in records]
+        for key, records in (state or {}).get("telegram_messages", {}).items()
+    }
     # A first run only seeds: write state once at the end so an interruption
     # cannot leave a partial seed that the next run treats as a real state.
     seeding = state is None and not archive
 
-    updated = {notice_key(notice): was_update for notice, was_update in changes}
     document_errors = {}
     for notice, _ in publication_order(
         [(notice, notice_key(notice) in updated) for notice in notices]
@@ -577,7 +597,8 @@ def run_once(transport, config):
                 archived=archive,
                 today=config["today"],
             )
-            publish_message(transport, config["telegram_url"], config["chat_id"], text)
+            response = publish_message(transport, config["telegram_url"], config["chat_id"], text)
+            record_telegram_message(working, key, current, response)
             working["sent_messages"][key] = current
             save_state(config["state_path"], working)
 
@@ -585,19 +606,18 @@ def run_once(transport, config):
         # with a sent message retries the URLs it is still missing.
         missing = []
         if working["sent_messages"].get(key) == current:
-            pdf_urls = [notice.get("document_url")] + list(notice.get("attachment_urls") or [])
-            pdf_urls = list(dict.fromkeys(url for url in pdf_urls if url))
-            missing = [url for url in pdf_urls if url not in working["sent_documents"]]
+            missing = missing_documents(notice, working["sent_documents"])
         document_failed = False
         for url in missing:
             try:
-                publish_document(
+                response = publish_document(
                     transport,
                     config["document_base"],
                     config["chat_id"],
                     url,
                     document_caption(notice),
                 )
+                record_telegram_message(working, key, current, response, document_url=url)
             except (OSError, RuntimeError, ValueError) as error:
                 document_errors[key] = str(error)
                 document_failed = True
@@ -623,6 +643,34 @@ def run_once(transport, config):
     if document_errors:
         result["document_errors"] = len(document_errors)
     return result
+
+
+def missing_documents(notice, sent_documents):
+    pdf_urls = [notice.get("document_url")] + list(notice.get("attachment_urls") or [])
+    pdf_urls = list(dict.fromkeys(url for url in pdf_urls if url))
+    return [url for url in pdf_urls if url not in sent_documents]
+
+
+def record_telegram_message(state, key, current, response, document_url=None):
+    message_id = response.get("message_id") if isinstance(response, dict) else None
+    if isinstance(message_id, bool) or not isinstance(message_id, int) or message_id < 1:
+        raise RuntimeError("Telegram response is missing a valid message_id")
+    deliveries = state["telegram_messages"].setdefault(key, [])
+    if document_url:
+        delivery = next(
+            (item for item in reversed(deliveries) if item["fingerprint"] == current),
+            None,
+        )
+        if delivery is None:
+            delivery = {"fingerprint": current, "text_message_id": None, "documents": {}}
+            deliveries.append(delivery)
+        delivery["documents"][document_url] = message_id
+    else:
+        # A new text version starts a new delivery; earlier PDFs stay under the fingerprint
+        # they were actually sent with.
+        deliveries.append(
+            {"fingerprint": current, "text_message_id": message_id, "documents": {}}
+        )
 
 
 def publish_message(transport, telegram_url, chat_id, text):
