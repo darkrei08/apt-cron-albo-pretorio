@@ -59,15 +59,12 @@ it; otherwise the next scheduled run can repeat the publication.
 2. **Private validation:** use an isolated state path and the current checklist. Verify HTML rendering,
    official links, every PDF upload, caption and size limits, failure behavior and the absence of
    credential values in output. Do not reuse production state for this test.
-3. **Archive backfill:** after the private gate passes, run `python3 apt_cron.py --backfill` with
-   `APT_TELEGRAM_PROFILE=production` and the production state path to publish the whole archive
-   only under explicit pilot authorization or after a recorded GO, with `update-index.yml` disabled.
-   It publishes acts already seeded by step 1 because selection uses `sent_messages`, not `notices`.
+3. **Archive backfill:** use `Publish acts and reports` with `workflow_dispatch`, `backfill=true` and the default `dry_run=true`. Review the Actions summary before any send. A live run requires the explicit confirmation `PUBLISH_ARCHIVE_TO_DESTINATION` and the applicable release/pilot authorization. The workflow resumes from `public/telegram-index.json`, commits delivery progress after failures and keeps the hourly schedule serialized by the `publish-acts` concurrency group.
 4. **Manual production run:** after the backfill completes, run once with
    `APT_TELEGRAM_PROFILE=production` and the production state path under the same authorization and
    with `update-index.yml` disabled. Record the immutable commit, exit code `0`, state-file mtime and
    index result, and retain logs without secrets.
-5. **Keep only GitHub Actions active:** do not install or enable a host cron. Scheduled runs seed from both committed indexes. The workflow uses protected `APT_TEST_TELEGRAM_*` repository secrets with the `test` profile only for live sends; ADR 0014 classifies them as production Destination credentials. ADR 0015 assigns publication and generated index/report commits to this workflow. A historical cron template is not an activation instruction.
+5. **Keep only GitHub Actions active:** do not install or enable a host cron. Scheduled runs seed from both committed indexes; archive backfill seeds from the Telegram index only. The workflow uses protected `APT_TEST_TELEGRAM_*` repository secrets with the `test` profile only for live sends; ADR 0014 classifies them as production Destination credentials. ADR 0015 assigns publication and generated index/report commits to this workflow. A historical cron template is not an activation instruction.
 
 ## Monitor and observe
 
@@ -81,10 +78,9 @@ Rollback trigger: the same incident; disable `update-index.yml`, preserve logs a
 do not delete Telegram messages and revert generated `public/` files through a reviewed commit or PR.
 
 The hourly GitHub workflow writes a human-readable report to the Actions job summary. Open the latest
-`Publish acts and reports` run and read the `Build hourly and daily reports` step. The report shows the
-check time in `Europe/Rome`, the outcome, and counts for acts in the current window, published acts,
-new, changed, removed and unchanged. `no_changes` means no act was added, modified or withdrawn in the
-current publication window.
+`Publish acts and reports` run and read the `Build hourly and daily reports` step. A manual archive
+preview instead shows the archive count and eligible sends, labelled `Archive preview only; nothing
+was sent.` A live archive run is never scheduled and reports attachment/document errors separately.
 
 For a local check with no credentials and no repository write:
 

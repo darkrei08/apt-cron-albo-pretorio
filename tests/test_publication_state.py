@@ -161,6 +161,29 @@ class PublicationStateTest(unittest.TestCase):
         self.assertEqual(seeded["sent_documents"], {document: key})
         self.assertEqual(seeded["sent_messages"][key], "delivered-fingerprint")
 
+    def test_main_backfill_does_not_seed_deliveries_from_generated_index(self):
+        telegram_index = {"version": 1, "notices": {}}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            telegram_index_path = root / "telegram-index.json"
+            state_path = root / "state.json"
+            telegram_index_path.write_text(json.dumps(telegram_index), encoding="utf-8")
+
+            result = publication_state.main(
+                [
+                    "--backfill",
+                    "--telegram-index",
+                    str(telegram_index_path),
+                    "--state",
+                    str(state_path),
+                ]
+            )
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+
+        self.assertEqual(result, 0)
+        self.assertEqual(state["notices"], {})
+        self.assertEqual(state["sent_messages"], {})
+
     def test_main_exports_telegram_index_from_persisted_state(self):
         state = apt_cron.empty_state()
         state["telegram_messages"] = {

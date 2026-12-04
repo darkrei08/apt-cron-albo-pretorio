@@ -55,6 +55,10 @@ Operator decisions are recorded below.
    opens a new record and never inherits the PDF IDs of an earlier one. The generated index contains
    no token or `chat_id`. Historic messages without stored IDs remain unknown and are not presented as
    reconciled.
+7. **One-time archive rebuild.** The Operator reported clearing the Destination channel before
+   requesting a full republish with the current message format. This one-time operator action does not
+   change the ongoing no-automatic-deletion or indefinite-retention policy; the channel clear was not
+   independently verified by the agent.
 
 ## Consequences
 

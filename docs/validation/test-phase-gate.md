@@ -9,7 +9,7 @@ Accepted sequence under ADR 0015:
 1. Install an exact CI-green commit; verify Python version, compile and full unit suite.
 2. Seed runner-local state from committed `public/index.json` with `publication_state.py`; no publication.
 3. Keep `update-index.yml` as the sole scheduled publisher at minute `0`; no host cron at minute `15`.
-4. Any manual backfill or run is explicit, pilot-authorized, workflow-disabled and followed by index reconciliation before re-enabling.
+4. Manual archive backfill defaults to report-only in GitHub Actions. A live run requires the exact `PUBLISH_ARCHIVE_TO_DESTINATION` confirmation, applicable pilot authorization and review of the report; progress is committed to `public/telegram-index.json` for resume.
 5. Rollback disables the workflow, preserves logs and messages, and reverts generated `public/` artifacts by reviewed commit/PR.
 
 Interrupted publish: unit tests cover incremental state and re-seeding from `public/telegram-index.json`, including retrying only missing documents without a duplicate text message. The Action exports partial progress after a failed run. A Telegram send accepted by the API before the runner records its response remains an unavoidable duplicate risk; hard runner loss recovery is **NOT RUN**.

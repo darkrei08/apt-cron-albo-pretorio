@@ -16,7 +16,7 @@ GitHub CI/CD and publication instructions are in [docs/ci-cd.md](docs/ci-cd.md).
 6. Saves each successful Telegram `message_id` with its notice identity and fingerprint; the GitHub Action exports the message and PDF references to `public/telegram-index.json`. Historical messages without saved IDs remain unknown.
 7. Regenerates `public/index.json`, `public/index.md` and `public/index.html` from the same published fields.
 8. Saves state incrementally after each successful message and document, and commits a notice fingerprint only after all its documents have uploaded.
-9. The hourly GitHub Action publishes new and changed notices, writes hourly and daily reports, and commits generated files.
+9. The hourly GitHub Action publishes new and changed notices, writes hourly and daily reports, and commits generated files. Its manual dispatch defaults to an archive dry-run; a live archive backfill is gated by the explicit confirmation `PUBLISH_ARCHIVE_TO_DESTINATION`.
 
 Messages are always published oldest to newest, so within one run the newest act is the last message in
 the chat. The index keeps the source order, newest first.
@@ -33,7 +33,7 @@ quote lines for pathological input. When the
 source has no expiry date, the quote uses the tested Italian unknown-expiry marker. Every dynamic value is HTML-escaped, and the rendered HTML is bounded to 4096
 characters.
 
-The first scheduled run seeds notice state from the current source without publishing. This avoids an initial channel flood. Scheduled seeding treats index membership as sent, except where `public/telegram-index.json` already proves a newer text delivery: a run that sent an updated notice and then failed before rebuilding the index does not resend that text. For a notice the Telegram index already tracks, its recorded PDFs are the delivery evidence: a URL it does not record stays pending and is retried, even if `public/index.json` was already rebuilt. The manual Action's dry-run reports eligible notices without sending them or committing delivery state: it seeds a scratch state under the runner temp directory, so `APT_STATE_PATH` is never created or modified by a dry run.
+The first scheduled run seeds notice state from the current source without publishing. This avoids an initial channel flood. An archive backfill instead seeds only from `public/telegram-index.json`, so current-index membership is not treated as proof of a Telegram send. Scheduled seeding treats index membership as sent, except where `public/telegram-index.json` already proves a newer text delivery: a run that sent an updated notice and then failed before rebuilding the index does not resend that text. For a notice the Telegram index already tracks, its recorded PDFs are the delivery evidence: a URL it does not record stays pending and is retried, even if `public/index.json` was already rebuilt. The manual Action's dry-run reports eligible archive notices and pending PDF uploads without sending them or committing delivery state: it seeds a scratch state under the runner temp directory, so `APT_STATE_PATH` is never created or modified by a dry run.
 
 State tracks the fingerprint of the last sent text message separately from the notice fingerprint. If a run stops after the message, the next unchanged run uploads only the missing document URLs and sends no second message. A legacy state seeds that sent-message fingerprint only for notices whose document was already uploaded, so migration does not duplicate text messages or upload documents for acts that were only seeded. A text change opens a new fingerprint record, while each PDF `message_id` stays under the fingerprint whose run uploaded it, so the cross-index never reattributes an earlier document to a later text version.
 
@@ -171,9 +171,9 @@ python3 apt_cron.py --backfill            # publish it, credentials required
 
 | Command | Credentials | Effect |
 | --- | --- | --- |
-| `python3 apt_cron.py --dry-run` | none | Reads the source and reports counts; no state and no index write. |
+| `python3 apt_cron.py --dry-run` | none | Reads the source and reports counts, including pending PDF uploads; no state and no index write. |
 | `python3 apt_cron.py --refresh-index` | none | Rebuilds `public/index.*` only; no state and no Telegram traffic. |
-| `python3 apt_cron.py --backfill --dry-run` | none | Reads the whole archive and reports counts without publishing. |
+| `python3 apt_cron.py --backfill --dry-run` | none | Reads the whole archive and reports counts, including pending PDF uploads, without publishing. |
 | `python3 apt_cron.py --backfill` | selected profile | Publishes the archive oldest first; no index rebuild. |
 | `python3 apt_cron.py` | selected profile | Publishes new or changed notices in the current window and rebuilds the index. |
 
@@ -211,7 +211,11 @@ profile; ADR 0014 classifies those values as production Destination-channel cred
 first resync the checkout to the publisher branch tip after taking the `publish-acts` concurrency slot,
 so a run queued behind another publisher seeds from the committed delivery progress instead of the
 commit it was queued on. Scheduled runs seed state from `public/index.json` and
-`public/telegram-index.json`. Successful Telegram IDs are
+`public/telegram-index.json`; manual archive runs seed only from the Telegram index. Manual dispatch
+defaults to an archive dry-run, which needs no Telegram credentials and reports `Archive preview only;
+nothing was sent.` together with the notice messages and the pending PDF uploads it would attempt. A
+live archive run requires the exact
+confirmation `PUBLISH_ARCHIVE_TO_DESTINATION` and is never scheduled. Successful Telegram IDs are
 exported to `public/telegram-index.json`, including partial progress after a failed run, and the Action
 commits `public/`, reports and the cross-index with the repository `GITHUB_TOKEN`. Runtime notice state
 is never committed. The job summary shows the check time in `Europe/Rome` and the run outcome.
