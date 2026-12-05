@@ -12,20 +12,46 @@ ADR 0010 fetches PDFs and attachments into memory and posts them via multipart; 
 
 Feed bytes to rclone through stdin using `rclone rcat`, one file per invocation. No temporary file, FIFO, or disk staging is created.
 
+`rcat` targets only a new digest-derived version path. It must not target a
+stable filename because the official command contract overwrites an existing
+remote file. The archive uses either Infisical environment injection or an
+explicit protected local rclone config, as defined by ADR 0017; it never writes
+an Infisical-exported temporary config file.
+
 ## Flow per notice
 
 1. Fetch each file's bytes into memory (existing fetch, 20s timeout, 50 MB bound, ADR 0010).
 2. Compute SHA-256 and size; record in the manifest (ADR 0017).
-3. Pre-write check: list the exact expected remote inventory and inspect existing objects. If an existing object has a different size or digest, abort that destination without overwriting. A listing failure is an access error, not proof that the object is absent.
-4. Feed the exact bytes to `rclone rcat <remote>:<dest>/<filename>` through stdin. Pin and test the rclone version before relying on optional flags; `--immutable` is only a best-effort guard when the selected `rcat` command accepts it, never a lock.
-5. After all files, verify the complete inventory: use `rclone check` when the backend exposes a usable hash, otherwise download each remote object and compute SHA-256 and size locally. `rclone hashsum SHA256` is an optional optimization, not a universal backend contract. Mark `verified` only on full match; otherwise mark `partial` or access-error and retry only the unresolved files next run.
+3. Acquire the local single-writer lock. Cross-client locking is outside the
+   guarantee of this ADR.
+4. Pre-write check: list the exact expected remote inventory and inspect existing
+   objects. If an existing object has a different size or digest, abort that
+   destination without overwriting. A listing failure is an access error, not
+   proof that the object is absent.
+5. Feed the exact bytes to
+   `rclone rcat <remote>:<digest-version>/<filename>` through stdin. Pin and
+   test the rclone version before relying on optional flags; `--immutable`, where
+   accepted, is only a best-effort mismatch guard, never a lock.
+6. After all files, verify the complete inventory: use `rclone check` when the
+   backend exposes a usable hash, otherwise stream each remote object back and
+   compute SHA-256 and size in memory. `rclone hashsum SHA256` is an optional
+   optimization, not a universal backend contract. Mark `verified` only on full
+   match; otherwise mark `partial`, `conflict` or `access-error` and retry only
+   the unresolved files next run.
+7. Write a completion marker containing the manifest digest and complete file
+   inventory only after every file verifies.
 
 ## Concurrency
 
-- The registry update uses the optimistic-concurrency protocol in ADR 0017; the remote transfer still has no cross-client lock.
-- The pre-write inventory check is the real conflict guard; a mismatch aborts instead of overwriting.
-- `--immutable` does not prevent two runs from creating the same path and does not provide WORM semantics.
-- No WORM guarantee is claimed.
+- The registry update uses the optimistic-concurrency protocol in ADR 0017.
+- A local single-writer lock prevents two cooperative archive processes on the
+  same host from racing.
+- Digest-derived version paths prevent different content versions from sharing
+  an upload target. Two identical retries are idempotent by manifest digest.
+- The pre-write inventory check remains mandatory; a mismatch aborts instead of
+  overwriting.
+- `rclone rcat` overwrites an existing remote file and does not provide a
+  cross-client lock. No atomic-create or WORM semantics are claimed.
 
 ## Error handling
 
@@ -35,5 +61,11 @@ Feed bytes to rclone through stdin using `rclone rcat`, one file per invocation.
 
 ## Consequences
 
-- Block 3 (concurrency tests) remains open and must be implemented before `ready-for-agent`.
-- rclone must be installed on the operator's host; the exact version and supported `rcat`/hash flags must be pinned and verified before implementation. Dropbox and Drive behavior remains unverified until isolated integration tests run.
+- Block 3 (single-writer, conflict and retry tests) remains open and must be
+  implemented before `ready-for-agent`.
+- rclone must be installed on the operator's host; the exact version and
+  supported `rcat`/hash flags must be pinned and verified before implementation.
+  Dropbox and Drive behavior remains unverified until isolated integration tests
+  run.
+- The procedure is not a WORM or legal-retention system. Provider-side versioning
+  or retention must be configured separately if that guarantee is required.

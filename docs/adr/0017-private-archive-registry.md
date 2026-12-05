@@ -20,6 +20,24 @@ The registry lives in a private GitHub repository owned by the operator:
 - Updates use optimistic concurrency: fetch the current branch, compare the expected blob/branch identity, and retry a bounded number of times on a conflict. Never force-push and never treat a stale local copy as authoritative.
 - The registry contains metadata, hashes and per-destination status only. It never contains document bytes, tokens, chat IDs or rclone configuration.
 
+## Secret-source contract
+
+The operator-side archive selects exactly one secret source per run:
+
+- `infisical-env`: invoke the archive through `infisical run` with explicit
+  `--projectId`, `--env` and `--path`; inject rclone remote options through
+  `RCLONE_CONFIG_<REMOTE>_<OPTION>` variables.
+- `rclone-config`: use an explicit protected local config-file path. The path is
+  configuration, not a secret; the file must stay outside the repository and have
+  operator-only permissions.
+
+Missing or ambiguous source configuration fails closed. Infisical Universal Auth
+client secrets stay on the protected operator host. The registry never stores an
+Infisical token, client secret, rclone config, or provider credential. The archive
+must not export Infisical secrets to a temporary config file.
+
+Official probe and exact source URLs: `docs/validation/private-archive-secret-rclone-probe-2026-12-05.md`.
+
 ## Schema
 
 ```json
@@ -41,9 +59,9 @@ The registry lives in a private GitHub repository owned by the operator:
         "dropbox": {
           "remote": "dropbox_archive",
           "root": "APT-Basilicata",
-          "status": "pending|partial|verified",
+          "status": "pending|partial|verified|conflict|access-error",
           "files": {
-            "data/source/atto.pdf": {"status": "pending|uploaded|verified", "remote_id": null}
+            "data/source/atto.pdf": {"status": "pending|uploaded|verified|conflict|access-error", "remote_id": null}
           },
           "last_attempt": null,
           "last_error": null
@@ -51,7 +69,7 @@ The registry lives in a private GitHub repository owned by the operator:
         "drive": {
           "remote": "drive_archive",
           "root": "APT-Basilicata",
-          "status": "pending|partial|verified",
+          "status": "pending|partial|verified|conflict|access-error",
           "files": {},
           "last_attempt": null,
           "last_error": null
@@ -75,9 +93,18 @@ A run reads the registry plus the destination listing. Verified files are skippe
 
 ## Conflict handling
 
-- Before writing, compare the destination listing against the manifest. A file present with a different hash aborts the run; no overwrite.
-- rclone's `--immutable` flag, where supported by the selected command, is a best-effort guard, not a concurrency lock. The manifest + pre-write check is the real guard.
-- No WORM guarantee is claimed.
+- A local single-writer lock is required for the operator process. Cross-client
+  locking is not provided by rclone and external writers are unsupported.
+- Content is written below a digest-derived version directory. A stable path is
+  never used as the upload target for content bytes.
+- Before writing, compare the destination listing against the manifest. A file
+  present with a different hash aborts the destination; no overwrite.
+- `rclone rcat` overwrites an existing remote file, so it is safe here only for a
+  new digest-derived path. Its overwrite behavior is not a lock.
+- rclone's `--immutable` flag, where supported by the selected command, is a
+  best-effort mismatch guard, not a concurrency lock. The manifest + pre-write
+  check is the real guard for cooperative writers.
+- No atomic-create, WORM or legal-retention guarantee is claimed.
 
 ## Proposed CLI boundary
 

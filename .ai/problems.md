@@ -1,5 +1,12 @@
 # Problems & solutions
 
+## rclone `rcat` is overwrite-capable and Infisical config export is unsafe
+
+- **Symptom:** The archive design assumed that an in-memory `rcat` handoff plus `--immutable` could protect a stable remote path.
+- **Cause:** Official rclone documentation states that `rcat` overwrites an existing remote file; `--immutable` is not a cross-client lock. Infisical can inject secrets into a child process, but exporting them to a temporary config file would violate the no-disk secret boundary.
+- **Fix:** Use exactly one secret source per run: `infisical run` with `RCLONE_CONFIG_<REMOTE>_<OPTION>` variables, or an explicit protected local config file. Upload only to digest-derived version paths behind a local single-writer lock, verify the complete package, then write a completion marker.
+- **Learned:** The protocol must state its limits: no atomic remote create, no cross-client lock, no WORM/legal-retention guarantee. Provider-specific integration tests and conflict/retry tests remain required before implementation.
+
 > A running log of non-obvious problems encountered and how they were solved.
 > Future-you (and the agent) will search this before re-debugging.
 
