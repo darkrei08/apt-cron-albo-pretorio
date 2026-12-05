@@ -3,6 +3,13 @@
 > A running log of non-obvious problems encountered and how they were solved.
 > Future-you (and the agent) will search this before re-debugging.
 
+## Source act type is not the numeric `otypeId`
+
+- **Symptom:** The archive specification used `otypeId` as if it directly supplied a folder label such as `Delibera_del_Direttore_Generale`.
+- **Cause:** The current source returns `otypeId=6500` and the human-readable value in `cntNaturaAttoLabel`.
+- **Fix:** Record the mismatch as an open design gate in issue #51 and the #52 validation evidence; implementation must sanitize the source label or use a verified ID-to-label mapping.
+- **Learned:** Numeric identifiers and display labels must not be conflated in archive paths without a tested mapping.
+
 ## Recovery found design documents on an unrelated branch
 
 - **Symptom:** The recovered session left ADR 0017 and ADR 0018 untracked on `ci/archive-preview-artifact`, while the repository's current integration point was `origin/dev`.

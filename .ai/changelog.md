@@ -4,6 +4,10 @@
 > changelog: capture *why* and *what to know next time*, not every commit.
 > `aimem save "<title>" "<body>"` appends here.
 
+## 2026-12-05 — Measure historical source completeness
+
+Ran a credential-free read-only probe for issue #52: 752 notices across 8 pages, 752 unique IDs, complete RPAP fields in the snapshot, 0 attachment endpoint errors, and 44 downloadable PDFs. The source `otypeId` is numeric; `cntNaturaAttoLabel` is the human-readable type. Recorded evidence in `docs/validation/archive-completeness-probe-2026-12-05.md`. No live backfill or Telegram send.
+
 ## 2026-12-05 — Record private archive design after recovery audit
 
 Recovered the 2026-12-05 15:57–16:01 Europe/Rome session at commit `963b9e9`, preserved its two untracked ADRs in Git stash, and moved the repaired design onto `docs/private-archive-design` from `origin/dev`. ADR 0017 now models independent Dropbox/Drive destination state and optimistic registry writes; ADR 0018 makes backend hash limitations and the `rclone rcat` contract explicit. No archive implementation or cloud transfer was performed.
