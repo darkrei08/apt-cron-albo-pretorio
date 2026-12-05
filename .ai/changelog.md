@@ -4,6 +4,10 @@
 > changelog: capture *why* and *what to know next time*, not every commit.
 > `aimem save "<title>" "<body>"` appends here.
 
+## 2026-12-05 — Record private archive design after recovery audit
+
+Recovered the 2026-12-05 15:57–16:01 Europe/Rome session at commit `963b9e9`, preserved its two untracked ADRs in Git stash, and moved the repaired design onto `docs/private-archive-design` from `origin/dev`. ADR 0017 now models independent Dropbox/Drive destination state and optimistic registry writes; ADR 0018 makes backend hash limitations and the `rclone rcat` contract explicit. No archive implementation or cloud transfer was performed.
+
 ## 2026-12-03 — Scope the Telegram ledger chain and fix attribution and dry-run writes
 
 Addressed review findings on the #45/#46 chain. The core PR now records delivery IDs only: the export and archive-backfill CLI stayed in the archive PR, where the workflow consumes it. A new text fingerprint opens an empty delivery record instead of inheriting the previous PDF message IDs, so `public/telegram-index.json` keeps each PDF under the fingerprint that sent it. The archive dry-run seeds a scratch state under `$RUNNER_TEMP` and never creates or modifies `APT_STATE_PATH`, while still reporting accurate pending counts from the committed indexes. Seeding now prefers the Telegram index over generated-index inference: a delivered text fingerprint suppresses a duplicate text send, and a tracked notice retries the PDFs the ledger does not record, so an upload that failed after the index was rebuilt is not silently dropped. Live runs resync the checkout to the publisher branch tip after taking the `publish-acts` concurrency slot, so a queued run seeds from committed progress. The archive preview additionally reports pending PDF uploads. Verified 162 tests on the core branch and 179 on the archive branch, Python compilation, YAML parsing, the seed-step shell simulation for dry and live dispatch, a two-run git simulation of the queued-run resync on a shallow clone, including its push, and the archive report snippet.

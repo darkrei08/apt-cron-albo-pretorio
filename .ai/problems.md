@@ -3,6 +3,20 @@
 > A running log of non-obvious problems encountered and how they were solved.
 > Future-you (and the agent) will search this before re-debugging.
 
+## Recovery found design documents on an unrelated branch
+
+- **Symptom:** The recovered session left ADR 0017 and ADR 0018 untracked on `ci/archive-preview-artifact`, while the repository's current integration point was `origin/dev`.
+- **Cause:** The session resumed in the old archive-preview worktree instead of creating a feature branch from the current `dev` tip.
+- **Fix:** Preserved the original files in a recovery stash, preserved the repaired files in a second stash, and committed the repaired ADRs on `docs/private-archive-design` from `origin/dev`.
+- **Learned:** Recovery checkpoints must include branch identity and untracked files; design changes should not be committed to a stale or unrelated feature branch.
+
+## Proposed archive design overclaimed backend verification
+
+- **Symptom:** The first ADR drafts used one status for multiple destinations and required `rclone hashsum SHA256`, although Dropbox/Drive hash support and `rclone` availability were unverified.
+- **Cause:** The design treated a common rclone path as a universal backend contract.
+- **Fix:** Track each destination independently, treat listing failures as access errors, make SHA-256 download verification the portable fallback, and keep `rclone --immutable` explicitly non-WORM.
+- **Learned:** A proposed cloud protocol must separate manifest integrity, provider capabilities, remote access errors and concurrency guarantees before implementation.
+
 ## Archive preview skipped creation of its temporary report directory
 - **Symptom:** Manual archive dry-run redirected statistics to a path whose parent directory was created only by the skipped index-copy step.
 - **Cause:** Report-only archive dispatch intentionally skips the current-index report setup.
