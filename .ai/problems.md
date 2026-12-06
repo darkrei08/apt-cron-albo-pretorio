@@ -1,5 +1,12 @@
 # Problems & solutions
 
+## Compose must separate Infisical control state from transfer egress
+
+- **Symptom:** A single internal Docker network would isolate rclone from Dropbox and Google Drive, while exposing database/cache services would weaken the boundary.
+- **Cause:** Infisical needs private PostgreSQL/Redis connectivity; the transfer service needs outbound provider access.
+- **Fix:** Use an internal `archive-control` network for Infisical, PostgreSQL and Redis; attach Infisical to a separate `archive-egress` network and attach only the transfer profile to egress. Bind the Infisical API to loopback.
+- **Learned:** Compose topology must express the secret/control boundary and provider egress separately. A local health proof is not a cloud transfer proof.
+
 ## rclone `rcat` is overwrite-capable and Infisical config export is unsafe
 
 - **Symptom:** The archive design assumed that an in-memory `rcat` handoff plus `--immutable` could protect a stable remote path.

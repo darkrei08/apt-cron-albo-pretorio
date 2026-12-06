@@ -1,0 +1,93 @@
+services:
+  infisical-db:
+    image: ${INFISICAL_POSTGRES_IMAGE:-postgres:16-alpine}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${INFISICAL_DB_NAME:-infisical}
+      POSTGRES_USER: ${INFISICAL_DB_USER:-infisical}
+      POSTGRES_PASSWORD: ${INFISICAL_DB_PASSWORD:?Set INFISICAL_DB_PASSWORD in .env.archive}
+    volumes:
+      - infisical_pg_data:/var/lib/postgresql/data
+    networks:
+      - archive-control
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username=$${POSTGRES_USER} --dbname=$${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 10s
+      retries: 12
+
+  infisical-redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "60", "1", "--loglevel", "warning"]
+    volumes:
+      - infisical_redis_data:/data
+    networks:
+      - archive-control
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  infisical:
+    image: ${INFISICAL_IMAGE:?Set INFISICAL_IMAGE in .env.archive}
+    restart: unless-stopped
+    depends_on:
+      infisical-db:
+        condition: service_healthy
+      infisical-redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      ENCRYPTION_KEY: ${INFISICAL_ENCRYPTION_KEY:?Set INFISICAL_ENCRYPTION_KEY in .env.archive}
+      AUTH_SECRET: ${INFISICAL_AUTH_SECRET:?Set INFISICAL_AUTH_SECRET in .env.archive}
+      DB_CONNECTION_URI: ${INFISICAL_DB_CONNECTION_URI:?Set INFISICAL_DB_CONNECTION_URI in .env.archive}
+      REDIS_URL: redis://infisical-redis:6379
+      SITE_URL: ${INFISICAL_SITE_URL:-http://127.0.0.1:8081}
+    ports:
+      - "127.0.0.1:${INFISICAL_PORT:-8081}:8080"
+    networks:
+      - archive-control
+      - archive-egress
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/api/status').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 10s
+      retries: 12
+      start_period: 45s
+
+  archive-transfer:
+    image: rclone/rclone:1.76.0
+    profiles: [transfer]
+    restart: "no"
+    entrypoint: ["/bin/sh", "/usr/local/bin/archive-transfer.sh"]
+    environment:
+      ARCHIVE_SOURCE_DIR: /data/inbox
+      ARCHIVE_VERSION_PATH: ${ARCHIVE_VERSION_PATH:?Set ARCHIVE_VERSION_PATH for a digest-derived package path}
+      ARCHIVE_DROPBOX_REMOTE: ${ARCHIVE_DROPBOX_REMOTE:-dropbox_archive}
+      ARCHIVE_DROPBOX_ROOT: ${ARCHIVE_DROPBOX_ROOT:-APT-Basilicata}
+      ARCHIVE_DRIVE_REMOTE: ${ARCHIVE_DRIVE_REMOTE:-drive_archive}
+      ARCHIVE_DRIVE_ROOT: ${ARCHIVE_DRIVE_ROOT:-APT-Basilicata}
+      RCLONE_CONFIG_DROPBOX_ARCHIVE_TYPE: ${RCLONE_CONFIG_DROPBOX_ARCHIVE_TYPE:-dropbox}
+      RCLONE_CONFIG_DROPBOX_ARCHIVE_TOKEN: ${RCLONE_CONFIG_DROPBOX_ARCHIVE_TOKEN-}
+      RCLONE_CONFIG_DRIVE_ARCHIVE_TYPE: ${RCLONE_CONFIG_DRIVE_ARCHIVE_TYPE:-drive}
+      RCLONE_CONFIG_DRIVE_ARCHIVE_TOKEN: ${RCLONE_CONFIG_DRIVE_ARCHIVE_TOKEN-}
+      RCLONE_CONFIG_DRIVE_ARCHIVE_SCOPE: ${RCLONE_CONFIG_DRIVE_ARCHIVE_SCOPE:-drive}
+    volumes:
+      - ${ARCHIVE_SOURCE_HOST_DIR:?Set ARCHIVE_SOURCE_HOST_DIR for local smoke tests}:/data/inbox:ro
+      - ${ARCHIVE_LOCAL_DESTINATIONS_HOST_DIR:-./.archive-smoke-destinations}:/data/remotes
+      - ./scripts/archive-transfer.sh:/usr/local/bin/archive-transfer.sh:ro
+    networks:
+      - archive-egress
+
+volumes:
+  infisical_pg_data:
+  infisical_redis_data:
+
+networks:
+  archive-control:
+    driver: bridge
+    internal: true
+  archive-egress:
+    driver: bridge

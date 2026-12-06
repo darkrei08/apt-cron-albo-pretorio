@@ -4,6 +4,10 @@
 > changelog: capture *why* and *what to know next time*, not every commit.
 > `aimem save "<title>" "<body>"` appends here.
 
+## 2026-12-05 — Prepare isolated Infisical and rclone Compose stack
+
+Added `docker-compose.archive.yml` separate from n8n with pinned Infisical `v0.167.23`, PostgreSQL 16, Redis 7 and a transfer profile using rclone 1.76.0. Added the ignored `.env.archive` template, two-remote transfer harness, digest-path validation, post-copy `rclone check --download`, runbook and non-production fixture. Local Compose config, shell syntax, 180 tests, both local rclone-shaped destinations and Infisical `/api/status` all passed; test containers, networks and volumes were removed. The stack is preparation only: `apt_cron.py` in-memory handoff, private registry updates, OAuth and real Dropbox/Google transfers remain blocked by issue #51.
+
 ## 2026-12-05 — Pin Infisical secret injection and rclone overwrite limits
 
 Ran the orchestrated repository/research/safety review for issue #51. Verified the official Infisical platform and CLI repositories, `infisical run` and Universal Auth documentation, and rclone environment-variable, `rcat`, `copy` and `check` documentation. Recorded the result in `docs/validation/private-archive-secret-rclone-probe-2026-12-05.md` and updated ADR 0017/0018. The stable implementation contract now accepts exactly one secret source (Infisical environment injection or an explicit protected local rclone config), uses digest-derived version paths, requires a local single-writer lock and completion marker after verification, and treats provider listing/hash limitations as explicit errors. `rclone rcat` overwrites existing objects; no atomic-create, cross-client lock, WORM or legal-retention guarantee is claimed. No credentials, login, cloud transfer, Telegram send or provider integration test was performed. Issue #51 remains open and not `ready-for-agent`; the implementation gate still requires pinned rclone/provider tests and operator-supplied credentials.
