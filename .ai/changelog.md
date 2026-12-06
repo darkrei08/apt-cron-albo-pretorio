@@ -4,6 +4,10 @@
 > changelog: capture *why* and *what to know next time*, not every commit.
 > `aimem save "<title>" "<body>"` appends here.
 
+## 2026-12-05 — Add zero-to-smoke private archive runbook
+
+Expanded `README.md` with the exact operator commands for prerequisites, protected `.env.archive`, Infisical key generation, Compose startup with health wait, project/path and Universal Auth setup, Dropbox/Google Drive variable names, local smoke, production-shaped injection and safe shutdown. Verified README diff, full 180-test suite, shell syntax, Compose config and no hardcoded secret pattern. The README keeps real OAuth, `apt_cron.py` in-memory `rcat` integration and the private registry explicitly outside the verified production boundary.
+
 ## 2026-12-05 — Prepare isolated Infisical and rclone Compose stack
 
 Added `docker-compose.archive.yml` separate from n8n with pinned Infisical `v0.167.23`, PostgreSQL 16, Redis 7 and a transfer profile using rclone 1.76.0. Added the ignored `.env.archive` template, two-remote transfer harness, digest-path validation, post-copy `rclone check --download`, runbook and non-production fixture. Local Compose config, shell syntax, 180 tests, both local rclone-shaped destinations and Infisical `/api/status` all passed; test containers, networks and volumes were removed. The stack is preparation only: `apt_cron.py` in-memory handoff, private registry updates, OAuth and real Dropbox/Google transfers remain blocked by issue #51.
