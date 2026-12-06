@@ -1,5 +1,12 @@
 # Problems & solutions
 
+## A runbook must distinguish local proof from production readiness
+
+- **Symptom:** A working Compose healthcheck and local rclone smoke can be mistaken for a production Dropbox/Google archive.
+- **Cause:** The current transfer service uses a mounted package directory; it does not yet receive `apt_cron.py`'s in-memory bytes or update the private registry.
+- **Fix:** Document separate commands for local smoke and production-shaped Infisical injection, and state that OAuth, `rcat` integration, registry recovery and provider tests remain gates.
+- **Learned:** Operational documentation must show the exact next command while refusing an unsupported production claim.
+
 ## Compose must separate Infisical control state from transfer egress
 
 - **Symptom:** A single internal Docker network would isolate rclone from Dropbox and Google Drive, while exposing database/cache services would weaken the boundary.

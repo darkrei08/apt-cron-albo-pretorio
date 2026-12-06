@@ -281,3 +281,145 @@ python3 -m unittest discover -s tests -v
 ```
 
 The tests use local fixtures and fake transports; they do not contact APT Basilicata or Telegram. They cover the published outputs (Telegram HTML, captions, index files), the exact message layout, the four state headlines and their precedence, HTML escaping of hostile values, the unknown-expiry note, the multipart document upload and its 50 MB bound, the exact included and excluded field sets, the unchanged dedupe behavior, PDF and non-PDF attachments, partial document-failure recovery, the credential-free refresh path, the archive criteria and pagination, the oldest-to-newest publication order and the `--backfill` path.
+
+## Private archive: commands from zero to local proof
+
+The private archive stack is separate from n8n. It starts Infisical with PostgreSQL
+and Redis and exposes Infisical only on loopback. The rclone service is a one-shot
+`transfer` profile. The commands below prove the stack and the two destination
+shapes without contacting Dropbox or Google Workspace.
+
+### 1. Check prerequisites
+
+```sh
+python3 --version
+python3 -m unittest discover -s tests -q
+docker --version
+docker compose version
+```
+
+### 2. Create the local configuration
+
+```sh
+cp .env.archive.example .env.archive
+chmod 600 .env.archive
+$EDITOR .env.archive
+```
+
+Generate values locally and paste them into `.env.archive`; do not commit or paste
+them into a command, issue, log or chat:
+
+```sh
+openssl rand -hex 16       # INFISICAL_ENCRYPTION_KEY
+openssl rand -base64 32    # INFISICAL_AUTH_SECRET
+```
+
+Use a URL-safe value for `INFISICAL_DB_PASSWORD` and the same value in
+`INFISICAL_DB_CONNECTION_URI`. Keep `INFISICAL_ENCRYPTION_KEY` backed up. Losing
+it makes the stored Infisical secrets unreadable.
+
+### 3. Validate and start Infisical
+
+```sh
+docker compose --env-file .env.archive \
+  -f docker-compose.archive.yml config --quiet
+
+docker compose --env-file .env.archive \
+  -f docker-compose.archive.yml up -d --wait \
+  infisical-db infisical-redis infisical
+
+curl --fail http://127.0.0.1:8081/api/status
+```
+
+Open `http://127.0.0.1:8081`, create the first Infisical administrator, then
+create an archive project, a `prod` environment and the `/rclone` path.
+
+### 4. Add Dropbox and Google Workspace secrets
+
+Create a Universal Auth machine identity restricted to that project, environment
+and path. Store these variables in Infisical, never in Git or Compose:
+
+```text
+RCLONE_CONFIG_DROPBOX_ARCHIVE_TYPE=dropbox
+RCLONE_CONFIG_DROPBOX_ARCHIVE_TOKEN=<Dropbox OAuth token JSON>
+RCLONE_CONFIG_DRIVE_ARCHIVE_TYPE=drive
+RCLONE_CONFIG_DRIVE_ARCHIVE_TOKEN=<Google OAuth token JSON>
+RCLONE_CONFIG_DRIVE_ARCHIVE_SCOPE=drive
+```
+
+Google Workspace is accessed through rclone's `drive` backend. Set the destination
+folders in the protected `.env.archive` file:
+
+```text
+ARCHIVE_DROPBOX_ROOT=APT-Basilicata
+ARCHIVE_DRIVE_ROOT=APT-Basilicata
+```
+
+Install the official Infisical CLI separately, then verify it:
+
+```sh
+infisical --version
+```
+
+Use Universal Auth without placing the client secret in shell history:
+
+```sh
+export INFISICAL_API_URL=http://127.0.0.1:8081/api
+infisical login --method=universal-auth \
+  --client-id="$INFISICAL_CLIENT_ID" \
+  --client-secret="$INFISICAL_CLIENT_SECRET" \
+  --silent --plain
+```
+
+### 5. Run the local transfer proof
+
+The checked-in fixture uses local rclone remotes. This is safe and must pass before
+any provider OAuth test:
+
+```sh
+docker compose --env-file .env.archive \
+  -f docker-compose.archive.yml run --rm archive-transfer
+```
+
+Expected result: `rclone check --download` reports zero differences for both
+Dropbox-shaped and Drive-shaped destinations.
+
+### 6. Run the production-shaped transfer command
+
+After real OAuth configuration, inject the rclone variables from Infisical into
+the one-shot service:
+
+```sh
+export INFISICAL_API_URL=http://127.0.0.1:8081/api
+infisical run \
+  --projectId="$INFISICAL_PROJECT_ID" \
+  --env=prod \
+  --path=/rclone \
+  -- docker compose --env-file .env.archive \
+    -f docker-compose.archive.yml run --rm archive-transfer
+```
+
+This command is not yet the final production archive path: it copies a mounted
+package directory. The production integration still must connect `apt_cron.py`'s
+in-memory PDF and attachment bytes to `rclone rcat`, update the private registry,
+handle conflicts and write the completion marker only after verification. Do not
+run this step against real remotes until issue #51's implementation and provider
+checks are complete.
+
+### 7. Stop safely
+
+```sh
+docker compose --env-file .env.archive \
+  -f docker-compose.archive.yml ps
+docker compose --env-file .env.archive \
+  -f docker-compose.archive.yml logs --tail=100 infisical
+docker compose --env-file .env.archive \
+  -f docker-compose.archive.yml down
+```
+
+`down` keeps the PostgreSQL and Redis volumes. Do not use `down -v` unless you
+intend to delete the Infisical database and have a verified backup.
+
+Production status: the Compose foundation and local proof are verified. Real
+Dropbox/Google OAuth, the in-memory handoff and durable registry are not yet
+verified, so the project must not be described as production-ready yet.
