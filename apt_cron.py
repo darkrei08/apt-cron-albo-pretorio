@@ -651,6 +651,102 @@ def missing_documents(notice, sent_documents):
     return [url for url in pdf_urls if url not in sent_documents]
 
 
+def private_archive_destinations():
+    """The two independent copies the operator owns. Neither is Telegram."""
+    return [
+        {
+            "name": "dropbox",
+            "remote": os.environ.get("APT_ARCHIVE_DROPBOX_REMOTE", "dropbox_archive"),
+            "root": os.environ.get("APT_ARCHIVE_DROPBOX_ROOT", "APT-Basilicata"),
+        },
+        {
+            "name": "drive",
+            "remote": os.environ.get("APT_ARCHIVE_DRIVE_REMOTE", "drive_archive"),
+            "root": os.environ.get("APT_ARCHIVE_DRIVE_ROOT", "APT-Basilicata"),
+        },
+    ]
+
+
+def notice_document_urls(notice):
+    urls = [notice.get("document_url")] + list(notice.get("attachment_urls") or [])
+    return list(dict.fromkeys(url for url in urls if public_url(url)))
+
+
+def run_private_archive(transport, config, dry_run=False):
+    """Copy the official documents into the private Dropbox and Drive remotes.
+
+    Document bytes are fetched into memory and fed to `rclone rcat`; nothing is
+    written to disk and nothing is sent to Telegram (ADR 0017, ADR 0018).
+    """
+    import private_archive
+
+    registry_path = Path(config["archive_registry_path"])
+    archive = private_archive.PrivateArchive(
+        registry_path=registry_path,
+        lock_path=Path(config["archive_lock_path"] or f"{registry_path}.lock"),
+        destinations=private_archive_destinations(),
+    )
+    notices, _, attachment_errors = fetch_enriched_notices(transport, config, None)
+    registry = archive.load_registry()
+    destination_names = {item["name"] for item in archive.destinations}
+
+    def already_verified(notice):
+        entry = registry["notices"].get(notice_key(notice)) or {}
+        destinations = entry.get("destinations") or {}
+        return (
+            entry.get("fingerprint") == fingerprint(notice)
+            and set(destinations) == destination_names
+            and all(item.get("status") == "verified" for item in destinations.values())
+        )
+
+    pending = [
+        notice
+        for notice in notices
+        if notice_key(notice) not in attachment_errors and not already_verified(notice)
+    ]
+    result = {
+        "notices": len(notices),
+        "pending": len(pending),
+        "staged": 0,
+        "dry_run": dry_run,
+    }
+    if attachment_errors:
+        result["attachment_errors"] = len(attachment_errors)
+    if dry_run:
+        return result
+
+    failures = {}
+    for notice in pending:
+        key = notice_key(notice)
+        urls = notice_document_urls(notice)
+        if not urls:
+            # Nothing to copy: an archived act without a published document stays Telegram-only.
+            continue
+        try:
+            documents = [
+                {
+                    "source_url": url,
+                    "filename": document_filename(url),
+                    "content": transport.fetch_bytes(url),
+                }
+                for url in urls
+            ]
+            outcome = archive.stage_notice(notice, fingerprint(notice), documents)
+        except (OSError, RuntimeError, ValueError) as error:
+            failures[key] = str(error)
+            continue
+        if outcome["ok"]:
+            result["staged"] += 1
+        else:
+            failures[key] = {
+                name: record["status"] for name, record in outcome["destinations"].items()
+            }
+
+    if failures:
+        result["archive_errors"] = len(failures)
+    return result
+
+
 def record_telegram_message(state, key, current, response, document_url=None):
     message_id = response.get("message_id") if isinstance(response, dict) else None
     if isinstance(message_id, bool) or not isinstance(message_id, int) or message_id < 1:
@@ -1013,6 +1109,16 @@ def main(argv=None):
         action="store_true",
         help="publish the whole published archive oldest first, without rebuilding the index",
     )
+    mode.add_argument(
+        "--archive-private",
+        action="store_true",
+        help="copy the official documents into the private Dropbox and Drive remotes; sends nothing to Telegram",
+    )
+    mode.add_argument(
+        "--archive-private-dry-run",
+        action="store_true",
+        help="report what the private archive would copy, without any transfer",
+    )
     parser.add_argument(
         "--source-url",
         default=os.environ.get("APT_SOURCE_URL", "https://siopi.publisys.it/kapi-aptbasilicata/api/pap/filter"),
@@ -1036,7 +1142,8 @@ def main(argv=None):
         parser.error(f"APT_TELEGRAM_PROFILE must be one of: {', '.join(TELEGRAM_PROFILES)}")
     token_name, chat_name = TELEGRAM_PROFILES[profile]
     token, chat_id = telegram_credentials(profile)
-    if not (args.dry_run or args.refresh_index) and (not token or not chat_id):
+    archive_private = args.archive_private or args.archive_private_dry_run
+    if not (args.dry_run or args.refresh_index or archive_private) and (not token or not chat_id):
         parser.error(
             f"{token_name} and {chat_name} are required when APT_TELEGRAM_PROFILE={profile}, "
             "unless --dry-run or --refresh-index is used"
@@ -1064,11 +1171,19 @@ def main(argv=None):
         "chat_id": chat_id,
         "telegram_profile": profile,
         "dry_run": args.dry_run,
-        "archive": args.backfill,
+        "archive": args.backfill or archive_private,
+        "archive_registry_path": os.environ.get(
+            "APT_ARCHIVE_REGISTRY_PATH", "state/archive-registry.json"
+        ),
+        "archive_lock_path": os.environ.get("APT_ARCHIVE_LOCK_PATH", ""),
     }
     try:
         if args.refresh_index:
             stats = refresh_index(UrllibTransport(), config)
+        elif archive_private:
+            stats = run_private_archive(
+                UrllibTransport(), config, dry_run=args.archive_private_dry_run
+            )
         else:
             stats = run_once(UrllibTransport(), config)
     except Exception as error:

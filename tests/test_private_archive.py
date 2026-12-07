@@ -1,0 +1,368 @@
+import json
+import os
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import apt_cron
+import private_archive
+
+
+def completed(command, code=0, stdout=b"", stderr=b""):
+    return subprocess.CompletedProcess(command, code, stdout=stdout, stderr=stderr)
+
+
+class FakeRclone:
+    """In-memory stand-in for the real rclone runner (bytes in, bytes out)."""
+
+    def __init__(self):
+        self.objects = {}
+        self.commands = []
+        self.fail_rcat = set()
+
+    def __call__(self, command, input=None, timeout=None):
+        self.commands.append((command, input))
+        operation = command[1]
+        target = command[-1]
+        if operation == "lsjson":
+            if target not in self.objects:
+                return completed(command, stdout=b"[]")
+            return completed(
+                command,
+                stdout=json.dumps(
+                    [{"Path": target.rsplit("/", 1)[-1], "Size": len(self.objects[target])}]
+                ).encode(),
+            )
+        if operation == "cat":
+            if target not in self.objects:
+                return completed(command, 1, stderr=b"object not found")
+            return completed(command, stdout=self.objects[target])
+        if operation == "rcat":
+            if target in self.fail_rcat:
+                self.fail_rcat.remove(target)
+                return completed(command, 1, stderr=b"temporary transport failure")
+            self.objects[target] = input
+            return completed(command)
+        raise AssertionError(command)
+
+    def rcat_targets(self):
+        return [command[-1] for command, _ in self.commands if command[1] == "rcat"]
+
+
+def notice():
+    return {
+        "id": 791962,
+        "year": 2026,
+        "number": 244,
+        "category": "Delibera del Direttore Generale",
+        "title": "Atto di prova",
+    }
+
+
+class PrivateArchiveTest(unittest.TestCase):
+    DESTINATIONS = [
+        {"name": "dropbox", "remote": "dropbox_archive", "root": "APT-Basilicata"},
+        {"name": "drive", "remote": "drive_archive", "root": "APT-Basilicata"},
+    ]
+
+    def make_archive(self, directory, fake):
+        return private_archive.PrivateArchive(
+            registry_path=Path(directory) / "registry.json",
+            lock_path=Path(directory) / "registry.lock",
+            destinations=self.DESTINATIONS,
+            runner=fake,
+        )
+
+    def documents(self):
+        return [
+            {
+                "source_url": "https://example.test/atto.pdf",
+                "filename": "atto.pdf",
+                "content": b"atto",
+            },
+            {
+                "source_url": "https://example.test/allegato.pdf",
+                "filename": "allegato.pdf",
+                "content": b"allegato",
+            },
+        ]
+
+    def package_target(self, archive, destination, manifest, relative):
+        return archive.target_for(
+            destination, f"{manifest['package_path']}/{relative}"
+        )
+
+    def test_stage_verifies_both_destinations_and_writes_one_marker_each(self):
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            archive = self.make_archive(directory, fake)
+            result = archive.stage_notice(notice(), "notice-fingerprint", self.documents())
+            registry = json.loads((Path(directory) / "registry.json").read_text())
+
+        self.assertTrue(result["ok"])
+        self.assertEqual(
+            {item["status"] for item in result["destinations"].values()}, {"verified"}
+        )
+        entry = registry["notices"]["791962"]
+        self.assertEqual(
+            {item["status"] for item in entry["destinations"].values()}, {"verified"}
+        )
+        markers = [t for t in fake.rcat_targets() if t.endswith(".archive-complete.json")]
+        # Two documents plus one marker per destination: nothing uploaded twice.
+        self.assertEqual(len(fake.rcat_targets()), 6)
+        self.assertEqual(len(markers), 2)
+        for name in ("dropbox", "drive"):
+            self.assertTrue(any(name in marker for marker in markers))
+
+    def test_digest_path_is_stable_and_derived_from_content(self):
+        first = private_archive.build_manifest(notice(), "fp", self.documents())
+        second = private_archive.build_manifest(notice(), "fp", self.documents())
+        changed = private_archive.build_manifest(
+            notice(),
+            "fp",
+            [self.documents()[0], dict(self.documents()[1], content=b"diverso")],
+        )
+
+        self.assertEqual(first["manifest_digest"], second["manifest_digest"])
+        self.assertNotEqual(first["manifest_digest"], changed["manifest_digest"])
+        self.assertTrue(first["package_path"].endswith("/sha256/" + first["manifest_digest"]))
+        self.assertEqual(
+            [file["path"] for file in first["files"]],
+            ["data/source/atto.pdf", "data/source/allegato.pdf"],
+        )
+        self.assertIn("notice-id=791962", first["package_path"])
+        self.assertIn("Delibera_del_Direttore_Generale", first["package_path"])
+
+    def test_conflicting_existing_object_is_not_overwritten(self):
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            archive = self.make_archive(directory, fake)
+            manifest = private_archive.build_manifest(notice(), "fp", self.documents())
+            target = self.package_target(
+                archive, self.DESTINATIONS[0], manifest, manifest["files"][0]["path"]
+            )
+            fake.objects[target] = b"contenuto diverso e piu lungo"
+
+            result = archive.stage_notice(notice(), "notice-fingerprint", self.documents())
+            registry = json.loads((Path(directory) / "registry.json").read_text())
+
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["destinations"]["dropbox"]["status"], "conflict")
+        self.assertEqual(
+            registry["notices"]["791962"]["destinations"]["dropbox"]["status"], "conflict"
+        )
+        self.assertNotIn(target, fake.rcat_targets())
+        # The unaffected destination still completes.
+        self.assertEqual(result["destinations"]["drive"]["status"], "verified")
+
+    def test_failed_upload_is_partial_and_retry_completes_without_reupload(self):
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            archive = self.make_archive(directory, fake)
+            manifest = private_archive.build_manifest(notice(), "fp", self.documents())
+            failing = self.package_target(
+                archive, self.DESTINATIONS[0], manifest, manifest["files"][0]["path"]
+            )
+            surviving = self.package_target(
+                archive, self.DESTINATIONS[0], manifest, manifest["files"][1]["path"]
+            )
+            fake.fail_rcat.add(failing)
+
+            first = archive.stage_notice(notice(), "notice-fingerprint", self.documents())
+            uploaded_before = set(fake.objects)
+            fake.commands.clear()
+
+            second = archive.stage_notice(notice(), "notice-fingerprint", self.documents())
+
+        self.assertFalse(first["ok"])
+        self.assertEqual(first["destinations"]["dropbox"]["status"], "partial")
+        self.assertTrue(second["ok"])
+        self.assertEqual(second["destinations"]["dropbox"]["status"], "verified")
+        # Only the missing file is re-sent; the verified one is skipped.
+        dropbox_uploads = [t for t in fake.rcat_targets() if t.startswith("dropbox_archive:")]
+        self.assertEqual(len(dropbox_uploads), 2)
+        self.assertIn(surviving, uploaded_before)
+        self.assertIn(surviving, fake.objects)
+
+    def test_oversize_document_is_rejected_before_any_rclone_call(self):
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            archive = self.make_archive(directory, fake)
+            with self.assertRaises(ValueError):
+                archive.stage_notice(
+                    notice(),
+                    "fp",
+                    [
+                        {
+                            "source_url": "https://example.test/x",
+                            "filename": "x",
+                            "content": b"x" * (private_archive.DOCUMENT_MAX_BYTES + 1),
+                        }
+                    ],
+                )
+            leftovers = sorted(Path(directory).iterdir())
+
+        self.assertEqual(fake.commands, [])
+        self.assertEqual(leftovers, [])
+
+    def test_second_process_fails_closed_while_the_lock_is_held(self):
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            archive = self.make_archive(directory, fake)
+            with private_archive.single_writer(archive.lock_path):
+                with self.assertRaises(RuntimeError):
+                    archive.stage_notice(notice(), "fp", self.documents())
+
+        self.assertEqual(fake.commands, [])
+
+
+
+class StubTransport:
+    """Serves one source page, one attachment lookup and the raw document bytes."""
+
+    def __init__(self, source, attachments, documents):
+        self.source = source
+        self.attachments = attachments
+        self.documents = documents
+        self.fetched = []
+
+    def request(self, method, url, payload=None):
+        if url.endswith("/files/791962"):
+            return self.attachments
+        return self.source
+
+    def fetch_bytes(self, url):
+        self.fetched.append(url)
+        return self.documents[url]
+
+
+class RunPrivateArchiveTest(unittest.TestCase):
+    SOURCE = {
+        "results": [
+            {
+                "id": 791962,
+                "cntTitle": "Atto di prova",
+                "cntAnnoNumeroPap": 2026,
+                "cntNumeroPap": 244,
+                "cntNaturaAttoLabel": "Determina",
+                "cntDataInizioPubblicazione": "2026-11-25",
+                "cntDataFinePubblicazione": "2026-12-10",
+                "status": "PUBBLICATO",
+            }
+        ],
+        "totalPages": 1,
+    }
+    ATTACHMENTS = {
+        "error": False,
+        "results": [
+            {
+                "documentoUnico": {
+                    "mimeType": "application/pdf",
+                    "downloadUrl": "https://example.test/atto.pdf",
+                },
+                "files": [
+                    {
+                        "mimeType": "application/pdf",
+                        "downloadUrl": "https://example.test/allegato.pdf",
+                    }
+                ],
+            }
+        ],
+    }
+    DOCUMENTS = {
+        "https://example.test/atto.pdf": b"atto",
+        "https://example.test/allegato.pdf": b"allegato",
+    }
+
+    def config(self, directory):
+        return {
+            "source_url": "https://example.test/filter",
+            "today": "2026-12-06",
+            "nature_id": "200152",
+            "size": 20,
+            "detail_base": "https://example.test/dettaglio",
+            "attachments_base": "https://example.test/api/pap/files",
+            "index_dir": str(Path(directory) / "public"),
+            "state_path": str(Path(directory) / "state.json"),
+            "archive": True,
+            "archive_registry_path": str(Path(directory) / "registry.json"),
+            "archive_lock_path": "",
+        }
+
+    def test_dry_run_touches_no_remote_and_fetches_no_bytes(self):
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            transport = StubTransport(self.SOURCE, self.ATTACHMENTS, self.DOCUMENTS)
+            with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
+                result = apt_cron.run_private_archive(
+                    transport, self.config(directory), dry_run=True
+                )
+            leftovers = sorted(path.name for path in Path(directory).iterdir())
+
+        self.assertEqual(result["pending"], 1)
+        self.assertEqual(result["staged"], 0)
+        self.assertEqual(fake.commands, [])
+        self.assertEqual(transport.fetched, [])
+        self.assertEqual(leftovers, [])
+
+    def test_live_run_copies_both_destinations_and_sends_no_telegram(self):
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            with mock.patch.dict(
+                os.environ,
+                {
+                    "APT_ARCHIVE_DROPBOX_REMOTE": "dropbox_archive",
+                    "APT_ARCHIVE_DROPBOX_ROOT": "APT-Basilicata",
+                    "APT_ARCHIVE_DRIVE_REMOTE": "drive_archive",
+                    "APT_ARCHIVE_DRIVE_ROOT": "APT-Basilicata",
+                },
+            ):
+                transport = StubTransport(self.SOURCE, self.ATTACHMENTS, self.DOCUMENTS)
+                with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
+                    first = apt_cron.run_private_archive(
+                        transport, self.config(directory), dry_run=False
+                    )
+                    fake.commands.clear()
+                    second = apt_cron.run_private_archive(
+                        transport, self.config(directory), dry_run=False
+                    )
+            registry = json.loads((Path(directory) / "registry.json").read_text())
+            state_exists = (Path(directory) / "state.json").exists()
+
+        self.assertEqual(first["staged"], 1)
+        self.assertNotIn("archive_errors", first)
+        # A verified entry is skipped entirely, so no byte is fetched again.
+        self.assertEqual(second["pending"], 0)
+        self.assertEqual(second["staged"], 0)
+        self.assertEqual(fake.commands, [])
+        self.assertEqual(
+            registry["notices"]["791962"]["destinations"]["dropbox"]["status"], "verified"
+        )
+        self.assertEqual(
+            registry["notices"]["791962"]["destinations"]["drive"]["status"], "verified"
+        )
+        # The private archive never writes Telegram publication state.
+        self.assertFalse(state_exists)
+
+    def test_unsafe_values_never_escape_the_package_path(self):
+        manifest = private_archive.build_manifest(
+            {"id": "../../etc", "year": "20/26", "number": "1 2", "category": "../x"},
+            "fp",
+            [
+                {
+                    "source_url": "https://example.test/a",
+                    "filename": "../../etc/passwd",
+                    "content": b"a",
+                }
+            ],
+        )
+
+        for part in manifest["package_path"].split("/"):
+            self.assertNotIn("..", part)
+            self.assertNotIn(" ", part)
+
+
+if __name__ == "__main__":
+    unittest.main()
