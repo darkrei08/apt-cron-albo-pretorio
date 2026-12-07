@@ -10,7 +10,7 @@
     "1": "runtime failure with redacted stderr",
     "2": "invalid arguments, unknown Telegram profile or invalid APT_PAGE_SIZE"
   },
-  "optional_count_fields": ["attachment_errors", "document_errors"],
+  "optional_count_fields": ["attachment_errors", "document_errors", "archive_errors"],
   "entry_points": [
     {
       "id": "apt_cron_dry_run",
@@ -46,6 +46,20 @@
       "command": ["python3", "apt_cron.py"],
       "stdout": "json",
       "required_success_keys": ["notices", "published", "dry_run"]
+    },
+    {
+      "id": "apt_cron_archive_private_dry_run",
+      "module": "apt_cron.py",
+      "command": ["python3", "apt_cron.py", "--archive-private-dry-run"],
+      "stdout": "json",
+      "required_success_keys": ["notices", "pending", "staged", "dry_run"]
+    },
+    {
+      "id": "apt_cron_archive_private",
+      "module": "apt_cron.py",
+      "command": ["python3", "apt_cron.py", "--archive-private"],
+      "stdout": "json",
+      "required_success_keys": ["notices", "pending", "staged", "dry_run"]
     },
     {
       "id": "hourly_report_stdout",

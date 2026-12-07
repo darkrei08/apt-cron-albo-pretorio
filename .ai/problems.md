@@ -1,5 +1,12 @@
 # Problems & solutions
 
+## rclone `rcat` needs the on-the-fly backend syntax in local tests
+
+- **Symptom:** A local verification run failed with `nothing to read from standard input` and then `didn't find section in config file ("local")`.
+- **Cause:** `local:/path` is parsed as a *remote* named `local` that must exist in `rclone.conf`. The built-in local backend on the fly is `:local:/path`.
+- **Fix:** Use `:local:` as the remote name in local verification; real Dropbox/Drive remotes keep their configured names.
+- **Learned:** A fake runner that assumes the command contract hides exactly this class of error, so the engine was also verified against real rclone 1.76.0 in Docker.
+
 ## A runbook must distinguish local proof from production readiness
 
 - **Symptom:** A working Compose healthcheck and local rclone smoke can be mistaken for a production Dropbox/Google archive.

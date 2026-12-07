@@ -1,8 +1,22 @@
 # ADR 0018: In-memory staging for private archive (no disk)
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-05
 - Related: #51, ADR 0010, ADR 0017
+
+## Implementation note (2026-12-07)
+
+Implemented in `private_archive.py`: bytes never touch disk, `rclone rcat` receives
+them on stdin, and one `.archive-complete.json` marker is written per destination
+after the whole inventory verifies. The single-writer lock is `flock` on
+`<registry>.lock`; a second process fails closed. Upload failures mark the
+destination `partial`, verification mismatches mark it `partial`, listing or read
+failures mark it `access-error`, and the next run retries only what is unresolved.
+
+Verified with rclone 1.76.0 on `:local:` backends for both destinations: read-back
+size and SHA-256 comparison, no write at all on an already-verified rerun, and a
+conflicting pre-existing object aborting that destination without overwrite.
+Dropbox and Google Workspace remain unverified until OAuth tokens exist.
 
 ## Context
 

@@ -355,26 +355,58 @@ ARCHIVE_DROPBOX_ROOT=APT-Basilicata
 ARCHIVE_DRIVE_ROOT=APT-Basilicata
 ```
 
-Install the official Infisical CLI separately, then verify it:
+Install the official Infisical CLI only if you want to run it from the host; the
+`archive-runner` image already contains it.
 
 ```sh
 infisical --version
 ```
 
-Use Universal Auth without placing the client secret in shell history:
+Log in with Universal Auth without placing the client secret in shell history:
 
 ```sh
-export INFISICAL_API_URL=http://127.0.0.1:8081/api
+export INFISICAL_DOMAIN=http://127.0.0.1:8081
 infisical login --method=universal-auth \
   --client-id="$INFISICAL_CLIENT_ID" \
   --client-secret="$INFISICAL_CLIENT_SECRET" \
   --silent --plain
 ```
 
-### 5. Run the local transfer proof
+### 5. Run the private archive
 
-The checked-in fixture uses local rclone remotes. This is safe and must pass before
-any provider OAuth test:
+The runner copies the official documents the Telegram run already announces. It
+fetches the bytes into memory, derives a `sha256/<digest>` package path, streams
+them with `rclone rcat`, reads them back and compares size and SHA-256, and writes
+`.archive-complete.json` only when the whole inventory matches on both Dropbox and
+Google Drive. It sends nothing to Telegram and writes no publication state.
+
+Dry run first. It reads the source and transfers nothing:
+
+```sh
+docker compose --env-file .env.archive \
+  -f docker-compose.archive.yml run --rm archive-runner --archive-private-dry-run
+```
+
+Live run, with secrets injected by Infisical:
+
+```sh
+export INFISICAL_TOKEN=$(infisical login --method=universal-auth \
+  --client-id="$INFISICAL_CLIENT_ID" \
+  --client-secret="$INFISICAL_CLIENT_SECRET" --silent --plain)
+export INFISICAL_PROJECT_ID=<archive project id>
+export INFISICAL_DOMAIN=http://127.0.0.1:8081
+
+docker compose --env-file .env.archive \
+  -f docker-compose.archive.yml run --rm archive-runner
+```
+
+Without `INFISICAL_TOKEN` the runner uses the `RCLONE_CONFIG_*` values already in
+`.env.archive`. Use one secret source per run, never both.
+
+### 6. Legacy packaged-directory smoke test
+
+The older `transfer` profile copies a mounted fixture directory. It stays for
+regression checks of the shell harness:
 
 ```sh
 docker compose --env-file .env.archive \
@@ -383,28 +415,6 @@ docker compose --env-file .env.archive \
 
 Expected result: `rclone check --download` reports zero differences for both
 Dropbox-shaped and Drive-shaped destinations.
-
-### 6. Run the production-shaped transfer command
-
-After real OAuth configuration, inject the rclone variables from Infisical into
-the one-shot service:
-
-```sh
-export INFISICAL_API_URL=http://127.0.0.1:8081/api
-infisical run \
-  --projectId="$INFISICAL_PROJECT_ID" \
-  --env=prod \
-  --path=/rclone \
-  -- docker compose --env-file .env.archive \
-    -f docker-compose.archive.yml run --rm archive-transfer
-```
-
-This command is not yet the final production archive path: it copies a mounted
-package directory. The production integration still must connect `apt_cron.py`'s
-in-memory PDF and attachment bytes to `rclone rcat`, update the private registry,
-handle conflicts and write the completion marker only after verification. Do not
-run this step against real remotes until issue #51's implementation and provider
-checks are complete.
 
 ### 7. Stop safely
 
@@ -420,6 +430,21 @@ docker compose --env-file .env.archive \
 `down` keeps the PostgreSQL and Redis volumes. Do not use `down -v` unless you
 intend to delete the Infisical database and have a verified backup.
 
-Production status: the Compose foundation and local proof are verified. Real
-Dropbox/Google OAuth, the in-memory handoff and durable registry are not yet
-verified, so the project must not be described as production-ready yet.
+Production status: the Compose foundation, the Infisical instance, the
+`archive-runner` image and the in-memory `rclone rcat` path are verified against
+real rclone 1.76.0 local backends, including idempotent reruns and conflict abort.
+Real Dropbox and Google Workspace OAuth tokens are still operator input, so no
+real cloud transfer has been proven. Do not describe the cloud copy as verified
+until those provider tests run.
+
+## Tests for the private archive
+
+```sh
+python3 -m unittest tests.test_private_archive -v
+```
+
+The suite covers the digest-derived package path, both destinations, the
+completion marker, oversize rejection before any `rclone` call, the single-writer
+lock, conflict abort without overwrite, partial-failure retry that re-sends only
+the missing file, an already-verified notice skipped without a single byte, and
+path traversal through hostile notice or filename values.

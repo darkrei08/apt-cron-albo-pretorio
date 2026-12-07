@@ -4,6 +4,32 @@
 > changelog: capture *why* and *what to know next time*, not every commit.
 > `aimem save "<title>" "<body>"` appends here.
 
+## 2026-12-07 — Implement the in-memory private archive transfer
+
+Added `private_archive.py` and the `--archive-private` / `--archive-private-dry-run`
+CLI boundary so official document bytes move from memory to Dropbox and Google Drive
+through `rclone rcat` with no disk staging. The engine derives a `sha256/<digest>`
+package path from the notice identity plus the content inventory, takes a local
+`flock` single-writer lock, pre-checks each remote object's size, uploads only what
+is missing, reads every object back for size and SHA-256 comparison, and writes one
+`.archive-complete.json` marker per destination only after full verification.
+Conflict, partial and access errors are recorded per destination in a JSON registry
+and retried selectively.
+
+Added `Dockerfile.archive` (python 3.13 + rclone 1.76.0 + Infisical CLI 0.45.19) and
+the `archive-runner` Compose service on the `private-archive` profile, plus
+`scripts/archive-entrypoint.sh` which injects Infisical secrets when
+`INFISICAL_TOKEN` and `INFISICAL_PROJECT_ID` are present and otherwise uses the
+`RCLONE_CONFIG_*` values already in the environment.
+
+Verified: 190 unit tests PASS; Compose config PASS; Infisical v0.167.23 healthy with
+`/api/status` returning `Ok`; image build with both pinned binaries; real rclone
+1.76.0 against `:local:` backends proving both destinations verified, an idempotent
+rerun with zero writes, and a conflicting object aborting one destination without
+overwrite; the CLI reaching the self-hosted instance over `archive-control` and
+returning a real 403 for an invalid token. Real Dropbox/Google OAuth tokens remain
+operator input, so no cloud transfer was performed.
+
 ## 2026-12-05 — Add zero-to-smoke private archive runbook
 
 Expanded `README.md` with the exact operator commands for prerequisites, protected `.env.archive`, Infisical key generation, Compose startup with health wait, project/path and Universal Auth setup, Dropbox/Google Drive variable names, local smoke, production-shaped injection and safe shutdown. Verified README diff, full 180-test suite, shell syntax, Compose config and no hardcoded secret pattern. The README keeps real OAuth, `apt_cron.py` in-memory `rcat` integration and the private registry explicitly outside the verified production boundary.

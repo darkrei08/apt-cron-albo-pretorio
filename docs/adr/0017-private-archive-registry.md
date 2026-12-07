@@ -1,8 +1,26 @@
 # ADR 0017: Durable private archive registry (private GitHub repo)
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-05
 - Related: #51, ADR 0003, ADR 0010
+
+## Implementation note (2026-12-07)
+
+Implemented in `private_archive.py` with CLI boundary `apt_cron.py --archive-private`
+and `--archive-private-dry-run`. Two deliberate narrowings of the design below:
+
+- The registry is a local protected JSON file (`APT_ARCHIVE_REGISTRY_PATH`, Compose
+  volume `archive_state`), not a Git remote. Syncing it to the private repository is
+  an operator step and is not implemented, so the optimistic-concurrency Git
+  protocol below does not apply to the running code yet.
+- Only the digest-derived transfer engine is implemented: register, per-file upload
+  status, verification status and retry of unresolved files. `rclone rcat`
+  overwrites, so the digest path plus the pre-write size check remain the conflict
+  guard.
+
+Verified against rclone 1.76.0 with local backends: both destinations, completion
+marker, idempotent rerun without any write, and conflict abort without overwrite.
+Dropbox and Google Workspace remain unverified until OAuth tokens exist.
 
 ## Context
 
