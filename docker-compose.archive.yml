@@ -81,9 +81,40 @@ services:
     networks:
       - archive-egress
 
+  # Live private archive: fetches the official bytes in memory and streams them to
+  # Dropbox and Google Drive with `rclone rcat`. Sends nothing to Telegram.
+  archive-runner:
+    profiles: [private-archive]
+    build:
+      context: .
+      dockerfile: Dockerfile.archive
+    restart: "no"
+    environment:
+      APT_ARCHIVE_REGISTRY_PATH: /state/archive-registry.json
+      APT_ARCHIVE_DROPBOX_REMOTE: ${APT_ARCHIVE_DROPBOX_REMOTE:-dropbox_archive}
+      APT_ARCHIVE_DROPBOX_ROOT: ${APT_ARCHIVE_DROPBOX_ROOT:-APT-Basilicata}
+      APT_ARCHIVE_DRIVE_REMOTE: ${APT_ARCHIVE_DRIVE_REMOTE:-drive_archive}
+      APT_ARCHIVE_DRIVE_ROOT: ${APT_ARCHIVE_DRIVE_ROOT:-APT-Basilicata}
+      INFISICAL_DOMAIN: ${INFISICAL_DOMAIN:-http://infisical:8080}
+      INFISICAL_TOKEN: ${INFISICAL_TOKEN-}
+      INFISICAL_PROJECT_ID: ${INFISICAL_PROJECT_ID-}
+      INFISICAL_ENV: ${INFISICAL_ENV:-prod}
+      INFISICAL_PATH: ${INFISICAL_PATH:-/rclone}
+      RCLONE_CONFIG_DROPBOX_ARCHIVE_TYPE: ${RCLONE_CONFIG_DROPBOX_ARCHIVE_TYPE:-dropbox}
+      RCLONE_CONFIG_DROPBOX_ARCHIVE_TOKEN: ${RCLONE_CONFIG_DROPBOX_ARCHIVE_TOKEN-}
+      RCLONE_CONFIG_DRIVE_ARCHIVE_TYPE: ${RCLONE_CONFIG_DRIVE_ARCHIVE_TYPE:-drive}
+      RCLONE_CONFIG_DRIVE_ARCHIVE_TOKEN: ${RCLONE_CONFIG_DRIVE_ARCHIVE_TOKEN-}
+      RCLONE_CONFIG_DRIVE_ARCHIVE_SCOPE: ${RCLONE_CONFIG_DRIVE_ARCHIVE_SCOPE:-drive}
+    volumes:
+      - archive_state:/state
+    networks:
+      - archive-egress
+      - archive-control
+
 volumes:
   infisical_pg_data:
   infisical_redis_data:
+  archive_state:
 
 networks:
   archive-control:

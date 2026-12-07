@@ -1,0 +1,25 @@
+# Private archive runner: python3, a pinned rclone and the Infisical CLI.
+# Document bytes are streamed with `rclone rcat`; nothing is staged on disk.
+# Build: docker build -f Dockerfile.archive -t apt-cron-archive .
+FROM python:3.13-alpine
+
+ARG RCLONE_VERSION=1.76.0
+ARG INFISICAL_CLI_VERSION=0.45.19
+ARG TARGETARCH=amd64
+
+RUN apk add --no-cache ca-certificates curl unzip \
+    && curl -fsSL "https://downloads.rclone.org/v${RCLONE_VERSION}/rclone-v${RCLONE_VERSION}-linux-${TARGETARCH}.zip" -o /tmp/rclone.zip \
+    && unzip -q /tmp/rclone.zip -d /tmp \
+    && install -m 0755 "/tmp/rclone-v${RCLONE_VERSION}-linux-${TARGETARCH}/rclone" /usr/local/bin/rclone \
+    && rm -rf /tmp/rclone.zip "/tmp/rclone-v${RCLONE_VERSION}-linux-${TARGETARCH}" \
+    && curl -fsSL "https://github.com/Infisical/cli/releases/download/v${INFISICAL_CLI_VERSION}/cli_${INFISICAL_CLI_VERSION}_linux_${TARGETARCH}.tar.gz" -o /tmp/infisical.tar.gz \
+    && tar -xzf /tmp/infisical.tar.gz -C /tmp infisical \
+    && install -m 0755 /tmp/infisical /usr/local/bin/infisical \
+    && rm -f /tmp/infisical.tar.gz /tmp/infisical
+
+WORKDIR /app
+COPY apt_cron.py publication_state.py private_archive.py ./
+COPY scripts/archive-entrypoint.sh /usr/local/bin/archive-entrypoint.sh
+RUN chmod 0755 /usr/local/bin/archive-entrypoint.sh
+
+ENTRYPOINT ["/usr/local/bin/archive-entrypoint.sh"]
