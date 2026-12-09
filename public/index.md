@@ -1,5 +1,55 @@
 # APT Basilicata public notices index
 
+- 2026-12-09 - Affidamento servizio di realizzazione della seconda edizione della installazione artistica illuminotecnica "Il respiro della luce" a Castelmezzazno durante il periodo natalizio (13.12.2026 - 10.01.2027). Onirica S.r.l. - Potenza (PZ)
+  - Atto: 259/2026
+  - ID: 799164
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2026-12-24
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 799164
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-09
+  - Data numero PAP: 2026-12-09
+  - Ora numero PAP: 11:44:31
+  - Data numero RPAP: 2026-12-09
+  - Ora numero RPAP: 11:44:08
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 258
+  - Numero RPAP: 259
+  - Responsabile: MANCANIELLO ROSA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/799164/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/799164)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/799164/6b1931077c3f6572d9bba919/Del.n.258_Affidamento_servizio_realizzazione_installazione_illuminotecnica.pdf)
+- 2026-12-09 - Qualità dei Servizi 2026. Presa d'atto.
+  - Atto: 258/2026
+  - ID: 799162
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2026-12-24
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 799162
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-04
+  - Data numero PAP: 2026-12-09
+  - Ora numero PAP: 11:43:27
+  - Data numero RPAP: 2026-12-09
+  - Ora numero RPAP: 11:43:02
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 257
+  - Numero RPAP: 258
+  - Responsabile: SARLI MARGHERITA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/799162/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/799162)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/799162/6b1930c7bec3694981ac8596/Del.n.257_Qualit__dei_servizi_2026.pdf)
 - 2026-12-04 - Approvazione schema di Accordo di collaborazione ex art. 15 della L. 241/1990 tra l’APT Basilicata e il Comune di Venosa per la realizzazione del progetto “Venosa celebra Orazio – Carpe Diem tra ViaAppia e Aglianico del Vulture” (5 – 8 dicembre 2026).
 
   - Atto: 257/2026
@@ -451,53 +501,3 @@
   - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/791891/dettaglio-pap)
   - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/791891)
   - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/791891/6b06d3daf9d41f07f2eb0c0d/Del.n.239_Quinto_d_obbligo_spesa_integrativa_operatori_economici.pdf)
-- 2026-11-25 - Delibera di Giunta regionale n. 290/26 "POC Basilicata 2014-2020 Asse 5 - Azione 8  Realizzazione mostra "Caravaggio. Narciso. Il mito di un capolavoro" Affidamento servizio di realizzazione e diffusione di prodotti redazionali su mostre ed eventi APT Basilicata. Lucana Editoriale S.r.l.
-  - Atto: 239/2026
-  - ID: 791823
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2026-12-10
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 791823
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-11-23
-  - Data numero PAP: 2026-11-25
-  - Ora numero PAP: 11:07:05
-  - Data numero RPAP: 2026-11-25
-  - Ora numero RPAP: 11:06:47
-  - Durata pubblicazione: 15
-  - Natura atto: 200152
-  - Numero documento di origine: 238
-  - Numero RPAP: 239
-  - Responsabile: LOTITO MARIA TERESA
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/791823/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/791823)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/791823/6b06b3427d9b592327a18f9f/Del.n.238_Affidamento_servizio_realizzazione_prodotti_redazionali.pdf)
-- 2026-11-25 - Delibera di Giunta regionale n. 290/26 "POC Basilicata 2014-2020 Asse 5 - Azione 8  "ROOTS-In Borsa Internazionale del Turismo delle Origini-Matera: 5ª edizione. Anno 2026" Affidamento servizio di stampa e distribuzione della guida digitale "Basilicata. Terra che rigenera". Edizioni Condè Nast S.p.A. - Milano (MI)
-  - Atto: 238/2026
-  - ID: 791821
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2026-12-10
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 791821
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-11-23
-  - Data numero PAP: 2026-11-25
-  - Ora numero PAP: 11:06:05
-  - Data numero RPAP: 2026-11-25
-  - Ora numero RPAP: 11:05:44
-  - Durata pubblicazione: 15
-  - Natura atto: 200152
-  - Numero documento di origine: 237
-  - Numero RPAP: 238
-  - Responsabile: LOTITO MARIA TERESA
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/791821/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/791821)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/791821/6b06b3060d3f8634ee0cdf8f/Del.n.237_Affidamento_servizio_di_stampa_guida_digitale.pdf)
