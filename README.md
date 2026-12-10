@@ -6,6 +6,12 @@ The repository publishes notices to two surfaces: the Telegram Destination and t
 
 GitHub CI/CD and publication instructions are in [docs/ci-cd.md](docs/ci-cd.md). The machine-readable CLI contract is in [docs/cli-contract.md](docs/cli-contract.md) and [docs/validation/cli-contract.json](docs/validation/cli-contract.json). Source-backed evidence for the external tooling decision is in [docs/validation/external-tooling-evidence.md](docs/validation/external-tooling-evidence.md). Local n8n automation is described in [docs/automation/n8n.md](docs/automation/n8n.md). The Wayfinder map is [APT public notices crawler and notification plan](https://github.com/darkrei08/apt-cron-albo-pretorio/issues/1). It records the operator decisions and the linked ticket graph. The current dependency order is in [docs/wayfinder-execution-order.md](docs/wayfinder-execution-order.md). Decision records are in [docs/adr/](docs/adr/), and the historical Telegram validation checklist is in [docs/validation/telegram-private-channel.md](docs/validation/telegram-private-channel.md). The operator-only protected-host checklist is in [docs/operations/operator-handoff.md](docs/operations/operator-handoff.md).
 
+## Architecture
+
+![cron-albo-pretorio architecture](docs/architecture.svg)
+
+Hourly GitHub Action runs `apt_cron.py`, which fetches notices from the APT API, publishes new/changed acts to Telegram, persists fingerprints in `notices.json` state, and regenerates the committed `public/index.*` (served by GitHub Pages). Diagram generated with [Archify](https://github.com/tt-a1i/archify); the private archive stack is a separate local harness, not shown.
+
 ## How it works
 
 1. Reads the official APT Basilicata public notices API once per run.

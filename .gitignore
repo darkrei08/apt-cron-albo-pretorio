@@ -21,3 +21,6 @@ __pycache__/
 apt-telegram-test.local
 graphify-out/*
 !graphify-out/graph.json
+
+# Archify working artifacts (candidate + interactive HTML)
+.archify/
