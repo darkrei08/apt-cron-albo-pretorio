@@ -12,6 +12,12 @@ GitHub CI/CD and publication instructions are in [docs/ci-cd.md](docs/ci-cd.md).
 
 Hourly GitHub Action runs `apt_cron.py`, which fetches notices from the APT API, publishes new/changed acts to Telegram, persists fingerprints in `notices.json` state, and regenerates the committed `public/index.*` (served by GitHub Pages). Diagram generated with [Archify](https://github.com/tt-a1i/archify); the private archive stack is a separate local harness, not shown.
 
+## Architecture
+
+![cron-albo-pretorio architecture](docs/architecture.svg)
+
+Hourly GitHub Action runs `apt_cron.py`, which fetches notices from the APT API, publishes new/changed acts to Telegram, persists fingerprints in `notices.json` state, and regenerates the committed `public/index.*` (served by GitHub Pages). Diagram generated with [Archify](https://github.com/tt-a1i/archify); the private archive stack is a separate local harness, not shown.
+
 ## How it works
 
 1. Reads the official APT Basilicata public notices API once per run.
