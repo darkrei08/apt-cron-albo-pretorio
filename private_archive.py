@@ -183,55 +183,113 @@ def build_manifest(notice, fingerprint, documents):
     }
 
 
-def build_readme(notice, manifest):
-    """Human-readable act sheet (same facts as the Telegram message), Markdown.
+def _display_date(value):
+    """Telegram date format: DD/MM/YYYY when ISO, raw value otherwise."""
+    if not value:
+        return ""
+    try:
+        return date.fromisoformat(str(value)).strftime("%d/%m/%Y")
+    except ValueError:
+        return str(value)
 
-    Written as README.md in the act folder even when the act has no downloadable
-    documents, so every archived act stays understandable without Telegram.
-    Missing fields are omitted, never invented.
+
+def _hashtag(value):
+    return _safe_component(value, "") if _safe_component(value, "") else ""
+
+
+# Same fields Telegram shows first in the message head; the rest go to Dettagli.
+README_MAIN_FIELDS = (
+    "published", "title", "category", "sector", "year", "number",
+    "status", "expires", "cntResponsabileProcedimento", "cntDataDocumentoOrigine",
+)
+
+# Italian labels for the quote-style detail rows (mirror apt_cron.FIELD_LABELS).
+README_FIELD_LABELS = {
+    "id": "ID", "title": "Titolo", "category": "Categoria", "sector": "Settore",
+    "published": "Pubblicato il", "expires": "Scade il", "year": "Anno",
+    "number": "Numero", "status": "Stato", "otypeId": "Tipo oggetto",
+    "rootId": "Oggetto radice", "rootOtypeid": "Tipo oggetto radice",
+    "cntAutoritaMittente": "Autorita mittente", "cntAnnoNumeroRpap": "Anno RPAP",
+    "cntDataAnnullamento": "Data annullamento", "cntDataAnnullamentoTime": "Ora annullamento",
+    "cntDataDocumentoOrigine": "Data documento di origine", "cntDataNumeroPap": "Data numero PAP",
+    "cntDataNumeroPapTime": "Ora numero PAP", "cntDataNumeroRpap": "Data numero RPAP",
+    "cntDataNumeroRpapTime": "Ora numero RPAP", "cntDataRigetto": "Data rigetto",
+    "cntDataRigettoTime": "Ora rigetto", "cntDate": "Date",
+    "cntDocumentoOrigine": "Documento di origine", "cntDurataPubblicazione": "Durata pubblicazione",
+    "cntExternalId": "ID esterno", "cntExternalOggetto": "Oggetto esterno",
+    "cntExternalSource": "Fonte esterna", "cntExternalStatus": "Stato esterno",
+    "cntNaturaAtto": "Natura atto", "cntNoteAnnullamento": "Note annullamento",
+    "cntNoteRigetto": "Note rigetto", "cntNumeri": "Numeri",
+    "cntNumeroDocumentoOrigine": "Numero documento di origine", "cntNumeroGara": "Numero gara",
+    "cntNumeroRpap": "Numero RPAP", "cntParentObjectId": "Oggetto padre",
+    "cntParentOtypeId": "Tipo oggetto padre", "cntProponente": "Proponente",
+    "cntResponsabileProcedimento": "Responsabile",
+    "cntSettoreProponente": "Codice settore proponente",
+}
+
+
+def build_readme(notice, manifest):
+    """README.md mirroring the Telegram message: same sections, order and values.
+
+    Sections: Collegamenti, Titolo, Date e responsabile,
+    Classificazione e stato, Dettagli, then the local copies inventory.
+    Dates are formatted DD/MM/YYYY like Telegram (`_display_date`).
+    Missing fields are omitted, never invented; missing expiry is explicit.
     """
     number = manifest.get("act_number") or _notice_number(notice.get("number"))
     year = manifest.get("act_year") or str(notice.get("year") or "")
     title = str(notice.get("title") or "").strip()
-    lines = [f"# Atto {number}/{year}".rstrip("/ "), ""]
-    if title:
-        lines += [f"**{title}**", ""]
+    lines = [f"# Atto {number}/{year}".rstrip("/ "), "", "## Collegamenti", ""]
     detail = notice.get("detail_url")
-    if detail:
-        lines.append(f"- Atto ufficiale: {detail}")
+    lines.append(f"- [Atto ufficiale]({detail})" if detail else "- Atto ufficiale: link non disponibile")
     doc_url = notice.get("document_url")
     if doc_url:
-        lines.append(f"- PDF ufficiale: {doc_url}")
-    for index, url in enumerate(notice.get("attachment_urls") or [], 1):
-        if url:
-            lines.append(f"- Allegato {index}: {url}")
-    if lines[-1].startswith("- "):
-        lines.append("")
+        lines.append(f"- [PDF ufficiale]({doc_url})")
+    attachments = [u for u in (notice.get("attachment_urls") or []) if u]
+    for index, url in enumerate(attachments, 1):
+        label = f"Allegato {index}" if len(attachments) > 1 else "Allegato"
+        lines.append(f"- [{label}]({url})")
+    lines += ["", "## Titolo", ""]
+    if title:
+        lines += [title, ""]
+    lines += ["## Date e responsabile", ""]
     if notice.get("published"):
-        lines.append(f"Pubblicato il: {notice['published']}")
+        lines.append(f"Pubblicato il: {_display_date(notice['published'])}")
     if notice.get("expires"):
-        lines.append(f"Scade il: {notice['expires']}")
-    if notice.get("cntDataDocumentoOrigine"):
-        lines.append(f"Documento del: {notice['cntDataDocumentoOrigine']}")
+        lines.append(f"Scade il: {_display_date(notice['expires'])}")
     if notice.get("cntResponsabileProcedimento"):
         lines.append(f"Responsabile: {notice['cntResponsabileProcedimento']}")
-    meta = [x for x in (notice.get("category"), notice.get("sector"), notice.get("status")) if x]
-    if meta:
-        lines.append("")
-        lines.append(" · ".join(str(x) for x in meta))
+    if notice.get("cntDataDocumentoOrigine"):
+        lines.append(f"Documento del: {_display_date(notice['cntDataDocumentoOrigine'])}")
+    lines += ["", "## Classificazione e stato", ""]
+    tags = [f"#{_hashtag(notice.get('category'))}", f"#{_hashtag(notice.get('sector'))}"]
+    tags = [tag for tag in tags if len(tag) > 1]
+    if tags:
+        lines.append(" ".join(tags))
+    if notice.get("status"):
+        lines.append(f"Stato: {notice['status']}")
+    lines += ["", "## Dettagli", ""]
+    if not notice.get("expires"):
+        lines.append("Scadenza: non nota")
+    for name, label in README_FIELD_LABELS.items():
+        if name in README_MAIN_FIELDS:
+            continue
+        value = notice.get(name)
+        if value not in (None, ""):
+            lines.append(f"- {label}: {value}")
     files = manifest.get("files") or []
-    lines.append("")
+    lines += ["", "## Documenti salvati", ""]
     if files:
-        lines.append("## Documenti")
-        lines.append("")
         for f in files:
             lines.append(f"- {f['path']} ({f['size']} byte)")
     else:
-        lines.append("Atto senza documenti scaricabili dalla fonte: scheda informativa (titolo e collegamenti ufficiali).")
-    if manifest.get("act_date"):
-        lines.append("")
-        lines.append(f"Cartella: {manifest.get('package_path','')} · Data atto: {manifest['act_date']}")
+        lines.append("Atto senza documenti scaricabili dalla fonte: questa scheda riporta titolo e collegamenti ufficiali, come il messaggio Telegram.")
+    if manifest.get("package_path") or manifest.get("act_date"):
+        lines += ["", "---",
+                  f"Cartella: {manifest.get('package_path', '')} · Data atto: {manifest.get('act_date', '')}"]
     return "\n".join(lines) + "\n"
+
+
 
 
 @contextlib.contextmanager
@@ -502,6 +560,7 @@ class PrivateArchive:
                 {
                     "notice_id": str(notice.get("id") or ""),
                     "fingerprint": fingerprint,
+                    "readme_sha256": _sha256((manifest.get("readme") or "").encode()),
                     "manifest_digest": manifest["manifest_digest"],
                     "package_path": manifest["package_path"],
                     "act_date": manifest.get("act_date", ""),
@@ -554,3 +613,88 @@ class PrivateArchive:
             "package_path": manifest["package_path"],
             "destinations": results,
         }
+
+    def refresh_readme(self, notice, fingerprint):
+        """Rewrite README/_tecnico for an already-verified act (format change).
+
+        PDFs are not re-fetched or re-uploaded: the manifest reuses the file
+        inventory already in the registry, and _write_meta skips identical bytes.
+        Returns True when the sheet was (re)written or already current.
+        """
+        with single_writer(self.lock_path):
+            registry = self.load_registry()
+            key = str(notice.get("id") or fingerprint)
+            entry = registry["notices"].get(key) or {}
+            documents = [
+                {"source_url": f.get("source_url"), "filename": Path(f["path"]).name, "content": b""}
+                for f in entry.get("files", [])
+            ]
+            # build_manifest would hash empty contents; keep registry hashes instead.
+            manifest = build_manifest(notice, fingerprint, [])
+            manifest["files"] = [
+                {
+                    "path": Path(f["path"]).name,
+                    "source_url": f.get("source_url"),
+                    "sha256": f["sha256"],
+                    "size": f["size"],
+                }
+                for f in entry.get("files", [])
+            ]
+            manifest["readme"] = build_readme(notice, manifest)
+            digest = _sha256(manifest["readme"].encode())
+            if entry.get("readme_sha256") == digest:
+                return True
+            for destination in self.destinations:
+                self._write_meta(destination, manifest)
+            entry["readme_sha256"] = digest
+            entry["fingerprint"] = fingerprint
+            registry["notices"][key] = entry
+            self.save_registry(registry)
+            return True
+
+
+def build_indexes(notices, registry):
+    """Global + per-year indexes mirroring public/index.json (GitHub Actions).
+
+    Notices are sorted oldest -> newest (published, then number, then id).
+    Each row keeps the INDEX_FIELDS values plus the local Ced paths, so the
+    same data feeds Telegram, Actions and the Ced folders without drift.
+    """
+    def sort_key(row):
+        number = row.get("number")
+        try:
+            number_key = (0, int(number), "")
+        except (TypeError, ValueError):
+            number_key = (1, 0, str(number or ""))
+        return (str(row.get("published") or ""), number_key, str(row.get("id") or ""))
+
+    rows = []
+    for notice in notices:
+        entry = registry.get("notices", {}).get(str(notice.get("id") or ""), {})
+        files = entry.get("files") or []
+        row = {field: notice.get(field) for field in (
+            "id", "title", "category", "sector", "published", "expires",
+            "year", "number", "status", "detail_url", "document_url", "attachment_urls",
+        )}
+        row["package_path"] = entry.get("package_path", "")
+        row["local_files"] = [f["path"] for f in files]
+        rows.append(row)
+    rows.sort(key=sort_key)
+    return rows
+
+
+def render_index_markdown(rows, heading):
+    lines = [f"# {heading}", "", f"Totale atti: {len(rows)}", ""]
+    for row in rows:
+        detail = row.get("package_path") or ""
+        lines.append(f"- {row.get('published') or ''} - {row.get('title') or ''} "
+                     f"(`{row.get('number') or ''}/{row.get('year') or ''}`)")
+        if detail:
+            lines.append(f"  - Cartella Ced: `{detail}`")
+        if row.get("detail_url"):
+            lines.append(f"  - [Atto ufficiale]({row['detail_url']})")
+        if row.get("document_url"):
+            lines.append(f"  - [PDF ufficiale]({row['document_url']})")
+        for url in row.get("attachment_urls") or []:
+            lines.append(f"  - [Allegato]({url})")
+    return "\n".join(lines) + "\n"

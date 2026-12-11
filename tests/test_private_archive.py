@@ -315,6 +315,41 @@ class PrivateArchiveTest(unittest.TestCase):
             self.assertIn("atto.pdf", body)
             self.assertIn("Pubblicato", body)
 
+    def test_readme_matches_telegram_sections_and_formats_dates(self):
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            archive = self.make_archive(directory, fake)
+            n = notice()
+            n.update({
+                "detail_url": "https://example.test/dettaglio/791962",
+                "published": "2026-11-25",
+                "expires": "2026-12-10",
+                "status": "PUBBLICATO",
+                "category": "Determina Dirigenziale",
+                "sector": "Amministrazione",
+                "cntResponsabileProcedimento": "Mario Rossi",
+                "cntDataDocumentoOrigine": "2026-11-20",
+                "cntProponente": "Ufficio X",
+            })
+            result = archive.stage_notice(n, "fp", self.documents())
+        self.assertTrue(result["ok"])
+        body = next(v.decode() for k, v in fake.objects.items() if k.endswith("/README.md"))
+        # Telegram order: Collegamenti, Titolo, Date e responsabile, Classificazione e stato, Dettagli.
+        sections = ["Collegamenti", "Titolo", "Date e responsabile", "Classificazione e stato", "Dettagli"]
+        positions = [body.index(s) for s in sections]
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn("25/11/2026", body)
+        self.assertIn("10/12/2026", body)
+        self.assertIn("#Determina_Dirigenziale", body)
+        self.assertIn("Mario Rossi", body)
+        self.assertIn("Ufficio X", body)
+        self.assertIn("## Documenti salvati", body)
+        self.assertIn("atto.pdf", body)
+
+    def test_readme_without_expiry_says_scadenza_non_nota(self):
+        body = private_archive.build_readme(notice(), {"act_number": "244", "act_year": "2026", "files": [], "package_path": "x"})
+        self.assertIn("Scadenza: non nota", body)
+
     def test_act_without_documents_gets_readme_only_folder(self):
         fake = FakeRclone()
         with tempfile.TemporaryDirectory() as directory:
@@ -444,10 +479,12 @@ class RunPrivateArchiveTest(unittest.TestCase):
 
         self.assertEqual(first["staged"], 1)
         self.assertNotIn("archive_errors", first)
-        # A verified entry is skipped entirely, so no byte is fetched again.
+        # A verified entry is not re-copied: no document bytes are fetched again.
+        # Sheet/index maintenance may still read/write README and INDICE files.
         self.assertEqual(second["pending"], 0)
         self.assertEqual(second["staged"], 0)
-        self.assertEqual(fake.commands, [])
+        pdf_commands = [c for c in fake.commands if ".pdf" in " ".join(c[0])]
+        self.assertEqual(pdf_commands, [])
         self.assertEqual(
             registry["notices"]["791962"]["destinations"]["dropbox"]["status"], "verified"
         )
@@ -456,6 +493,44 @@ class RunPrivateArchiveTest(unittest.TestCase):
         )
         # The private archive never writes Telegram publication state.
         self.assertFalse(state_exists)
+
+    def test_live_run_processes_oldest_first(self):
+        source = {
+            "results": [
+                {"id": 3, "cntTitle": "C", "cntAnnoNumeroPap": 2026, "cntNumeroPap": 3,
+                 "cntDataInizioPubblicazione": "2026-12-10", "status": "PUBBLICATO"},
+                {"id": 1, "cntTitle": "A", "cntAnnoNumeroPap": 2026, "cntNumeroPap": 1,
+                 "cntDataInizioPubblicazione": "2026-11-01", "status": "PUBBLICATO"},
+                {"id": 2, "cntTitle": "B", "cntAnnoNumeroPap": 2026, "cntNumeroPap": 2,
+                 "cntDataInizioPubblicazione": "2026-11-20", "status": "PUBBLICATO"},
+            ],
+            "totalPages": 1,
+        }
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            transport = StubTransport(source, self.ATTACHMENTS, {})
+            # No documents: README-only path still stages and reports order via package_path.
+            import contextlib, io
+            stderr = io.StringIO()
+            with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
+                with contextlib.redirect_stderr(stderr):
+                    apt_cron.run_private_archive(transport, self.config(directory), dry_run=False)
+        order = [m.group(1) for m in __import__("re").finditer(r"atto (\d+): senza documenti", stderr.getvalue())]
+        self.assertEqual(order, ["1", "2", "3"])
+
+    def test_live_run_refreshes_verified_readme_without_refetching_documents(self):
+        # Second run after a README format change must re-stage the sheet
+        # (README+meta only) instead of skipping as already verified.
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            transport = StubTransport(self.SOURCE, self.ATTACHMENTS, self.DOCUMENTS)
+            with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
+                first = apt_cron.run_private_archive(transport, self.config(directory), dry_run=False)
+                self.assertEqual(first["staged"], 1)
+                fetched_after_first = len(transport.fetched)
+                second = apt_cron.run_private_archive(transport, self.config(directory), dry_run=False)
+        self.assertEqual(second.get("readme_refreshed"), 1)
+        self.assertEqual(len(transport.fetched), fetched_after_first)
 
     def test_live_run_emits_progress_to_stderr_before_each_act_finishes(self):
         # Regression: the 754-act run printed only once per finished act

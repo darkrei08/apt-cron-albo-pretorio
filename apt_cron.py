@@ -699,14 +699,54 @@ def run_private_archive(transport, config, dry_run=False):
             and all(item.get("status") == "verified" for item in destinations.values())
         )
 
+    def _oldest_first_key(notice):
+        number = notice.get("number")
+        try:
+            number_key = (0, int(number), "")
+        except (TypeError, ValueError):
+            number_key = (1, 0, str(number or ""))
+        return (
+            str(notice.get("published") or notice.get("cntDataNumeroPap") or ""),
+            number_key,
+            str(notice.get("id") or ""),
+        )
+
+    # Oldest act first: the source answers newest-first, so reverse into
+    # publication order (same rule as Telegram publication_order).
+    ordered = sorted(notices, key=_oldest_first_key)
     pending = [
         notice
-        for notice in notices
+        for notice in ordered
         if notice_key(notice) not in attachment_errors and not already_verified(notice)
+    ]
+    # Already-verified acts whose README format is stale get sheet-only refresh.
+    def readme_stale(notice):
+        entry = registry["notices"].get(notice_key(notice)) or {}
+        if not already_verified(notice):
+            return False
+        expected = private_archive.build_readme(notice, {
+            "act_number": str(notice.get("number") or ""),
+            "act_year": str(notice.get("year") or ""),
+            "files": [
+                {"path": _p.name, "size": _f.get("size", 0)}
+                for _f in entry.get("files", [])
+                for _p in [Path(_f.get("path", ""))]
+            ],
+            "package_path": entry.get("package_path", ""),
+            "act_date": entry.get("act_date", ""),
+        })
+        import hashlib as _h
+        return entry.get("readme_sha256") != _h.sha256(expected.encode()).hexdigest()
+
+    from pathlib import Path as _Path
+    refresh = [
+        notice for notice in ordered
+        if notice_key(notice) not in attachment_errors and readme_stale(notice)
     ]
     result = {
         "notices": len(notices),
         "pending": len(pending),
+        "readme_refreshed": 0,
         "staged": 0,
         "dry_run": dry_run,
     }
@@ -725,11 +765,21 @@ def run_private_archive(transport, config, dry_run=False):
     )
     if dry_run:
         progress("dry-run: nessun trasferimento")
+        result["readme_pending"] = len(refresh)
         return result
 
     failures = {}
     done = 0
     total_bytes = 0
+    for notice in refresh:
+        key = notice_key(notice)
+        try:
+            archive.refresh_readme(notice, fingerprint(notice))
+            result["readme_refreshed"] += 1
+            progress(f"scheda aggiornata atto {key} (nessun PDF ricaricato)")
+        except Exception as error:  # noqa: BLE001 - record and continue with the run
+            failures[key] = str(error)
+            progress(f"scheda atto {key} ERRORE {error}")
     for index, notice in enumerate(pending, start=1):
         key = notice_key(notice)
         urls = notice_document_urls(notice)
@@ -777,6 +827,40 @@ def run_private_archive(transport, config, dry_run=False):
             failures[key] = {
                 name: record["status"] for name, record in outcome["destinations"].items()
             }
+
+    # Ced indexes (global + per-year markdown, machine JSON mirroring public/index.json).
+    try:
+        fresh = archive.load_registry()
+        rows = private_archive.build_indexes(ordered, fresh)
+        bodies = {
+            f"{private_archive.PROJECT}/INDICE.md": private_archive.render_index_markdown(
+                rows, "Albo Pretorio APT Basilicata - indice completo"
+            ).encode(),
+            f"{private_archive.PROJECT}/indice.json": (
+                json.dumps({"notices": rows}, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+            ).encode(),
+        }
+        years = {}
+        for row in rows:
+            years.setdefault(str(row.get("year") or (fresh.get("notices",{}).get(str(row.get("id") or ""),{}).get("act_date","")[:4] or row.get("year") or "unknown")), []).append(row)
+        for year, year_rows in years.items():
+            bodies[f"{private_archive.PROJECT}/{year}/INDICE.md"] = private_archive.render_index_markdown(
+                year_rows, f"Albo Pretorio APT Basilicata - {year}"
+            ).encode()
+        for destination in archive.destinations:
+            for relative, body in bodies.items():
+                target = archive.target_for(destination, relative)
+                try:
+                    if archive._cat(target) == body:
+                        continue
+                except Exception:
+                    pass
+                archive._rcat(target, body)
+        result["indexes"] = len(bodies)
+        progress(f"indici Ced aggiornati: {len(bodies)} file su {len(archive.destinations)} destinazioni")
+    except Exception as error:  # noqa: BLE001
+        failures["indexes"] = str(error)
+        progress(f"indici Ced ERRORE {error}")
 
     progress(f"completato staged={result['staged']}/{total} byte={total_bytes}")
 
