@@ -404,8 +404,8 @@ Google Workspace is accessed through rclone's `drive` backend. Set the destinati
 folders in the protected `.env.archive` file:
 
 ```text
-APT_ARCHIVE_DROPBOX_ROOT=CED/APT-Basilicata
-APT_ARCHIVE_DRIVE_ROOT=Ced/APT-Basilicata
+APT_ARCHIVE_DROPBOX_ROOT=/Ced
+APT_ARCHIVE_DRIVE_ROOT=Ced
 ```
 
 Install the official Infisical CLI only if you want to run it from the host; the
@@ -443,16 +443,16 @@ docker compose --env-file .env.archive \
 #### Remote folder layout
 
 Both destinations share one layout. The root is configured per remote
-(`APT_ARCHIVE_DROPBOX_ROOT` = `CED/APT-Basilicata`, `APT_ARCHIVE_DRIVE_ROOT` =
-`Ced/APT-Basilicata`): the shared CED team folder, never a personal root. The
-scraping project is the first folder under it, built into
+(`APT_ARCHIVE_DROPBOX_ROOT` = `/Ced`, `APT_ARCHIVE_DRIVE_ROOT` =
+`Ced`): the shared CED team folder root itself, never a personal root and
+no extra project subfolder. The act tree under it is built into
 `private_archive.build_manifest`:
 
 ```text
-CED/APT-Basilicata/Albo_Pretorio/<YYYY>/<YYYY-MM-DD>_<numero>/<file>.pdf
-CED/APT-Basilicata/Albo_Pretorio/<YYYY>/<YYYY-MM-DD>_<numero>/_tecnico/index.json
-CED/APT-Basilicata/Albo_Pretorio/<YYYY>/<YYYY-MM-DD>_<numero>/_tecnico/manifest.json
-CED/APT-Basilicata/Albo_Pretorio/<YYYY>/<YYYY-MM-DD>_<numero>/_tecnico/.archive-complete.json
+Ced/Albo_Pretorio/<YYYY>/<YYYY-MM-DD>_<numero>/<file>.pdf
+Ced/Albo_Pretorio/<YYYY>/<YYYY-MM-DD>_<numero>/_tecnico/index.json
+Ced/Albo_Pretorio/<YYYY>/<YYYY-MM-DD>_<numero>/_tecnico/manifest.json
+Ced/Albo_Pretorio/<YYYY>/<YYYY-MM-DD>_<numero>/_tecnico/.archive-complete.json
 ```
 
 The date is ISO `YYYY-MM-DD` (act date `cntDataNumeroPap`, fallback publication

@@ -425,9 +425,9 @@ class RunPrivateArchiveTest(unittest.TestCase):
                 os.environ,
                 {
                     "APT_ARCHIVE_DROPBOX_REMOTE": "dropbox_archive",
-                    "APT_ARCHIVE_DROPBOX_ROOT": "CED/APT-Basilicata",
+                    "APT_ARCHIVE_DROPBOX_ROOT": "/Ced",
                     "APT_ARCHIVE_DRIVE_REMOTE": "drive_archive",
-                    "APT_ARCHIVE_DRIVE_ROOT": "Ced/APT-Basilicata",
+                    "APT_ARCHIVE_DRIVE_ROOT": "Ced",
                 },
             ):
                 transport = StubTransport(self.SOURCE, self.ATTACHMENTS, self.DOCUMENTS)

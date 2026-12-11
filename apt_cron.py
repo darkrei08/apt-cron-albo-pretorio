@@ -657,12 +657,12 @@ def private_archive_destinations():
         {
             "name": "dropbox",
             "remote": os.environ.get("APT_ARCHIVE_DROPBOX_REMOTE", "dropbox_archive"),
-            "root": os.environ.get("APT_ARCHIVE_DROPBOX_ROOT", "/Ced/APT-Basilicata"),
+            "root": os.environ.get("APT_ARCHIVE_DROPBOX_ROOT", "/Ced"),
         },
         {
             "name": "drive",
             "remote": os.environ.get("APT_ARCHIVE_DRIVE_REMOTE", "drive_archive"),
-            "root": os.environ.get("APT_ARCHIVE_DRIVE_ROOT", "Ced/APT-Basilicata"),
+            "root": os.environ.get("APT_ARCHIVE_DRIVE_ROOT", "Ced"),
         },
     ]
 
