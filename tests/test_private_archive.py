@@ -8,6 +8,7 @@ from unittest import mock
 
 import apt_cron
 import private_archive
+import sys
 
 
 def completed(command, code=0, stdout=b"", stderr=b""):
@@ -58,6 +59,8 @@ def notice():
         "number": 244,
         "category": "Delibera del Direttore Generale",
         "title": "Atto di prova",
+        "cntDataNumeroPap": "2026-11-25",
+        "published": "2026-11-25",
     }
 
 
@@ -110,8 +113,9 @@ class PrivateArchiveTest(unittest.TestCase):
             {item["status"] for item in entry["destinations"].values()}, {"verified"}
         )
         markers = [t for t in fake.rcat_targets() if t.endswith(".archive-complete.json")]
-        # Two documents plus one marker per destination: nothing uploaded twice.
-        self.assertEqual(len(fake.rcat_targets()), 6)
+        # Two documents plus marker, index and manifest per destination.
+        self.assertTrue(all("/_tecnico/" in t for t in markers))
+        self.assertEqual(len(fake.rcat_targets()), 10)
         self.assertEqual(len(markers), 2)
         for name in ("dropbox", "drive"):
             self.assertTrue(any(name in marker for marker in markers))
@@ -127,13 +131,14 @@ class PrivateArchiveTest(unittest.TestCase):
 
         self.assertEqual(first["manifest_digest"], second["manifest_digest"])
         self.assertNotEqual(first["manifest_digest"], changed["manifest_digest"])
-        self.assertTrue(first["package_path"].endswith("/sha256/" + first["manifest_digest"]))
+        self.assertEqual(first["package_path"], "Albo_Pretorio/2026/2026-11-25_244")
         self.assertEqual(
             [file["path"] for file in first["files"]],
-            ["data/source/atto.pdf", "data/source/allegato.pdf"],
+            ["atto.pdf", "allegato.pdf"],
         )
-        self.assertIn("notice-id=791962", first["package_path"])
-        self.assertIn("Delibera_del_Direttore_Generale", first["package_path"])
+        self.assertEqual(first["files"][0]["path"], "atto.pdf")
+        self.assertEqual(first["act_date"], "2026-11-25")
+        self.assertEqual(first["notice_id"], "791962")
 
     def test_conflicting_existing_object_is_not_overwritten(self):
         fake = FakeRclone()
@@ -180,9 +185,9 @@ class PrivateArchiveTest(unittest.TestCase):
         self.assertEqual(first["destinations"]["dropbox"]["status"], "partial")
         self.assertTrue(second["ok"])
         self.assertEqual(second["destinations"]["dropbox"]["status"], "verified")
-        # Only the missing file is re-sent; the verified one is skipped.
+        # Only the missing file (plus meta files) is re-sent; the verified one is skipped.
         dropbox_uploads = [t for t in fake.rcat_targets() if t.startswith("dropbox_archive:")]
-        self.assertEqual(len(dropbox_uploads), 2)
+        self.assertEqual(len(dropbox_uploads), 4)
         self.assertIn(surviving, uploaded_before)
         self.assertIn(surviving, fake.objects)
 
@@ -314,9 +319,9 @@ class RunPrivateArchiveTest(unittest.TestCase):
                 os.environ,
                 {
                     "APT_ARCHIVE_DROPBOX_REMOTE": "dropbox_archive",
-                    "APT_ARCHIVE_DROPBOX_ROOT": "APT-Basilicata",
+                    "APT_ARCHIVE_DROPBOX_ROOT": "CED/APT-Basilicata",
                     "APT_ARCHIVE_DRIVE_REMOTE": "drive_archive",
-                    "APT_ARCHIVE_DRIVE_ROOT": "APT-Basilicata",
+                    "APT_ARCHIVE_DRIVE_ROOT": "Ced/APT-Basilicata",
                 },
             ):
                 transport = StubTransport(self.SOURCE, self.ATTACHMENTS, self.DOCUMENTS)
@@ -345,6 +350,31 @@ class RunPrivateArchiveTest(unittest.TestCase):
         )
         # The private archive never writes Telegram publication state.
         self.assertFalse(state_exists)
+
+    def test_live_run_emits_progress_to_stderr_before_each_act_finishes(self):
+        # Regression: the 754-act run printed only once per finished act
+        # (~2 min of silence each), so a live `docker logs -f` looked hung.
+        # Progress must reach stderr (flush=True) at download and per-destination
+        # upload/verify steps, while stdout stays JSON-only.
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            transport = StubTransport(self.SOURCE, self.ATTACHMENTS, self.DOCUMENTS)
+            with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
+                import contextlib
+                import io
+
+                stderr = io.StringIO()
+                stdout = io.StringIO()
+                with contextlib.redirect_stderr(stderr), contextlib.redirect_stdout(stdout):
+                    apt_cron.run_private_archive(
+                        transport, self.config(directory), dry_run=False
+                    )
+        lines = stderr.getvalue()
+        self.assertIn("download", lines)
+        self.assertIn("dropbox", lines)
+        self.assertIn("drive", lines)
+        self.assertIn("verificato", lines)
+        self.assertNotIn("[archive]", stdout.getvalue())
 
     def test_unsafe_values_never_escape_the_package_path(self):
         manifest = private_archive.build_manifest(

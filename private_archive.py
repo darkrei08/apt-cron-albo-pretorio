@@ -12,12 +12,16 @@ import re
 import subprocess
 import tempfile
 import unicodedata
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 RCLONE_TIMEOUT = 600
 DOCUMENT_MAX_BYTES = 50 * 1024 * 1024
-COMPLETION_MARKER = ".archive-complete.json"
+COMPLETION_MARKER = "_tecnico/.archive-complete.json"
+PROJECT = "Albo_Pretorio"
+META_DIR = "_tecnico"
+INDEX_FILE = "index.json"
+MANIFEST_FILE = "manifest.json"
 
 
 def _sha256(content):
@@ -42,6 +46,55 @@ def _safe_filename(value):
     return f"{_safe_component(stem, 'document')}.{_safe_component(suffix, 'bin')}"
 
 
+def _iso_day(value):
+    """Extract YYYY-MM-DD from the source date fields; empty when unknown."""
+    if not value:
+        return ""
+    text = str(value).strip()
+    for candidate in (text, text[:10]):
+        try:
+            return date.fromisoformat(candidate).isoformat()
+        except ValueError:
+            continue
+    match = re.search(r"(\d{4})-(\d{2})-(\d{2})", text)
+    if match:
+        try:
+            return date(
+                int(match.group(1)), int(match.group(2)), int(match.group(3))
+            ).isoformat()
+        except ValueError:
+            return ""
+    match = re.search(r"(\d{2})/(\d{2})/(\d{4})", text)
+    if match:
+        try:
+            return date(
+                int(match.group(3)), int(match.group(2)), int(match.group(1))
+            ).isoformat()
+        except ValueError:
+            return ""
+    return ""
+
+
+def _notice_day(notice):
+    """Act date first (cntDataNumeroPap), then publication date."""
+    for field in ("cntDataNumeroPap", "published"):
+        day = _iso_day(notice.get(field))
+        if day:
+            return day
+    return ""
+
+
+def _notice_year(notice, day):
+    if day:
+        return day[:4]
+    return _safe_component(notice.get("year"), "unknown-year")
+
+
+def _notice_number(value):
+    text = _safe_component(value, "")
+    return text.lstrip("0") or "0" if text.isdigit() else text
+
+
 class AccessError(RuntimeError):
     """Listing or read failure: the remote state is unknown, so nothing may be written."""
 
@@ -51,7 +104,15 @@ class UploadError(RuntimeError):
 
 
 def build_manifest(notice, fingerprint, documents):
-    """Digest-derived package path plus one inventory row per document."""
+    """Human folder for the act plus one inventory row per document.
+
+    Human path (what people browse):
+      Albo_Pretorio/<YYYY>/<YYYY-MM-DD>_<number>
+    e.g. Albo_Pretorio/2026/2026-11-25_0257
+    PDFs sit directly in that folder. Technical data (notice id, per-file
+    SHA-256, manifest digest, marker) lives in the sorted-last _tecnico/
+    subfolder of the same act folder, so browsing stays clean.
+    """
     used = {}
     files = []
     contents = {}
@@ -66,7 +127,7 @@ def build_manifest(notice, fingerprint, documents):
         used[name] = seen + 1
         if seen:
             name = f"{index + 1}-{name}"
-        path = f"data/source/{name}"
+        path = name
         files.append(
             {
                 "path": path,
@@ -83,19 +144,24 @@ def build_manifest(notice, fingerprint, documents):
         separators=(",", ":"),
     )
     digest = _sha256(inventory.encode("utf-8"))
+    day = _notice_day(notice)
+    year = _notice_year(notice, day)
+    number = _notice_number(notice.get("number"))
+    act_folder = f"{day}_{number}" if day and number else (number or day or "unknown")
     package_path = "/".join(
         [
-            _safe_component(notice.get("year"), "unknown-year"),
-            _safe_component(notice.get("category"), "unknown-type"),
-            _safe_component(notice.get("number"), "unknown-number"),
-            f"notice-id={_safe_component(notice.get('id'), 'unknown')}",
-            "sha256",
-            digest,
+            PROJECT,
+            year,
+            act_folder,
         ]
     )
     return {
         "manifest_digest": digest,
         "package_path": package_path,
+        "act_date": day,
+        "act_year": year,
+        "act_number": number,
+        "notice_id": str(notice.get("id") or ""),
         "notice_fingerprint": fingerprint,
         "files": files,
         "contents": contents,
@@ -209,27 +275,46 @@ class PrivateArchive:
             record["files"][path] = {"status": "verified", "remote_id": None}
         return True
 
-    def _write_marker(self, destination, manifest, record):
+    def _write_meta(self, destination, manifest):
+        """Write index/manifest/marker JSON into _tecnico/ after verification."""
         marker = {
             "manifest_digest": manifest["manifest_digest"],
             "notice_fingerprint": manifest["notice_fingerprint"],
+            "notice_id": manifest.get("notice_id", ""),
+            "act_date": manifest.get("act_date", ""),
+            "act_number": manifest.get("act_number", ""),
             "files": [
                 {"path": file["path"], "sha256": file["sha256"], "size": file["size"]}
                 for file in manifest["files"]
             ],
         }
-        body = json.dumps(marker, sort_keys=True, indent=2).encode("utf-8") + b"\n"
-        target = self.target_for(
-            destination, f"{manifest['package_path']}/{COMPLETION_MARKER}"
-        )
-        try:
-            if self._cat(target) == body:
-                return
-        except AccessError:
-            pass
-        self._rcat(target, body)
-        if self._cat(target) != body:
-            raise UploadError(f"completion marker did not round-trip at {target}")
+        index = {
+            "notice_id": manifest.get("notice_id", ""),
+            "manifest_digest": manifest["manifest_digest"],
+            "act_date": manifest.get("act_date", ""),
+            "act_year": manifest.get("act_year", ""),
+            "act_number": manifest.get("act_number", ""),
+            "package_path": manifest["package_path"],
+            "files": marker["files"],
+        }
+        bodies = {
+            COMPLETION_MARKER: json.dumps(marker, sort_keys=True, indent=2).encode("utf-8") + b"\n",
+            f"{META_DIR}/{INDEX_FILE}": json.dumps(index, sort_keys=True, indent=2).encode("utf-8") + b"\n",
+            f"{META_DIR}/{MANIFEST_FILE}": json.dumps(marker, sort_keys=True, indent=2).encode("utf-8") + b"\n",
+        }
+        for relative, body in bodies.items():
+            target = self.target_for(destination, f"{manifest['package_path']}/{relative}")
+            try:
+                if self._cat(target) == body:
+                    continue
+            except AccessError:
+                pass
+            self._rcat(target, body)
+            if self._cat(target) != body:
+                raise UploadError(f"technical file did not round-trip at {target}")
+
+    def _write_marker(self, destination, manifest, record):
+        self._write_meta(destination, manifest)
 
     def transfer(self, destination, manifest):
         """Copy, verify and mark one destination. A marker is written only after verification."""
@@ -283,8 +368,12 @@ class PrivateArchive:
             Path(handle.name).unlink(missing_ok=True)
             raise
 
-    def stage_notice(self, notice, fingerprint, documents):
-        """Archive one notice to every destination. No Telegram message is ever sent here."""
+    def stage_notice(self, notice, fingerprint, documents, progress=None):
+        """Archive one notice to every destination. No Telegram message is ever sent here.
+
+        `progress` (optional callable) receives one human-readable line per
+        destination step on stderr; silent by default for library/test use.
+        """
         manifest = build_manifest(notice, fingerprint, documents)
 
         with single_writer(self.lock_path):
@@ -297,6 +386,8 @@ class PrivateArchive:
                     "fingerprint": fingerprint,
                     "manifest_digest": manifest["manifest_digest"],
                     "package_path": manifest["package_path"],
+                    "act_date": manifest.get("act_date", ""),
+                    "act_number": manifest.get("act_number", ""),
                     "files": [
                         {
                             "path": f"{manifest['package_path']}/{file['path']}",
@@ -314,10 +405,20 @@ class PrivateArchive:
 
             results = {}
             for destination in self.destinations:
+                if progress:
+                    progress(
+                        f"atto {notice.get('id')}: invio a {destination['name']}..."
+                    )
                 record = self.transfer(destination, manifest)
                 results[destination["name"]] = record
                 entry["destinations"][destination["name"]] = record
                 self.save_registry(registry)
+                if progress:
+                    label = "verificato" if record["status"] == "verified" else record["status"]
+                    progress(
+                        f"atto {notice.get('id')}: {destination['name']} {label}"
+                        + (f" ({record['last_error']})" if record.get("last_error") else "")
+                    )
 
         return {
             "ok": all(record["status"] == "verified" for record in results.values()),

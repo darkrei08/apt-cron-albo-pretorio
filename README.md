@@ -340,6 +340,45 @@ curl --fail http://127.0.0.1:8081/api/status
 Open `http://127.0.0.1:8081`, create the first Infisical administrator, then
 create an archive project, a `prod` environment and the `/rclone` path.
 
+#### Access from the office Windows PC (test phase)
+
+The Compose file publishes Infisical on three binds for testing:
+`127.0.0.1:8081` (this host), `100.95.65.95:8081` (Tailscale) and
+`192.168.87.15:8081` (LAN). From the office PC (`100.95.231.124`) open:
+
+```text
+http://192.168.87.15:8081/admin/signup   (first run only)
+http://100.95.65.95:8081                 (Tailscale, preferred after setup)
+```
+
+In PowerShell on the Windows PC, locate the existing rclone configuration
+without printing its tokens:
+
+```powershell
+rclone config file
+Test-Path "$env:APPDATA\rclone\rclone.conf"
+```
+
+Expected path: `C:\Users\Admin\AppData\Roaming\rclone\rclone.conf`.
+Copy from that file only the value after `token =` for the Dropbox remote and
+for the Google Drive remote. Paste those JSON values into Infisical (step 4),
+never into chat, Git or shell history.
+
+#### Infisical UI walkthrough
+
+1. Sign up as administrator, then create a project named `archivio`.
+2. Set the environment slug to `prod` and create the folder path `/rclone`.
+3. Open Secrets for environment `prod`, path `/rclone`, and add the seven
+   variables from step 4 below.
+4. Open Access Control, create a Universal Auth identity `archive-runner`
+   limited to project `archivio`, environment `prod`, path `/rclone` only.
+5. Save the returned Client ID. Keep the Client Secret only in the protected
+   `.env.archive` on the server host; do not paste it into chat.
+
+The server already verified both providers with rclone 1.76.0
+(`rclone about dropbox_archive:` and `rclone about drive_archive:`) using the
+tokens stored only in `.env.archive` (mode `0600`).
+
 ### 4. Add Dropbox and Google Workspace secrets
 
 Create a Universal Auth machine identity restricted to that project, environment
@@ -351,14 +390,16 @@ RCLONE_CONFIG_DROPBOX_ARCHIVE_TOKEN=<Dropbox OAuth token JSON>
 RCLONE_CONFIG_DRIVE_ARCHIVE_TYPE=drive
 RCLONE_CONFIG_DRIVE_ARCHIVE_TOKEN=<Google OAuth token JSON>
 RCLONE_CONFIG_DRIVE_ARCHIVE_SCOPE=drive
+RCLONE_CONFIG_DRIVE_ARCHIVE_CLIENT_ID=<Google OAuth client_id>
+RCLONE_CONFIG_DRIVE_ARCHIVE_CLIENT_SECRET=<Google OAuth client_secret>
 ```
 
 Google Workspace is accessed through rclone's `drive` backend. Set the destination
 folders in the protected `.env.archive` file:
 
 ```text
-ARCHIVE_DROPBOX_ROOT=APT-Basilicata
-ARCHIVE_DRIVE_ROOT=APT-Basilicata
+APT_ARCHIVE_DROPBOX_ROOT=CED/APT-Basilicata
+APT_ARCHIVE_DRIVE_ROOT=Ced/APT-Basilicata
 ```
 
 Install the official Infisical CLI only if you want to run it from the host; the
@@ -381,12 +422,42 @@ infisical login --method=universal-auth \
 ### 5. Run the private archive
 
 The runner copies the official documents the Telegram run already announces. It
-fetches the bytes into memory, derives a `sha256/<digest>` package path, streams
-them with `rclone rcat`, reads them back and compares size and SHA-256, and writes
-`.archive-complete.json` only when the whole inventory matches on both Dropbox and
+fetches the bytes into memory, streams them with `rclone rcat` into the human
+act folder, reads them back and compares size and SHA-256, and writes the
+technical files only when the whole inventory matches on both Dropbox and
 Google Drive. It sends nothing to Telegram and writes no publication state.
 
 Dry run first. It reads the source and transfers nothing:
+
+```sh
+docker compose --env-file .env.archive \
+  -f docker-compose.archive.yml run --rm archive-runner --archive-private-dry-run
+```
+
+#### Remote folder layout
+
+Both destinations share one layout. The root is configured per remote
+(`APT_ARCHIVE_DROPBOX_ROOT` = `CED/APT-Basilicata`, `APT_ARCHIVE_DRIVE_ROOT` =
+`Ced/APT-Basilicata`): the shared CED team folder, never a personal root. The
+scraping project is the first folder under it, built into
+`private_archive.build_manifest`:
+
+```text
+CED/APT-Basilicata/Albo_Pretorio/<YYYY>/<YYYY-MM-DD>_<numero>/<file>.pdf
+CED/APT-Basilicata/Albo_Pretorio/<YYYY>/<YYYY-MM-DD>_<numero>/_tecnico/index.json
+CED/APT-Basilicata/Albo_Pretorio/<YYYY>/<YYYY-MM-DD>_<numero>/_tecnico/manifest.json
+CED/APT-Basilicata/Albo_Pretorio/<YYYY>/<YYYY-MM-DD>_<numero>/_tecnico/.archive-complete.json
+```
+
+The date is ISO `YYYY-MM-DD` (act date `cntDataNumeroPap`, fallback publication
+date), so folders sort chronologically. PDFs sit directly in the act folder
+for human browsing; `_tecnico/` (sorted last) holds the machine data: notice
+id, per-file SHA-256 and size, manifest digest and completion marker. The
+marker is written there only after size and SHA-256 verification on both
+Dropbox and Drive (ADR 0017, ADR 0018). A future scraper (supplier portal,
+procurement, transparency) reuses the same CED root and adds its own project
+folder under `APT-Basilicata`, for example `Portale_Fornitori`, without
+changing the other project's paths.
 
 ```sh
 docker compose --env-file .env.archive \

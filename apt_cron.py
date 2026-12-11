@@ -657,12 +657,12 @@ def private_archive_destinations():
         {
             "name": "dropbox",
             "remote": os.environ.get("APT_ARCHIVE_DROPBOX_REMOTE", "dropbox_archive"),
-            "root": os.environ.get("APT_ARCHIVE_DROPBOX_ROOT", "APT-Basilicata"),
+            "root": os.environ.get("APT_ARCHIVE_DROPBOX_ROOT", "CED/APT-Basilicata"),
         },
         {
             "name": "drive",
             "remote": os.environ.get("APT_ARCHIVE_DRIVE_REMOTE", "drive_archive"),
-            "root": os.environ.get("APT_ARCHIVE_DRIVE_ROOT", "APT-Basilicata"),
+            "root": os.environ.get("APT_ARCHIVE_DRIVE_ROOT", "Ced/APT-Basilicata"),
         },
     ]
 
@@ -712,17 +712,35 @@ def run_private_archive(transport, config, dry_run=False):
     }
     if attachment_errors:
         result["attachment_errors"] = len(attachment_errors)
+    total = len(pending)
+    started = time.monotonic()
+
+    def progress(message):
+        # Human-readable live progress on stderr; stdout stays JSON-only (see main()).
+        print(f"[archive] {message}", file=sys.stderr, flush=True)
+
+    progress(
+        f"atti totali={len(notices)} da copiare={total} "
+        f"gia verificati={len(notices) - total} dry_run={dry_run}"
+    )
     if dry_run:
+        progress("dry-run: nessun trasferimento")
         return result
 
     failures = {}
-    for notice in pending:
+    done = 0
+    total_bytes = 0
+    for index, notice in enumerate(pending, start=1):
         key = notice_key(notice)
         urls = notice_document_urls(notice)
         if not urls:
             # Nothing to copy: an archived act without a published document stays Telegram-only.
+            done += 1
+            pct = (done * 100 // total) if total else 100
+            progress(f"{index}/{total} {pct}% atto {key} senza documenti, salto")
             continue
         try:
+            progress(f"{index}/{total} atto {key}: download di {len(urls)} file...")
             documents = [
                 {
                     "source_url": url,
@@ -731,16 +749,36 @@ def run_private_archive(transport, config, dry_run=False):
                 }
                 for url in urls
             ]
-            outcome = archive.stage_notice(notice, fingerprint(notice), documents)
+            progress(f"{index}/{total} atto {key}: download completato, invio a Dropbox e Drive...")
+            outcome = archive.stage_notice(
+                notice, fingerprint(notice), documents, progress=progress
+            )
         except (OSError, RuntimeError, ValueError) as error:
+            done += 1
+            pct = (done * 100 // total) if total else 100
             failures[key] = str(error)
+            progress(f"{index}/{total} {pct}% atto {key} ERRORE {error}")
             continue
+        done += 1
+        act_bytes = sum(len(doc["content"]) for doc in documents)
+        total_bytes += act_bytes
+        pct = (done * 100 // total) if total else 100
+        state = "OK" if outcome["ok"] else "PARZIALE"
+        names = ", ".join(doc["filename"] for doc in documents)
+        elapsed = max(time.monotonic() - started, 0.001)
+        progress(
+            f"{index}/{total} {pct}% {state} atto {key} "
+            f"{outcome['package_path']} file={len(documents)} byte={act_bytes} "
+            f"totale_byte={total_bytes} velocita={total_bytes / elapsed / 1e6:.1f}MB/s [{names}]"
+        )
         if outcome["ok"]:
             result["staged"] += 1
         else:
             failures[key] = {
                 name: record["status"] for name, record in outcome["destinations"].items()
             }
+
+    progress(f"completato staged={result['staged']}/{total} byte={total_bytes}")
 
     if failures:
         result["archive_errors"] = len(failures)

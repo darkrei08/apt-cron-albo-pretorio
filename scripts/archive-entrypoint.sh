@@ -11,14 +11,14 @@ if [ -n "${INFISICAL_TOKEN:-}" ] && [ -n "${INFISICAL_PROJECT_ID:-}" ]; then
       --projectId="$INFISICAL_PROJECT_ID" \
       --env="${INFISICAL_ENV:-prod}" \
       --path="${INFISICAL_PATH:-/rclone}" \
-      -- python3 /app/apt_cron.py --archive-private "$@"
+      -- python3 -u /app/apt_cron.py "$@"
   fi
   exec infisical run \
     --token="$INFISICAL_TOKEN" \
     --projectId="$INFISICAL_PROJECT_ID" \
     --env="${INFISICAL_ENV:-prod}" \
     --path="${INFISICAL_PATH:-/rclone}" \
-    -- python3 /app/apt_cron.py --archive-private "$@"
+    -- python3 -u /app/apt_cron.py "$@"
 fi
 
-exec python3 /app/apt_cron.py --archive-private "$@"
+exec python3 -u /app/apt_cron.py "$@"

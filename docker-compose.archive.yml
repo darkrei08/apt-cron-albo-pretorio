@@ -47,6 +47,8 @@ services:
       SITE_URL: ${INFISICAL_SITE_URL:-http://127.0.0.1:8081}
     ports:
       - "127.0.0.1:${INFISICAL_PORT:-8081}:8080"
+      - "100.95.65.95:${INFISICAL_PORT:-8081}:8080"
+      - "192.168.87.15:${INFISICAL_PORT:-8081}:8080"
     networks:
       - archive-control
       - archive-egress
@@ -92,9 +94,9 @@ services:
     environment:
       APT_ARCHIVE_REGISTRY_PATH: /state/archive-registry.json
       APT_ARCHIVE_DROPBOX_REMOTE: ${APT_ARCHIVE_DROPBOX_REMOTE:-dropbox_archive}
-      APT_ARCHIVE_DROPBOX_ROOT: ${APT_ARCHIVE_DROPBOX_ROOT:-APT-Basilicata}
+      APT_ARCHIVE_DROPBOX_ROOT: ${APT_ARCHIVE_DROPBOX_ROOT:-CED/APT-Basilicata}
       APT_ARCHIVE_DRIVE_REMOTE: ${APT_ARCHIVE_DRIVE_REMOTE:-drive_archive}
-      APT_ARCHIVE_DRIVE_ROOT: ${APT_ARCHIVE_DRIVE_ROOT:-APT-Basilicata}
+      APT_ARCHIVE_DRIVE_ROOT: ${APT_ARCHIVE_DRIVE_ROOT:-Ced/APT-Basilicata}
       INFISICAL_DOMAIN: ${INFISICAL_DOMAIN:-http://infisical:8080}
       INFISICAL_TOKEN: ${INFISICAL_TOKEN-}
       INFISICAL_PROJECT_ID: ${INFISICAL_PROJECT_ID-}
