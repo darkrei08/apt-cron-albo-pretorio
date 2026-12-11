@@ -28,6 +28,18 @@ def _sha256(content):
     return hashlib.sha256(content).hexdigest()
 
 
+def _dropbox_content_hash(content):
+    """Dropbox content hash: SHA-256 of concatenated SHA-256 digests of 4 MiB blocks."""
+    blocks = [content[i:i + 4 * 1024 * 1024] for i in range(0, len(content), 4 * 1024 * 1024)] or [b""]
+    return hashlib.sha256(b"".join(hashlib.sha256(block).digest() for block in blocks)).hexdigest()
+
+
+# Native hashes rclone exposes per remote type (ARC-PERF probe 2026-12-11):
+# Drive reports sha256/md5/sha1, Dropbox only its own content hash. Any other
+# remote falls back to full `rclone cat` readback.
+_NATIVE_HASH = {"drive": "sha256", "dropbox": "dropbox"}
+
+
 def _ascii(value):
     return unicodedata.normalize("NFKD", str(value or "")).encode("ascii", "ignore").decode("ascii")
 
@@ -262,17 +274,52 @@ class PrivateArchive:
         if failed:
             record["status"] = "partial"
 
+    def _remote_hashes(self, target):
+        """Native hashes exposed by the remote, or {} when none/unavailable."""
+        result = self.runner(
+            ["rclone", "lsjson", "--stat", "--hash", target], timeout=RCLONE_TIMEOUT
+        )
+        if result.returncode != 0:
+            return {}
+        payload = json.loads(_text(result.stdout) or "[]")
+        entries = payload if isinstance(payload, list) else [payload]
+        for entry in entries:
+            if entry.get("Path") or entry.get("Name"):
+                return {str(k).lower(): str(v).lower() for k, v in (entry.get("Hashes") or {}).items()}
+        return {}
+
+    def _verify_file_native(self, destination, target, file, content):
+        """True/False when a comparable native hash exists, None to fall back to cat."""
+        kind = _NATIVE_HASH.get(str(destination.get("name") or "").lower())
+        if not kind:
+            return None
+        remote = self._remote_hashes(target).get(kind)
+        if remote is None:
+            return None
+        expected = _dropbox_content_hash(content) if kind == "dropbox" else file["sha256"]
+        return remote == expected
+
     def _verify(self, destination, manifest, record):
         for file in manifest["files"]:
             path = file["path"]
             target = self.target_for(destination, f"{manifest['package_path']}/{path}")
-            remote = self._cat(target)
-            if len(remote) != file["size"] or _sha256(remote) != file["sha256"]:
+            contents = manifest.get("contents") or {}
+            native = self._verify_file_native(destination, target, file, contents.get(path, b""))
+            if native is None:
+                remote = self._cat(target)
+                method = "cat-readback"
+                ok = len(remote) == file["size"] and _sha256(remote) == file["sha256"]
+            else:
+                method = "native-hash"
+                ok = native
+            if not ok:
                 record["status"] = "partial"
+                record["verify_method"] = method
                 record["files"][path] = {"status": "pending", "remote_id": None}
                 record["last_error"] = f"verification mismatch for {path}"
                 return False
             record["files"][path] = {"status": "verified", "remote_id": None}
+            record["verify_method"] = method
         return True
 
     def _write_meta(self, destination, manifest):
@@ -403,13 +450,23 @@ class PrivateArchive:
             entry.setdefault("destinations", {})
             self.save_registry(registry)
 
+            # Destinations are independent: run Dropbox+Drive concurrently.
+            # Registry writes stay serialized in this thread after each joins.
+            from concurrent.futures import ThreadPoolExecutor
+
+            outcomes = {}
+            with ThreadPoolExecutor(max_workers=max(1, len(self.destinations))) as pool:
+                futures = {
+                    pool.submit(self.transfer, destination, manifest): destination
+                    for destination in self.destinations
+                }
+                for future, destination in futures.items():
+                    if progress:
+                        progress(f"atto {notice.get('id')}: invio a {destination['name']}...")
+                    outcomes[destination["name"]] = future
             results = {}
             for destination in self.destinations:
-                if progress:
-                    progress(
-                        f"atto {notice.get('id')}: invio a {destination['name']}..."
-                    )
-                record = self.transfer(destination, manifest)
+                record = outcomes[destination["name"]].result()
                 results[destination["name"]] = record
                 entry["destinations"][destination["name"]] = record
                 self.save_registry(registry)

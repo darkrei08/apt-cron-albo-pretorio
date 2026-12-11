@@ -22,6 +22,18 @@ class FakeRclone:
         self.objects = {}
         self.commands = []
         self.fail_rcat = set()
+        self.expose_hashes = True
+        self.corrupt_hashes = False
+
+    def _hash_for(self, target, body):
+        import hashlib
+
+        if target.startswith("dropbox_archive:"):
+            parts = [body[i:i + 4 * 1024 * 1024] for i in range(0, len(body), 4 * 1024 * 1024)] or [b""]
+            digest = hashlib.sha256(b"".join(hashlib.sha256(p).digest() for p in parts)).hexdigest()
+            return ("dropbox", "0" * 64 if self.corrupt_hashes else digest)
+        digest = hashlib.sha256(body).hexdigest()
+        return ("sha256", "0" * 64 if self.corrupt_hashes else digest)
 
     def __call__(self, command, input=None, timeout=None):
         self.commands.append((command, input))
@@ -30,12 +42,14 @@ class FakeRclone:
         if operation == "lsjson":
             if target not in self.objects:
                 return completed(command, stdout=b"[]")
-            return completed(
-                command,
-                stdout=json.dumps(
-                    [{"Path": target.rsplit("/", 1)[-1], "Size": len(self.objects[target])}]
-                ).encode(),
-            )
+            entry = {"Path": target.rsplit("/", 1)[-1], "Size": len(self.objects[target])}
+            if "--hash" in command and self.expose_hashes and not self.corrupt_hashes:
+                kind, digest = self._hash_for(target, self.objects[target])
+                entry["Hashes"] = {kind: digest}
+            elif "--hash" in command and self.corrupt_hashes:
+                kind, digest = self._hash_for(target, self.objects[target])
+                entry["Hashes"] = {kind: digest}
+            return completed(command, stdout=json.dumps([entry]).encode())
         if operation == "cat":
             if target not in self.objects:
                 return completed(command, 1, stderr=b"object not found")
@@ -222,6 +236,43 @@ class PrivateArchiveTest(unittest.TestCase):
 
         self.assertEqual(fake.commands, [])
 
+
+
+    def test_native_hash_verification_avoids_full_cat_download(self):
+        # ARC-PERF: Drive exposes SHA-256 and Dropbox its content-hash via
+        # lsjson --hash; verification must use them instead of downloading
+        # every uploaded PDF again with `rclone cat`. `cat` remains only for
+        # the small _tecnico files and as fallback when no hash is exposed.
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            archive = self.make_archive(directory, fake)
+            result = archive.stage_notice(notice(), "notice-fingerprint", self.documents())
+        self.assertTrue(result["ok"])
+        cat_targets = [c[-1] for c, _ in fake.commands if c[1] == "cat"]
+        pdf_cats = [t for t in cat_targets if t.endswith(".pdf")]
+        self.assertEqual(pdf_cats, [])
+        for record in result["destinations"].values():
+            self.assertEqual(record.get("verify_method"), "native-hash")
+
+    def test_wrong_native_hash_is_rejected_not_marked_verified(self):
+        fake = FakeRclone()
+        fake.corrupt_hashes = True
+        with tempfile.TemporaryDirectory() as directory:
+            archive = self.make_archive(directory, fake)
+            result = archive.stage_notice(notice(), "notice-fingerprint", self.documents())
+        self.assertFalse(result["ok"])
+        for record in result["destinations"].values():
+            self.assertNotEqual(record["status"], "verified")
+
+    def test_missing_native_hash_falls_back_to_cat_readback(self):
+        fake = FakeRclone()
+        fake.expose_hashes = False
+        with tempfile.TemporaryDirectory() as directory:
+            archive = self.make_archive(directory, fake)
+            result = archive.stage_notice(notice(), "notice-fingerprint", self.documents())
+        self.assertTrue(result["ok"])
+        for record in result["destinations"].values():
+            self.assertEqual(record.get("verify_method"), "cat-readback")
 
 
 class StubTransport:
