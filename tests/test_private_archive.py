@@ -464,6 +464,11 @@ class RunPrivateArchiveTest(unittest.TestCase):
             with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
                 first = apt_cron.run_private_archive(transport, self.config(directory), dry_run=False)
                 self.assertEqual(first["staged"], 1)
+                # Simulate a README format change: stale digest in the registry.
+                reg_path = Path(directory) / "registry.json"
+                reg = json.loads(reg_path.read_text())
+                reg["notices"]["791962"]["readme_sha256"] = "stale"
+                reg_path.write_text(json.dumps(reg))
                 fetched_after_first = len(transport.fetched)
                 second = apt_cron.run_private_archive(transport, self.config(directory), dry_run=False)
         self.assertEqual(second.get("readme_refreshed"), 1)

@@ -209,6 +209,7 @@ def build_manifest(notice, fingerprint, documents):
         "contents": contents,
         "readme": build_readme(notice, {
             "act_date": day, "act_year": year, "act_number": number, "files": files,
+            "package_path": package_path,
         }),
     }
 
