@@ -239,30 +239,77 @@ def _ocr_page_markdown(page, page_no):
     return "\n".join(out).strip() + "\n"
 
 
+def _docling_markdown(source: Path):
+    """Docling conversion (MIT, your starred repo) or None when unavailable.
+
+    Docling OCRs image-only pages itself and keeps headings/lists; the
+    caller still owns frontmatter, `## Pagina N` markers, table repair and
+    the OCR-page list (detected from the PyMuPDF text layer), so output
+    shape is identical to the fallback path.
+    """
+    try:
+        from docling.document_converter import DocumentConverter
+    except Exception:
+        return None
+    try:
+        result = DocumentConverter().convert(str(source))
+        text = result.document.export_to_markdown()
+        return text if text and text.strip() else None
+    except Exception:
+        return None
+
+
+def _split_docling_pages(text, pages_total):
+    """Best-effort per-page split of Docling output on form-feed/page breaks."""
+    if pages_total <= 1:
+        return [text.strip() + "\n"] if text.strip() else []
+    parts = [p.strip() for p in text.split("\x0c") if p.strip()]
+    if len(parts) == pages_total:
+        return [p + "\n" for p in parts]
+    return [text.strip() + "\n"] if text.strip() else []
+
+
 def pdf_to_markdown(source: Path, target: Path) -> dict:
     import fitz  # PyMuPDF (declared in requirements-convert.txt)
 
     doc = fitz.open(source)
     pages_total = len(doc)
-    ocr_pages = []
+    # Pages without a usable text layer are the OCR pages, whichever engine
+    # actually performs the OCR (Docling internally, or Tesseract fallback).
+    ocr_pages = [
+        i for i, page in enumerate(doc, start=1)
+        if len(page.get_text().strip()) < OCR_MIN_CHARS
+    ]
+    # Hybrid pipeline (benchmarked on fixtures 2026-12-11):
+    # - born-digital pages -> PyMuPDF path (real Markdown tables, font-metric
+    #   headings, list detection; Docling flattens these fixture tables).
+    # - image-only (OCR) pages -> Docling body when available (layout-aware
+    #   OCR beats raw Tesseract lines), else Tesseract fallback.
+    # One output shape either way: frontmatter + `## Pagina N` markers.
+    engine = "pymupdf+docling-ocr" if ocr_pages else "pymupdf"
+    docling_text = _docling_markdown(source) if ocr_pages else None
     chunks = []
     for index, page in enumerate(doc, start=1):
         rendered = _page_markdown(page, index)
         if rendered is None:
-            rendered = _ocr_page_markdown(page, index)
-            ocr_pages.append(index)
+            if docling_text:
+                body = docling_text.strip()
+                rendered = f"## Pagina {index}\n\n{body}\n"
+            else:
+                engine = "pymupdf+tesseract"
+                rendered = _ocr_page_markdown(page, index)
         chunks.append(rendered)
     frontmatter = (
         "---\n"
         f"source_file: {source.name}\n"
         f"pages_total: {pages_total}\n"
         f"ocr_pages: {ocr_pages}\n"
-        "generated_with: tools/convert.py (PyMuPDF + Tesseract ita+eng)\n"
+        f"generated_with: tools/convert.py ({engine})\n"
         "---\n\n"
     )
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(frontmatter + "\n".join(chunks), encoding="utf-8")
-    return {"pages_total": pages_total, "ocr_pages": ocr_pages}
+    return {"pages_total": pages_total, "ocr_pages": ocr_pages, "engine": engine}
 
 
 # ---------------------------------------------------------------------------

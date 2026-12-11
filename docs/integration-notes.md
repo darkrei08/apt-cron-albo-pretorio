@@ -43,3 +43,18 @@ this repository, so the prototype is standalone (`tools/convert.py`).
 Nothing in this prototype touches the live archive runner, Dropbox/Drive/Ced
 folders, the archive registry, or Docker volumes. Inputs and outputs are
 repository-local (`input/` -> `output/` by default, configurable via CLI).
+
+## Starred-repo benchmark (2026-12-11, user's starred repos)
+Tested on fixtures/born-digital.pdf + fixtures/scanned.pdf:
+- microsoft/markitdown (MIT): light, but table split into loose lines and
+  scanned.pdf empty (no OCR). Not sufficient alone.
+- docling-project/docling (MIT): good headings and OCR on the scan, but the
+  fixture tables come out flattened and cold start is ~30s (model download).
+- datalab-to/marker (Apache-2.0 code / OpenRAIL-M model): most accurate in
+  general, but heavy model download; kept as future upgrade.
+- Our PyMuPDF path: real Markdown tables + font-metric headings + page
+  markers on born-digital pages.
+
+Chosen hybrid pipeline in tools/convert.py: PyMuPDF for text-layer pages,
+Docling OCR body for image-only pages (Tesseract fallback), one output
+shape (frontmatter + `## Pagina N`). MD->PDF stays Pandoc+WeasyPrint.

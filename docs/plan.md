@@ -1,4 +1,8 @@
-# Plan — document conversion prototype (Markdown <-> PDF)
+# Implementation notes — document conversion prototype
+
+> Spec: GitHub issue darkrei08/apt-cron-albo-pretorio#63 (Markdown <-> PDF prototype + GitHub Actions).
+> This file records implementation decisions and verification only.
+
 
 ## Goal
 Executable prototype in this repository with two conversion directions plus a
@@ -97,3 +101,6 @@ python3 tools/convert.py --input fixtures --output /tmp/out --direction md2pdf
   (41k stars, Apache-2.0 code / OpenRAIL-M model weight) kept as future
   upgrade for complex layouts; jzillmann/pdf-to-markdown is a dated web/JS
   tool; OCRmyPDF adds an OCR text layer but produces no Markdown.
+- Hybrid engine update: PyMuPDF (text pages) + Docling OCR (image-only
+  pages, Tesseract fallback). Benchmarked against the user's starred
+  markitdown/docling/marker: see docs/integration-notes.md.
