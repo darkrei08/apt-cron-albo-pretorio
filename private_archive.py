@@ -250,7 +250,21 @@ class PrivateArchive:
                 f"rclone rcat failed for {target}: {_text(result.stderr).strip()}"
             )
 
+    def _existing_matches(self, destination, target, file):
+        """True when the remote object already holds these exact bytes."""
+        content = (self._contents or {}).get(file["path"], b"")
+        native = self._verify_file_native(destination, target, file, content)
+        if native is not None:
+            return native
+        kind = _NATIVE_HASH.get(str(destination.get("name") or "").lower())
+        if kind:
+            # Native hash unavailable: do not trust size alone.
+            return False
+        remote = self._cat(target)
+        return len(remote) == file["size"] and _sha256(remote) == file["sha256"]
+
     def _upload_missing(self, destination, manifest, record):
+        self._contents = manifest.get("contents") or {}
         failed = False
         for file in manifest["files"]:
             path = file["path"]
@@ -261,15 +275,17 @@ class PrivateArchive:
                 record["files"][path] = {"status": "conflict", "remote_id": None}
                 record["last_error"] = f"existing object differs for {path}"
                 return
-            if existing is None:
-                try:
-                    self._rcat(target, manifest["contents"][path])
-                except UploadError as error:
-                    # One bad file must not block the rest of the package.
-                    record["last_error"] = str(error)
-                    record["files"][path] = {"status": "pending", "remote_id": None}
-                    failed = True
-                    continue
+            if existing is not None and self._existing_matches(destination, target, file):
+                record["files"][path] = {"status": "uploaded", "remote_id": None}
+                continue
+            try:
+                self._rcat(target, manifest["contents"][path])
+            except UploadError as error:
+                # One bad file must not block the rest of the package.
+                record["last_error"] = str(error)
+                record["files"][path] = {"status": "pending", "remote_id": None}
+                failed = True
+                continue
             record["files"][path] = {"status": "uploaded", "remote_id": None}
         if failed:
             record["status"] = "partial"

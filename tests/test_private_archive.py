@@ -254,6 +254,24 @@ class PrivateArchiveTest(unittest.TestCase):
         for record in result["destinations"].values():
             self.assertEqual(record.get("verify_method"), "native-hash")
 
+    def test_same_size_changed_content_is_reuploaded_and_verified(self):
+        # Regression (live, act 799164): source PDF changed between runs with
+        # identical size; Drive kept the old bytes and verify failed forever
+        # because upload was skipped on size match. Content must be replaced.
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            archive = self.make_archive(directory, fake)
+            first = archive.stage_notice(notice(), "fp1", self.documents())
+            self.assertTrue(first["ok"])
+            changed = self.documents()
+            changed[0] = dict(changed[0], content=b"XXXX")  # same size (4), new bytes
+            second = archive.stage_notice(notice(), "fp2", changed)
+        self.assertTrue(second["ok"], second)
+        for record in second["destinations"].values():
+            self.assertEqual(record["status"], "verified")
+        drive_doc = [t for t in fake.objects if t.startswith("drive_archive:") and t.endswith("atto.pdf")][0]
+        self.assertEqual(fake.objects[drive_doc], b"XXXX")
+
     def test_wrong_native_hash_is_rejected_not_marked_verified(self):
         fake = FakeRclone()
         fake.corrupt_hashes = True
