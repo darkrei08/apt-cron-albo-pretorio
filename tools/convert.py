@@ -1,0 +1,326 @@
+#!/usr/bin/env python3
+"""Bidirectional document conversion for automated pipelines.
+
+Markdown -> PDF: every .md under --input becomes a readable/printable PDF
+(Pandoc + WeasyPrint/pdflatex), preserving headings, lists, tables, code,
+links and images.
+
+PDF -> Markdown: every .pdf under --input becomes structured Markdown for an
+LLM consumer: frontmatter (source, page count, OCR pages), headings rebuilt
+from font metrics, lists and tables in Markdown, `## Pagina N` at each break.
+
+Text layer first (PyMuPDF); OCR (Tesseract ita+eng on a 300dpi render) only
+for pages with no usable text. Recursive, idempotent: unchanged inputs are
+not reconverted. See docs/plan.md.
+"""
+
+import argparse
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+OCR_LANG = "ita+eng"
+OCR_MIN_CHARS = 20
+OCR_DPI = 300
+
+# ---------------------------------------------------------------------------
+# shared helpers
+# ---------------------------------------------------------------------------
+
+
+def needs_convert(source: Path, target: Path) -> bool:
+    return not target.exists() or target.stat().st_mtime < source.stat().st_mtime
+
+
+# ---------------------------------------------------------------------------
+# Markdown -> PDF
+# ---------------------------------------------------------------------------
+
+
+def _pdf_engine() -> str:
+    if shutil.which("weasyprint"):
+        return "weasyprint"
+    if shutil.which("pdflatex"):
+        return "pdflatex"
+    if shutil.which("xelatex"):
+        return "xelatex"
+    if shutil.which("wkhtmltopdf"):
+        return "wkhtmltopdf"
+    raise RuntimeError("no PDF engine found: install weasyprint, pandoc-pdf, or wkhtmltopdf")
+
+
+def md_to_pdf(source: Path, target: Path) -> str:
+    engine = _pdf_engine()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["pandoc", str(source), "-o", str(target), "--standalone",
+           f"--pdf-engine={engine}"]
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise RuntimeError(f"pandoc failed for {source}: {result.stderr.strip()[:500]}")
+    head = target.read_bytes()[:4]
+    if head != b"%PDF":
+        raise RuntimeError(f"{target} is not a PDF (header {head!r})")
+    return engine
+
+
+# ---------------------------------------------------------------------------
+# PDF -> Markdown
+# ---------------------------------------------------------------------------
+
+
+def _page_words(page):
+    """(x0, y0, x1, y1, text, size, font, flags) tuples, reading order."""
+    data = page.get_text("dict")
+    words = []
+    for block in data.get("blocks", []):
+        if block.get("type") != 0:
+            continue
+        for line in block.get("lines", []):
+            for span in line.get("spans", []):
+                text = span.get("text", "")
+                if text.strip():
+                    words.append((*span["bbox"], text, span.get("size", 0),
+                                  span.get("font", ""), span.get("flags", 0)))
+    return words
+
+
+def _heading_level(size, font, body_size, sizes):
+    """Map a large/bold run to a Markdown heading level (1 = largest)."""
+    if not sizes:
+        return None
+    bold = "bold" in font.lower() or "black" in font.lower()
+    if size >= max(sizes) * 0.98 and size > body_size * 1.15:
+        return 1
+    if size >= body_size * 1.45:
+        return 2
+    if size >= body_size * 1.25:
+        return 3
+    if bold and size >= body_size * 1.1:
+        return 4
+    return None
+
+
+def _group_lines(words):
+    """Group word spans into lines by vertical overlap; keep column x-starts."""
+    lines = []
+    for word in sorted(words, key=lambda w: (round(w[1] / 6), w[0])):
+        placed = False
+        for line in lines:
+            if abs(word[1] - line["y"]) < 6:
+                line["words"].append(word)
+                placed = True
+                break
+        if not placed:
+            lines.append({"y": word[1], "words": [word]})
+    for line in lines:
+        line["words"].sort(key=lambda w: w[0])
+    lines.sort(key=lambda l: l["y"])
+    return lines
+
+
+def _line_text(line):
+    return " ".join(w[4].strip() for w in line["words"]).strip()
+
+
+def _detect_table(lines, texts):
+    """Return (start, end, markdown_rows) for the first aligned-column block."""
+    # Candidate rows: >=2 words with a repeated second-column x across >=2 rows.
+    def columns(line):
+        return [w for w in line["words"]]
+
+    candidates = []
+    for i, line in enumerate(lines):
+        words = columns(line)
+        if len(words) >= 2:
+            candidates.append((i, round(words[1][0] / 12)))
+    if len(candidates) < 2:
+        return None
+    from collections import Counter
+
+    col, count = Counter(c for _, c in candidates).most_common(1)[0]
+    if count < 2:
+        return None
+    rows_idx = [i for i, c in candidates if c == col]
+    start, end = rows_idx[0], rows_idx[-1] + 1
+    split = col * 12
+    rows = []
+    for line in lines[start:end]:
+        left = " ".join(w[4] for w in line["words"] if w[0] < split).strip()
+        right = " ".join(w[4] for w in line["words"] if w[0] >= split).strip()
+        if left or right:
+            rows.append((left, right))
+    if len(rows) < 2:
+        return None
+    md = ["| " + " | ".join(rows[0]) + " |", "| --- | --- |"]
+    md += ["| " + " | ".join(r) + " |" for r in rows[1:]]
+    return start, end, md
+
+
+_LIST_RE = re.compile(r"^(\s*)([-*•]|\d+[.)])\s+(.*)$")
+
+
+def _page_markdown(page, page_no):
+    words = _page_words(page)
+    plain = page.get_text().strip()
+    if len(plain) < OCR_MIN_CHARS:
+        return None  # caller OCRs
+    sizes = sorted({round(w[5]) for w in words if w[5]}, reverse=True)
+    body = sizes[-1] if sizes else 12
+    lines = _group_lines(words)
+    texts = [_line_text(l) for l in lines]
+    table = _detect_table(lines, texts)
+    out = [f"## Pagina {page_no}", ""]
+    in_table = False
+    for i, (line, text) in enumerate(zip(lines, texts)):
+        if not text:
+            continue
+        if table and i == table[0]:
+            out += table[2] + [""]
+            in_table = True
+            continue
+        if in_table:
+            if i < table[1]:
+                continue
+            in_table = False
+        # heading: whole line is one large/bold run
+        level = None
+        if line["words"]:
+            w0 = line["words"][0]
+            if all(round(w[5]) == round(w0[5]) for w in line["words"]):
+                level = _heading_level(w0[5], w0[6], body, sizes)
+        if level:
+            out += ["#" * level + " " + text, ""]
+            continue
+        m = _LIST_RE.match(text)
+        if m and m.group(3):
+            out.append(f"- {m.group(3).strip()}")
+        else:
+            out.append(text)
+    return "\n".join(out).strip() + "\n"
+
+
+def _ocr_page_markdown(page, page_no):
+    pix = page.get_pixmap(dpi=OCR_DPI)
+    png = pix.tobytes("png")
+    proc = subprocess.run(
+        ["tesseract", "stdin", "stdout", "-l", OCR_LANG, "--psm", "6"],
+        input=png, capture_output=True,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"tesseract failed on page {page_no}: {proc.stderr[:300]!r}")
+    text = proc.stdout.decode("utf-8", "replace")
+    lines = [l.rstrip() for l in text.splitlines()]
+    # Promote a consistent 2-column run to a Markdown table.
+    def split2(line):
+        parts = re.split(r"\s{2,}", line.strip())
+        return parts if len(parts) == 2 else None
+
+    split_lines = [split2(l) for l in lines]
+    out = [f"## Pagina {page_no}", ""]
+    i = 0
+    while i < len(lines):
+        if split_lines[i]:
+            j = i
+            while j < len(lines) and split_lines[j]:
+                j += 1
+            if j - i >= 2:
+                rows = split_lines[i:j]
+                out.append("| " + " | ".join(rows[0]) + " |")
+                out.append("| --- | --- |")
+                out += ["| " + " | ".join(r) + " |" for r in rows[1:]]
+                out.append("")
+                i = j
+                continue
+        if lines[i].strip():
+            out.append(lines[i].strip())
+        i += 1
+    return "\n".join(out).strip() + "\n"
+
+
+def pdf_to_markdown(source: Path, target: Path) -> dict:
+    import fitz  # PyMuPDF (declared in requirements-convert.txt)
+
+    doc = fitz.open(source)
+    pages_total = len(doc)
+    ocr_pages = []
+    chunks = []
+    for index, page in enumerate(doc, start=1):
+        rendered = _page_markdown(page, index)
+        if rendered is None:
+            rendered = _ocr_page_markdown(page, index)
+            ocr_pages.append(index)
+        chunks.append(rendered)
+    frontmatter = (
+        "---\n"
+        f"source_file: {source.name}\n"
+        f"pages_total: {pages_total}\n"
+        f"ocr_pages: {ocr_pages}\n"
+        "generated_with: tools/convert.py (PyMuPDF + Tesseract ita+eng)\n"
+        "---\n\n"
+    )
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(frontmatter + "\n".join(chunks), encoding="utf-8")
+    return {"pages_total": pages_total, "ocr_pages": ocr_pages}
+
+
+# ---------------------------------------------------------------------------
+# driver
+# ---------------------------------------------------------------------------
+
+
+def convert_tree(input_dir: Path, output_dir: Path, direction: str) -> dict:
+    stats = {"md2pdf": 0, "pdf2md": 0, "skipped": 0, "errors": []}
+    if direction in ("both", "md2pdf"):
+        for source in sorted(input_dir.rglob("*.md")):
+            if "_pdf" in source.parts or source == input_dir / "output":
+                continue
+            rel = source.relative_to(input_dir).with_suffix(".pdf")
+            target = output_dir / "pdf" / rel
+            if not needs_convert(source, target):
+                stats["skipped"] += 1
+                continue
+            try:
+                md_to_pdf(source, target)
+                stats["md2pdf"] += 1
+            except Exception as error:  # noqa: BLE001 - report, keep going
+                stats["errors"].append(f"{source}: {error}")
+    if direction in ("both", "pdf2md"):
+        for source in sorted(input_dir.rglob("*.pdf")):
+            rel = source.relative_to(input_dir).with_suffix(".md")
+            target = output_dir / "markdown" / rel
+            if not needs_convert(source, target):
+                stats["skipped"] += 1
+                continue
+            try:
+                pdf_to_markdown(source, target)
+                stats["pdf2md"] += 1
+            except Exception as error:  # noqa: BLE001
+                stats["errors"].append(f"{source}: {error}")
+    return stats
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--input", default="input", help="input directory (default: input)")
+    parser.add_argument("--output", default="output", help="output directory (default: output)")
+    parser.add_argument("--direction", choices=("both", "md2pdf", "pdf2md"), default="both",
+                        help="conversion direction (default: both)")
+    args = parser.parse_args(argv)
+    input_dir, output_dir = Path(args.input), Path(args.output)
+    if not input_dir.is_dir():
+        print(f"input directory not found: {input_dir}", file=sys.stderr)
+        return 2
+    stats = convert_tree(input_dir, output_dir, args.direction)
+    print(
+        f"md2pdf={stats['md2pdf']} pdf2md={stats['pdf2md']} "
+        f"skipped_unchanged={stats['skipped']} errors={len(stats['errors'])}"
+    )
+    for error in stats["errors"]:
+        print(f"ERROR {error}", file=sys.stderr)
+    return 1 if stats["errors"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

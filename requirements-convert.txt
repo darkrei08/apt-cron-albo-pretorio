@@ -1,0 +1,6 @@
+# Conversion prototype dependencies (see docs/plan.md).
+# System tools on GitHub ubuntu-24.04 runners: pandoc, tesseract (ita+eng).
+pymupdf>=1.24
+weasyprint>=62
+Pillow>=10
+PyYAML>=6
