@@ -177,7 +177,61 @@ def build_manifest(notice, fingerprint, documents):
         "notice_fingerprint": fingerprint,
         "files": files,
         "contents": contents,
+        "readme": build_readme(notice, {
+            "act_date": day, "act_year": year, "act_number": number, "files": files,
+        }),
     }
+
+
+def build_readme(notice, manifest):
+    """Human-readable act sheet (same facts as the Telegram message), Markdown.
+
+    Written as README.md in the act folder even when the act has no downloadable
+    documents, so every archived act stays understandable without Telegram.
+    Missing fields are omitted, never invented.
+    """
+    number = manifest.get("act_number") or _notice_number(notice.get("number"))
+    year = manifest.get("act_year") or str(notice.get("year") or "")
+    title = str(notice.get("title") or "").strip()
+    lines = [f"# Atto {number}/{year}".rstrip("/ "), ""]
+    if title:
+        lines += [f"**{title}**", ""]
+    detail = notice.get("detail_url")
+    if detail:
+        lines.append(f"- Atto ufficiale: {detail}")
+    doc_url = notice.get("document_url")
+    if doc_url:
+        lines.append(f"- PDF ufficiale: {doc_url}")
+    for index, url in enumerate(notice.get("attachment_urls") or [], 1):
+        if url:
+            lines.append(f"- Allegato {index}: {url}")
+    if lines[-1].startswith("- "):
+        lines.append("")
+    if notice.get("published"):
+        lines.append(f"Pubblicato il: {notice['published']}")
+    if notice.get("expires"):
+        lines.append(f"Scade il: {notice['expires']}")
+    if notice.get("cntDataDocumentoOrigine"):
+        lines.append(f"Documento del: {notice['cntDataDocumentoOrigine']}")
+    if notice.get("cntResponsabileProcedimento"):
+        lines.append(f"Responsabile: {notice['cntResponsabileProcedimento']}")
+    meta = [x for x in (notice.get("category"), notice.get("sector"), notice.get("status")) if x]
+    if meta:
+        lines.append("")
+        lines.append(" · ".join(str(x) for x in meta))
+    files = manifest.get("files") or []
+    lines.append("")
+    if files:
+        lines.append("## Documenti")
+        lines.append("")
+        for f in files:
+            lines.append(f"- {f['path']} ({f['size']} byte)")
+    else:
+        lines.append("Atto senza documenti scaricabili dalla fonte: scheda informativa (titolo e collegamenti ufficiali).")
+    if manifest.get("act_date"):
+        lines.append("")
+        lines.append(f"Cartella: {manifest.get('package_path','')} · Data atto: {manifest['act_date']}")
+    return "\n".join(lines) + "\n"
 
 
 @contextlib.contextmanager
@@ -364,6 +418,7 @@ class PrivateArchive:
             COMPLETION_MARKER: json.dumps(marker, sort_keys=True, indent=2).encode("utf-8") + b"\n",
             f"{META_DIR}/{INDEX_FILE}": json.dumps(index, sort_keys=True, indent=2).encode("utf-8") + b"\n",
             f"{META_DIR}/{MANIFEST_FILE}": json.dumps(marker, sort_keys=True, indent=2).encode("utf-8") + b"\n",
+            "README.md": (manifest.get("readme") or "").encode("utf-8"),
         }
         for relative, body in bodies.items():
             target = self.target_for(destination, f"{manifest['package_path']}/{relative}")

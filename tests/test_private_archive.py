@@ -127,9 +127,9 @@ class PrivateArchiveTest(unittest.TestCase):
             {item["status"] for item in entry["destinations"].values()}, {"verified"}
         )
         markers = [t for t in fake.rcat_targets() if t.endswith(".archive-complete.json")]
-        # Two documents plus marker, index and manifest per destination.
+        # Two documents plus README, marker, index and manifest per destination.
         self.assertTrue(all("/_tecnico/" in t for t in markers))
-        self.assertEqual(len(fake.rcat_targets()), 10)
+        self.assertEqual(len(fake.rcat_targets()), 12)  # +README.md per destination
         self.assertEqual(len(markers), 2)
         for name in ("dropbox", "drive"):
             self.assertTrue(any(name in marker for marker in markers))
@@ -201,7 +201,7 @@ class PrivateArchiveTest(unittest.TestCase):
         self.assertEqual(second["destinations"]["dropbox"]["status"], "verified")
         # Only the missing file (plus meta files) is re-sent; the verified one is skipped.
         dropbox_uploads = [t for t in fake.rcat_targets() if t.startswith("dropbox_archive:")]
-        self.assertEqual(len(dropbox_uploads), 4)
+        self.assertEqual(len(dropbox_uploads), 5)  # missing file + README/meta, existing file skipped
         self.assertIn(surviving, uploaded_before)
         self.assertIn(surviving, fake.objects)
 
@@ -291,6 +291,43 @@ class PrivateArchiveTest(unittest.TestCase):
         self.assertTrue(result["ok"])
         for record in result["destinations"].values():
             self.assertEqual(record.get("verify_method"), "cat-readback")
+    def test_readme_summarizes_act_like_telegram_message(self):
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            archive = self.make_archive(directory, fake)
+            n = notice()
+            n.update({
+                "detail_url": "https://example.test/dettaglio/791962",
+                "published": "2026-11-25",
+                "expires": "2026-12-10",
+                "status": "PUBBLICATO",
+                "cntResponsabileProcedimento": "Mario Rossi",
+            })
+            result = archive.stage_notice(n, "fp", self.documents())
+        self.assertTrue(result["ok"])
+        readmes = [t for t in fake.objects if t.endswith("/README.md")]
+        self.assertEqual(len(readmes), 2)
+        for target in readmes:
+            body = fake.objects[target].decode()
+            self.assertIn("Atto di prova", body)
+            self.assertIn("244/2026", body)
+            self.assertIn("https://example.test/dettaglio/791962", body)
+            self.assertIn("atto.pdf", body)
+            self.assertIn("Pubblicato", body)
+
+    def test_act_without_documents_gets_readme_only_folder(self):
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            archive = self.make_archive(directory, fake)
+            result = archive.stage_notice(notice(), "fp", [])
+        self.assertTrue(result["ok"], result)
+        readmes = [t for t in fake.objects if t.endswith("/README.md")]
+        self.assertEqual(len(readmes), 2)
+        self.assertFalse(any(t.endswith(".pdf") for t in fake.objects))
+        for target in readmes:
+            body = fake.objects[target].decode()
+            self.assertIn("senza documenti", body.lower())
+
 
 
 class StubTransport:

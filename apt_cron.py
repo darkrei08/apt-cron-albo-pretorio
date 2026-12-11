@@ -733,23 +733,23 @@ def run_private_archive(transport, config, dry_run=False):
     for index, notice in enumerate(pending, start=1):
         key = notice_key(notice)
         urls = notice_document_urls(notice)
-        if not urls:
-            # Nothing to copy: an archived act without a published document stays Telegram-only.
-            done += 1
-            pct = (done * 100 // total) if total else 100
-            progress(f"{index}/{total} {pct}% atto {key} senza documenti, salto")
-            continue
         try:
-            progress(f"{index}/{total} atto {key}: download di {len(urls)} file...")
-            documents = [
-                {
-                    "source_url": url,
-                    "filename": document_filename(url),
-                    "content": transport.fetch_bytes(url),
-                }
-                for url in urls
-            ]
-            progress(f"{index}/{total} atto {key}: download completato, invio a Dropbox e Drive...")
+            if urls:
+                progress(f"{index}/{total} atto {key}: download di {len(urls)} file...")
+                documents = [
+                    {
+                        "source_url": url,
+                        "filename": document_filename(url),
+                        "content": transport.fetch_bytes(url),
+                    }
+                    for url in urls
+                ]
+                progress(f"{index}/{total} atto {key}: download completato, invio a Dropbox e Drive...")
+            else:
+                # No downloadable documents: still archive the act sheet
+                # (README.md + _tecnico), like the Telegram message with links.
+                documents = []
+                progress(f"{index}/{total} atto {key}: senza documenti, creo solo la scheda...")
             outcome = archive.stage_notice(
                 notice, fingerprint(notice), documents, progress=progress
             )
