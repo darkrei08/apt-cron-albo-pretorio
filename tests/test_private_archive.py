@@ -15,69 +15,6 @@ def completed(command, code=0, stdout=b"", stderr=b""):
     return subprocess.CompletedProcess(command, code, stdout=stdout, stderr=stderr)
 
 
-class FakeRclone:
-    """In-memory stand-in for the real rclone runner (bytes in, bytes out)."""
-
-    def __init__(self):
-        self.objects = {}
-        self.commands = []
-        self.fail_rcat = set()
-        self.expose_hashes = True
-        self.corrupt_hashes = False
-
-    def _hash_for(self, target, body):
-        import hashlib
-
-        if target.startswith("dropbox_archive:"):
-            parts = [body[i:i + 4 * 1024 * 1024] for i in range(0, len(body), 4 * 1024 * 1024)] or [b""]
-            digest = hashlib.sha256(b"".join(hashlib.sha256(p).digest() for p in parts)).hexdigest()
-            return ("dropbox", "0" * 64 if self.corrupt_hashes else digest)
-        digest = hashlib.sha256(body).hexdigest()
-        return ("sha256", "0" * 64 if self.corrupt_hashes else digest)
-
-    def __call__(self, command, input=None, timeout=None):
-        self.commands.append((command, input))
-        operation = command[1]
-        target = command[-1]
-        if operation == "lsjson":
-            if target not in self.objects:
-                return completed(command, stdout=b"[]")
-            entry = {"Path": target.rsplit("/", 1)[-1], "Size": len(self.objects[target])}
-            if "--hash" in command and self.expose_hashes and not self.corrupt_hashes:
-                kind, digest = self._hash_for(target, self.objects[target])
-                entry["Hashes"] = {kind: digest}
-            elif "--hash" in command and self.corrupt_hashes:
-                kind, digest = self._hash_for(target, self.objects[target])
-                entry["Hashes"] = {kind: digest}
-            return completed(command, stdout=json.dumps([entry]).encode())
-        if operation == "cat":
-            if target not in self.objects:
-                return completed(command, 1, stderr=b"object not found")
-            return completed(command, stdout=self.objects[target])
-        if operation == "rcat":
-            if target in self.fail_rcat:
-                self.fail_rcat.remove(target)
-                return completed(command, 1, stderr=b"temporary transport failure")
-            self.objects[target] = input
-            return completed(command)
-        raise AssertionError(command)
-
-    def rcat_targets(self):
-        return [command[-1] for command, _ in self.commands if command[1] == "rcat"]
-
-
-def notice():
-    return {
-        "id": 791962,
-        "year": 2026,
-        "number": 244,
-        "category": "Delibera del Direttore Generale",
-        "title": "Atto di prova",
-        "cntDataNumeroPap": "2026-11-25",
-        "published": "2026-11-25",
-    }
-
-
 class PrivateArchiveTest(unittest.TestCase):
     DESTINATIONS = [
         {"name": "dropbox", "remote": "dropbox_archive", "root": "APT-Basilicata"},
@@ -145,7 +82,7 @@ class PrivateArchiveTest(unittest.TestCase):
 
         self.assertEqual(first["manifest_digest"], second["manifest_digest"])
         self.assertNotEqual(first["manifest_digest"], changed["manifest_digest"])
-        self.assertEqual(first["package_path"], "Albo_Pretorio/2026/2026-11-25_244")
+        self.assertEqual(first["package_path"], "Albo_Pretorio/2026/2026-11-25_244__Atto_di_prova")  # title excerpt; no responsible in fixture
         self.assertEqual(
             [file["path"] for file in first["files"]],
             ["atto.pdf", "allegato.pdf"],
@@ -557,6 +494,26 @@ class RunPrivateArchiveTest(unittest.TestCase):
         self.assertIn("verificato", lines)
         self.assertNotIn("[archive]", stdout.getvalue())
 
+    def test_folder_name_includes_responsible_and_title_excerpt(self):
+        n = notice()
+        n.update({
+            "cntResponsabileProcedimento": "LAURINO ROBERTA",
+            "title": "Impegno di spesa per gestione Carte di Credito e concorsi vari",
+        })
+        manifest = private_archive.build_manifest(n, "fp", [{"source_url": "https://example.test/a.pdf", "filename": "a.pdf", "content": b"a"}])
+        folder = manifest["package_path"].split("/")[-1]
+        self.assertTrue(folder.startswith("2026-11-25_244__LAURINO_ROBERTA__"), folder)
+        self.assertIn("Impegno_di_spesa", folder)
+        self.assertLessEqual(len(folder), 110)
+        self.assertNotIn(" ", folder)
+
+    def test_folder_name_omits_missing_responsible_and_title(self):
+        n = notice()
+        n.pop("cntResponsabileProcedimento", None)
+        n["title"] = ""
+        manifest = private_archive.build_manifest(n, "fp", [{"source_url": "https://example.test/a.pdf", "filename": "a.pdf", "content": b"a"}])
+        self.assertEqual(manifest["package_path"].split("/")[-1], "2026-11-25_244")
+
     def test_unsafe_values_never_escape_the_package_path(self):
         manifest = private_archive.build_manifest(
             {"id": "../../etc", "year": "20/26", "number": "1 2", "category": "../x"},
@@ -577,3 +534,65 @@ class RunPrivateArchiveTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class FakeRclone:
+    """In-memory stand-in for the real rclone runner (bytes in, bytes out)."""
+
+    def __init__(self):
+        self.objects = {}
+        self.commands = []
+        self.fail_rcat = set()
+        self.expose_hashes = True
+        self.corrupt_hashes = False
+
+    def _hash_for(self, target, body):
+        import hashlib
+
+        if target.startswith("dropbox_archive:"):
+            parts = [body[i:i + 4 * 1024 * 1024] for i in range(0, len(body), 4 * 1024 * 1024)] or [b""]
+            digest = hashlib.sha256(b"".join(hashlib.sha256(p).digest() for p in parts)).hexdigest()
+            return ("dropbox", "0" * 64 if self.corrupt_hashes else digest)
+        digest = hashlib.sha256(body).hexdigest()
+        return ("sha256", "0" * 64 if self.corrupt_hashes else digest)
+
+    def __call__(self, command, input=None, timeout=None):
+        self.commands.append((command, input))
+        operation = command[1]
+        target = command[-1]
+        if operation == "lsjson":
+            if target not in self.objects:
+                return completed(command, stdout=b"[]")
+            entry = {"Path": target.rsplit("/", 1)[-1], "Size": len(self.objects[target])}
+            if "--hash" in command and self.expose_hashes and not self.corrupt_hashes:
+                kind, digest = self._hash_for(target, self.objects[target])
+                entry["Hashes"] = {kind: digest}
+            elif "--hash" in command and self.corrupt_hashes:
+                kind, digest = self._hash_for(target, self.objects[target])
+                entry["Hashes"] = {kind: digest}
+            return completed(command, stdout=json.dumps([entry]).encode())
+        if operation == "cat":
+            if target not in self.objects:
+                return completed(command, 1, stderr=b"object not found")
+            return completed(command, stdout=self.objects[target])
+        if operation == "rcat":
+            if target in self.fail_rcat:
+                self.fail_rcat.remove(target)
+                return completed(command, 1, stderr=b"temporary transport failure")
+            self.objects[target] = input
+            return completed(command)
+        raise AssertionError(command)
+
+    def rcat_targets(self):
+        return [command[-1] for command, _ in self.commands if command[1] == "rcat"]
+
+
+def notice():
+    return {
+        "id": 791962,
+        "year": 2026,
+        "number": 244,
+        "category": "Delibera del Direttore Generale",
+        "title": "Atto di prova",
+        "cntDataNumeroPap": "2026-11-25",
+        "published": "2026-11-25",
+    }

@@ -107,6 +107,36 @@ def _notice_number(value):
     return text.lstrip("0") or "0" if text.isdigit() else text
 
 
+def _folder_excerpt(value, limit):
+    """Readable folder suffix: words joined by _, clipped at a word boundary."""
+    text = _safe_component(value, "")
+    if len(text) <= limit:
+        return text
+    clipped = text[:limit].rstrip("_")
+    cut = clipped.rfind("_")
+    return clipped[:cut] if cut > limit // 3 else clipped
+
+
+def act_folder_name(notice, day, number):
+    """`<date>_<number>[__<RESPONSABILE>][__<Titolo_breve>]`, e.g.
+    2026-11-25_244__LAURINO_ROBERTA__Impegno_di_spesa_per_gestione
+
+    Responsible and title excerpt are omitted when missing (never invented),
+    so old acts without those fields keep the short date_number name.
+    Total length stays <= 110 chars so every cloud backend accepts it.
+    """
+    base = f"{day}_{number}" if day and number else (number or day or "unknown")
+    responsible = _folder_excerpt(notice.get("cntResponsabileProcedimento"), 30)
+    excerpt = _folder_excerpt(notice.get("title"), 45)
+    parts = [base]
+    if responsible:
+        parts.append(responsible.upper())
+    if excerpt:
+        parts.append(excerpt)
+    folder = "__".join(parts)
+    return folder[:110].rstrip("_")
+
+
 class AccessError(RuntimeError):
     """Listing or read failure: the remote state is unknown, so nothing may be written."""
 
@@ -159,7 +189,7 @@ def build_manifest(notice, fingerprint, documents):
     day = _notice_day(notice)
     year = _notice_year(notice, day)
     number = _notice_number(notice.get("number"))
-    act_folder = f"{day}_{number}" if day and number else (number or day or "unknown")
+    act_folder = act_folder_name(notice, day, number)
     package_path = "/".join(
         [
             PROJECT,
@@ -630,6 +660,8 @@ class PrivateArchive:
                 for f in entry.get("files", [])
             ]
             # build_manifest would hash empty contents; keep registry hashes instead.
+            # Recompute the digest over the real inventory so _tecnico/manifest
+            # and the completion marker describe the files they list.
             manifest = build_manifest(notice, fingerprint, [])
             manifest["files"] = [
                 {
@@ -640,6 +672,11 @@ class PrivateArchive:
                 }
                 for f in entry.get("files", [])
             ]
+            inventory = json.dumps(
+                [[f["path"], f["sha256"], f["size"]] for f in manifest["files"]],
+                sort_keys=True, separators=(",", ":"),
+            )
+            manifest["manifest_digest"] = _sha256(inventory.encode())
             manifest["readme"] = build_readme(notice, manifest)
             digest = _sha256(manifest["readme"].encode())
             if entry.get("readme_sha256") == digest:
