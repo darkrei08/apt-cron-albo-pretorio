@@ -552,8 +552,15 @@ class RunPrivateArchiveTest(unittest.TestCase):
         # Sheet/index maintenance may still read/write README and INDICE files.
         self.assertEqual(second["pending"], 0)
         self.assertEqual(second["staged"], 0)
-        pdf_commands = [c for c in fake.commands if ".pdf" in " ".join(c[0])]
-        self.assertEqual(pdf_commands, [])
+        # No document bytes are fetched from the SOURCE again. Remote readback
+        # of the already-verified PDFs (rclone cat) is allowed: refresh reads
+        # them back to regenerate conversions; only rcat uploads are banned.
+        self.assertEqual(len(transport.fetched), 2)
+        pdf_writes = [
+            c for c in fake.commands
+            if c[0][1] == "rcat" and ".pdf" in c[0][-1]
+        ]
+        self.assertEqual(pdf_writes, [])
         self.assertEqual(
             registry["notices"]["791962"]["destinations"]["dropbox"]["status"], "verified"
         )
@@ -605,6 +612,57 @@ class RunPrivateArchiveTest(unittest.TestCase):
                 second = apt_cron.run_private_archive(transport, self.config(directory), dry_run=False)
         self.assertEqual(second.get("readme_refreshed"), 1)
         self.assertEqual(len(transport.fetched), fetched_after_first)
+
+    @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
+    def test_refresh_backfills_conversions_for_act_archived_before_conversions(self):
+        # Regression: acts archived before per-act conversions existed only
+        # got README.md/_tecnico refreshed (documents=[] -> no conversions),
+        # so Ced never gained README.pdf or attachment .md. Refresh must read
+        # the verified PDF bytes back from the remote, regenerate conversions
+        # and upload only the new side files - source PDFs must not refetch.
+        fitz = __import__("fitz")
+        doc = fitz.open()
+        page = doc.new_page()
+        page.insert_text((72, 72), "Testo allegato atto di prova abbastanza lungo")
+        real_pdf = doc.tobytes()
+        doc.close()
+        fake = FakeRclone()
+        documents = dict(self.DOCUMENTS)
+        documents["https://example.test/allegato.pdf"] = real_pdf
+        with tempfile.TemporaryDirectory() as directory:
+            transport = StubTransport(self.SOURCE, self.ATTACHMENTS, documents)
+            with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
+                first = apt_cron.run_private_archive(transport, self.config(directory), dry_run=False)
+                self.assertEqual(first["staged"], 1)
+                # Simulate a pre-conversion archive: strip converted files and
+                # their notes from the registry, keep source rows + verified.
+                reg_path = Path(directory) / "registry.json"
+                reg = json.loads(reg_path.read_text(encoding="utf-8"))
+                entry = reg["notices"]["791962"]
+                entry["files"] = [
+                    f for f in entry["files"]
+                    if Path(f["path"]).name.lower() in ("atto.pdf", "allegato.pdf")
+                ]
+                entry.pop("conversion_notes", None)
+                entry.pop("readme_pdf_sha256", None)
+                reg_path.write_text(json.dumps(reg))
+                # Remote forgets the converted objects too (old archive state).
+                for key in [k for k in list(fake.objects) if k.lower().endswith(("/readme.pdf", "/allegato.md"))]:
+                    del fake.objects[key]
+                fetched = len(transport.fetched)
+                second = apt_cron.run_private_archive(transport, self.config(directory), dry_run=False)
+                self.assertEqual(len(transport.fetched), fetched)  # no source refetch
+                reg2 = json.loads(reg_path.read_text(encoding="utf-8"))
+                names = {Path(f["path"]).name for f in reg2["notices"]["791962"]["files"]}
+        self.assertEqual(second.get("readme_refreshed"), 1)
+        self.assertIn("README.pdf", names)
+        self.assertIn("allegato.md", names)
+        readme_pdfs = [v for k, v in fake.objects.items() if k.endswith("/README.pdf")]
+        self.assertEqual(len(readme_pdfs), 2)
+        for body in readme_pdfs:
+            self.assertEqual(body[:4], b"%PDF")
+        mds = [v.decode() for k, v in fake.objects.items() if k.endswith("/allegato.md")]
+        self.assertEqual(len(mds), 2)
 
     def test_live_run_emits_progress_to_stderr_before_each_act_finishes(self):
         # Regression: the 754-act run printed only once per finished act

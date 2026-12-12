@@ -736,7 +736,25 @@ def run_private_archive(transport, config, dry_run=False):
             "act_date": entry.get("act_date", ""),
         })
         import hashlib as _h
-        return entry.get("readme_sha256") != _h.sha256(expected.encode()).hexdigest()
+        if entry.get("readme_sha256") != _h.sha256(expected.encode()).hexdigest():
+            return True
+        # Acts archived before per-act conversions existed lack README.pdf
+        # (and <stem>.md per PDF): stale even when the sheet text is current,
+        # so refresh_readme backfills the converted side files.
+        names = {Path(_f.get("path", "")).name.lower() for _f in entry.get("files", [])}
+        notes = entry.get("conversion_notes") or []
+        if "readme.pdf" not in names and not any(
+            str(n).lower().startswith("readme.pdf:") for n in notes
+        ):
+            return True
+        for name in names:
+            if name.endswith(".pdf") and name != "readme.pdf":
+                stem_md = f"{Path(name).stem}.md"
+                if stem_md not in names and not any(
+                    str(n).lower().startswith(stem_md) for n in notes
+                ):
+                    return True
+        return False
 
     from pathlib import Path as _Path
     refresh = [

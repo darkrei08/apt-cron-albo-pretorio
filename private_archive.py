@@ -145,7 +145,7 @@ class UploadError(RuntimeError):
     """A write failed; the file stays pending and the next run retries it."""
 
 
-def build_manifest(notice, fingerprint, documents):
+def build_manifest(notice, fingerprint, documents, package_path_override=None):
     """Human folder for the act plus one inventory row per document.
 
     Human path (what people browse):
@@ -184,7 +184,7 @@ def build_manifest(notice, fingerprint, documents):
     year = _notice_year(notice, day)
     number = _notice_number(notice.get("number"))
     act_folder = act_folder_name(notice, day, number)
-    package_path = "/".join(
+    package_path = package_path_override or "/".join(
         [
             PROJECT,
             year,
@@ -806,47 +806,138 @@ class PrivateArchive:
             "destinations": results,
         }
 
-    def refresh_readme(self, notice, fingerprint):
-        """Rewrite README/_tecnico for an already-verified act (format change).
+    def _fetch_verified_bytes(self, destination, package_path, files):
+        """Bytes of the verified source files already in one destination.
 
-        PDFs are not re-fetched or re-uploaded: the manifest reuses the file
-        inventory already in the registry, and _write_meta skips identical bytes.
-        Returns True when the sheet was (re)written or already current.
+        Only %PDF payloads are read back: they feed the conversion. Each
+        readback is hash-checked before use; any mismatch or unknown remote
+        state raises, so `refresh_readme` fails closed instead of converting
+        bytes that are not the verified ones.
+        """
+        contents = {}
+        for file in files:
+            name = Path(file["path"]).name
+            target = self.target_for(destination, f"{package_path}/{name}")
+            body = self._cat(target)
+            if len(body) != file.get("size") or _sha256(body) != file.get("sha256"):
+                raise UploadError(f"verified bytes mismatch at {target}")
+            if name.lower().endswith(".pdf") and body[:4] == b"%PDF":
+                contents[name] = body
+        return contents
+
+    def _upload_converted(self, destination, manifest, source_files):
+        """Upload only the converted side files; source PDFs stay untouched.
+
+        `_existing_matches` decides per file (native hash, else cat readback),
+        so a converted file that already matches is never re-uploaded, and a
+        same-size different-bytes object aborts this destination as conflict
+        (ADR 0018): it is never overwritten blindly.
+        """
+        self._contents = manifest.get("contents") or {}
+        try:
+            for file in manifest["files"]:
+                if file["path"] in source_files:
+                    continue
+                target = self.target_for(destination, f"{manifest['package_path']}/{file['path']}")
+                existing = self._stat(target)
+                if existing is not None and existing != file["size"]:
+                    raise UploadError(f"existing object differs for {file['path']}")
+                if existing is not None and self._existing_matches(destination, target, file):
+                    continue
+                if existing is not None:
+                    raise UploadError(f"existing object differs for {file['path']}")
+                self._rcat(target, manifest["contents"][file["path"]])
+                if not self._existing_matches(destination, target, file):
+                    raise UploadError(f"converted file did not verify at {target}")
+        finally:
+            self._contents = {}
+
+    def refresh_readme(self, notice, fingerprint):
+        """Rewrite README/_tecnico and backfill conversions for a verified act.
+
+        Source PDFs are already verified in Ced, so they are not re-fetched
+        from the source or re-uploaded: their real bytes are read back from
+        ONE destination (hash-checked) and `build_manifest` regenerates the
+        same README text, README.pdf and `<stem>.md` conversions `stage_notice`
+        would produce today. Only the converted side files missing/different
+        in each destination are uploaded; source PDFs are never touched.
+        Acts archived before conversions existed therefore gain README.pdf
+        and attachment markdown on the next run.
         """
         with single_writer(self.lock_path):
             registry = self.load_registry()
             key = str(notice.get("id") or fingerprint)
             entry = registry["notices"].get(key) or {}
-            documents = [
-                {"source_url": f.get("source_url"), "filename": Path(f["path"]).name, "content": b""}
-                for f in entry.get("files", [])
+            # Dedup defensively: a legacy registry could list a converted file
+            # twice (e.g. README.pdf) which would break _convert_act collisions.
+            seen = {}
+            for f in entry.get("files", []):
+                seen.setdefault(Path(f["path"]).name, f)
+            source_files = [
+                {"path": name, "source_url": f.get("source_url"),
+                 "sha256": f.get("sha256"), "size": f.get("size", 0)}
+                for name, f in seen.items()
             ]
-            # build_manifest would hash empty contents; keep registry hashes instead.
-            # Recompute the digest over the real inventory so _tecnico/manifest
-            # and the completion marker describe the files they list.
-            manifest = build_manifest(notice, fingerprint, [])
-            manifest["files"] = [
-                {
-                    "path": Path(f["path"]).name,
-                    "source_url": f.get("source_url"),
-                    "sha256": f["sha256"],
-                    "size": f["size"],
-                }
-                for f in entry.get("files", [])
+            package_path = entry.get("package_path") or ""
+            # Regenerate conversions from the verified bytes already in Ced.
+            # The first destination is the readback source; hash checks in
+            # _fetch_verified_bytes fail closed on any mismatch.
+            contents = {}
+            if self.destinations:
+                contents = self._fetch_verified_bytes(
+                    self.destinations[0], package_path, source_files
+                )
+            documents = [
+                {"source_url": f.get("source_url"), "filename": f["path"],
+                 "content": contents.get(f["path"], b"")}
+                for f in source_files
+            ]
+            manifest = build_manifest(
+                notice, fingerprint, documents,
+                package_path_override=package_path or None,
+            )
+            # Source rows keep registry hashes/sizes (build_manifest hashed the
+            # b"" placeholders for non-PDF files); converted rows come from the
+            # regenerated manifest. package_path comes from the registry: the
+            # folder in Ced never moves on a refresh.
+            source_names_set = {f["path"] for f in source_files}
+            manifest["files"] = list(source_files) + [
+                f for f in manifest["files"]
+                if f["path"] not in source_names_set
             ]
             inventory = json.dumps(
                 [[f["path"], f["sha256"], f["size"]] for f in manifest["files"]],
                 sort_keys=True, separators=(",", ":"),
             )
             manifest["manifest_digest"] = _sha256(inventory.encode())
-            manifest["readme"] = build_readme(notice, manifest)
             digest = _sha256(manifest["readme"].encode())
-            if entry.get("readme_sha256") == digest:
+            source_names = {f["path"] for f in source_files}
+            converted = [f for f in manifest["files"] if f["path"] not in source_names]
+            already = (
+                entry.get("readme_sha256") == digest
+                and {f["path"] for f in entry.get("files", [])}
+                >= {f["path"] for f in manifest["files"]}
+            )
+            if already:
                 return True
             for destination in self.destinations:
+                self._upload_converted(destination, manifest, source_names)
                 self._write_meta(destination, manifest)
             entry["readme_sha256"] = digest
+            entry["readme_pdf_sha256"] = manifest.get("readme_pdf_sha256")
+            entry["conversion_notes"] = manifest.get("conversion_notes", [])
             entry["fingerprint"] = fingerprint
+            entry["manifest_digest"] = manifest["manifest_digest"]
+            # Registry files keep the full Ced path form, source rows first.
+            entry["files"] = [
+                {
+                    "path": f"{manifest['package_path']}/{f['path']}",
+                    "source_url": f.get("source_url"),
+                    "sha256": f["sha256"],
+                    "size": f["size"],
+                }
+                for f in manifest["files"]
+            ]
             registry["notices"][key] = entry
             self.save_registry(registry)
             return True
