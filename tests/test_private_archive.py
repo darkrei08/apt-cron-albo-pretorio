@@ -10,6 +10,8 @@ import apt_cron
 import private_archive
 import sys
 
+HAS_FITZ = __import__("importlib.util").util.find_spec("fitz") is not None
+
 
 def completed(command, code=0, stdout=b"", stderr=b""):
     return subprocess.CompletedProcess(command, code, stdout=stdout, stderr=stderr)
@@ -283,6 +285,7 @@ class PrivateArchiveTest(unittest.TestCase):
         self.assertIn("## Documenti salvati", body)
         self.assertIn("atto.pdf", body)
 
+    @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
     def test_stage_writes_readme_pdf_and_attachment_markdown(self):
         fitz = __import__("fitz")
         doc = fitz.open()
@@ -316,6 +319,7 @@ class PrivateArchiveTest(unittest.TestCase):
         doc.close()
         return body
 
+    @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
     def test_source_readme_pdf_is_never_overwritten_by_conversion(self):
         real_pdf = self._real_pdf()
         manifest = private_archive.build_manifest(
@@ -328,6 +332,7 @@ class PrivateArchiveTest(unittest.TestCase):
         self.assertEqual(manifest["contents"]["README.pdf"], real_pdf)
         self.assertTrue(any("collision" in n for n in manifest["conversion_notes"]))
 
+    @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
     def test_source_markdown_is_never_overwritten_by_conversion(self):
         original = b"# Originale\n"
         manifest = private_archive.build_manifest(
@@ -342,6 +347,7 @@ class PrivateArchiveTest(unittest.TestCase):
         self.assertEqual(manifest["contents"]["allegato.md"], original)
         self.assertTrue(any("collision" in n for n in manifest["conversion_notes"]))
 
+    @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
     def test_readme_lists_converted_files(self):
         manifest = private_archive.build_manifest(
             notice(), "fp",
@@ -351,6 +357,32 @@ class PrivateArchiveTest(unittest.TestCase):
         saved = manifest["readme"].split("## Documenti salvati", 1)[1]
         self.assertIn("README.pdf", saved)
         self.assertIn("allegato.md", saved)
+
+    def test_source_readme_md_is_never_overwritten_by_sheet(self):
+        original = b"# README sorgente\n"
+        manifest = private_archive.build_manifest(
+            notice(), "fp",
+            [{"source_url": "https://example.test/README.md",
+              "filename": "README.md", "content": original}],
+        )
+        paths = [f["path"] for f in manifest["files"]]
+        self.assertEqual(paths.count("README.md"), 1)
+        self.assertEqual(manifest["contents"]["README.md"], original)
+
+    @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
+    def test_case_insensitive_markdown_collision_is_skipped(self):
+        original = b"# Originale\n"
+        manifest = private_archive.build_manifest(
+            notice(), "fp",
+            [{"source_url": "https://example.test/Allegato.pdf",
+              "filename": "Allegato.pdf", "content": self._real_pdf()},
+             {"source_url": "https://example.test/allegato.md",
+              "filename": "allegato.md", "content": original}],
+        )
+        md_paths = [f["path"] for f in manifest["files"] if f["path"].lower().endswith(".md")]
+        self.assertEqual(len(md_paths), 1, md_paths)
+        self.assertEqual(manifest["contents"][md_paths[0]], original)
+        self.assertTrue(any("collision" in n for n in manifest["conversion_notes"]))
 
     def test_non_pdf_attachment_is_archived_without_markdown(self):
         manifest = private_archive.build_manifest(

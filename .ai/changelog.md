@@ -4,6 +4,26 @@
 > changelog: capture *why* and *what to know next time*, not every commit.
 > `aimem save "<title>" "<body>"` appends here.
 
+## 2026-12-12 — Never overwrite source README.md; case-insensitive collisions; green CI
+
+Review round 3, three blocking findings on 0bb8701:
+
+1. A source attachment named `README.md` was overwritten by the generated
+   sheet in `_write_meta` (written after upload+verify, same target). The
+   sheet now owns `README.md` only when no source document does; the
+   source bytes stay byte-identical on the remote (FakeRclone-proven,
+   `test_source_readme_md_is_never_overwritten_by_sheet`).
+2. Case-insensitive `<stem>.md` collisions (`Allegato.pdf` + `allegato.md`,
+   `allegato.MD`) generated a second `.md`. The check now lowercases both
+   the generated name and the source set (and the already-generated set);
+   one `.md` per stem, source preserved.
+3. CI red on 0bb8701: the new archive tests imported `fitz` unguarded, so
+   fitz-less CI errored 4x and 3 assertions failed. Tests are now guarded
+   with `skipUnless(HAS_FITZ)` like `test_convert.py`, and both `ci.yml`
+   and `quality.yml` install pandoc/tesseract + `requirements-convert.txt`
+   so the conversion tests actually run in CI. Verified both ways: bare
+   venv (no fitz): 216 OK (skipped=6); full venv: 216 OK.
+
 ## 2026-12-12 — Fix missing README.pdf and attachment conversion
 
 Root `README.md` was never converted: `tools/convert.py` only walked

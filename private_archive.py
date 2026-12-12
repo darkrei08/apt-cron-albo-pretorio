@@ -430,8 +430,8 @@ def _convert_act(readme_text, contents):
             if not path.lower().endswith(".pdf") or content[:4] != b"%PDF":
                 continue
             target_md = Path(path).stem + ".md"
-            if (Path(path).stem.lower() == "readme" or target_md in out
-                    or target_md in source_paths):
+            if (Path(path).stem.lower() == "readme" or target_md.lower() in {k.lower() for k in out}
+                    or target_md.lower() in source_lower):
                 notes.append(f"{target_md}:collision")
                 continue
             src = base / path
@@ -627,8 +627,12 @@ class PrivateArchive:
             COMPLETION_MARKER: json.dumps(marker, sort_keys=True, indent=2).encode("utf-8") + b"\n",
             f"{META_DIR}/{INDEX_FILE}": json.dumps(index, sort_keys=True, indent=2).encode("utf-8") + b"\n",
             f"{META_DIR}/{MANIFEST_FILE}": json.dumps(marker, sort_keys=True, indent=2).encode("utf-8") + b"\n",
-            "README.md": (manifest.get("readme") or "").encode("utf-8"),
         }
+        # The generated sheet owns README.md only when no source document does:
+        # files[] already carries a source README.md (uploaded+verified above),
+        # so writing the sheet over it would destroy the source bytes.
+        if not any(f["path"].lower() == "readme.md" for f in manifest["files"]):
+            bodies["README.md"] = (manifest.get("readme") or "").encode("utf-8")
         for relative, body in bodies.items():
             target = self.target_for(destination, f"{manifest['package_path']}/{relative}")
             try:
