@@ -91,6 +91,7 @@ services:
       context: .
       dockerfile: Dockerfile.archive
     restart: "no"
+    command: ["--archive-private"]
     environment:
       APT_ARCHIVE_REGISTRY_PATH: /state/archive-registry.json
       APT_ARCHIVE_DROPBOX_REMOTE: ${APT_ARCHIVE_DROPBOX_REMOTE:-dropbox_archive}
