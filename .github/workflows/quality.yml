@@ -26,6 +26,12 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Install conversion tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq pandoc tesseract-ocr tesseract-ocr-ita
+          pip install -r requirements-convert.txt
+
       - name: Compile sources and tests
         run: |
           for file in apt_cron.py portal_monitor.py tests/test_apt_cron.py tests/test_portal_monitor.py; do

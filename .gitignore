@@ -18,6 +18,8 @@ __pycache__/
 # Local credentials are ignored and never committed
 .env
 .env.*
+!.env.archive.example
+.archive-smoke-destinations/
 apt-telegram-test.local
 graphify-out/*
 !graphify-out/graph.json

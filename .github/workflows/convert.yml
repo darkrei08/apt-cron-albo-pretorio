@@ -1,0 +1,65 @@
+name: Convert documents
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'input/**'
+      - 'README.md'
+      - 'tools/convert.py'
+      - '.github/workflows/convert.yml'
+  schedule:
+    # Daily at 03:17 UTC: sweep input/ for new files.
+    - cron: '17 3 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: convert-documents
+  cancel-in-progress: false
+
+jobs:
+  convert:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install OCR tools (already on ubuntu-24.04; kept explicit)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-ita pandoc
+
+      - name: Install Python dependencies
+        run: pip install -r requirements-convert.txt
+
+      - name: Convert documents (Markdown <-> PDF)
+        run: python3 tools/convert.py --input input --output output
+
+      - name: Upload converted outputs as artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: converted-output
+          path: output/
+          if-no-files-found: warn
+
+      - name: Commit converted outputs (only when changed)
+        run: |
+          if [ -z "$(git status --porcelain -- output)" ]; then
+            echo "No output changes: nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- output
+          git commit -m "chore(convert): refresh converted documents [skip ci]"
+          git push

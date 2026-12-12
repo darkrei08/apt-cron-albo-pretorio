@@ -23,7 +23,17 @@ class CliContractTest(unittest.TestCase):
         self.assertEqual(registry["runtime_tools"], [])
         self.assertEqual(registry["exit_codes"]["2"], "invalid arguments, unknown Telegram profile or invalid APT_PAGE_SIZE")
         self.assertEqual(
-            registry["optional_count_fields"], ["attachment_errors", "document_errors"]
+            registry["optional_count_fields"],
+            ["attachment_errors", "document_errors", "archive_errors"],
+        )
+        commands = {entry["id"]: entry["command"] for entry in registry["entry_points"]}
+        self.assertEqual(
+            commands["apt_cron_archive_private"],
+            ["python3", "apt_cron.py", "--archive-private"],
+        )
+        self.assertEqual(
+            commands["apt_cron_archive_private_dry_run"],
+            ["python3", "apt_cron.py", "--archive-private-dry-run"],
         )
         for entry in registry["entry_points"]:
             self.assertTrue((root / entry["module"]).is_file())
@@ -88,6 +98,35 @@ class CliContractTest(unittest.TestCase):
                 apt_cron.main(["--dry-run"])
 
         self.assertEqual(caught.exception.code, 2)
+
+    def test_archive_private_runs_without_telegram_credentials(self):
+        stats = {"notices": 752, "pending": 26, "staged": 0, "dry_run": True}
+        with tempfile.TemporaryDirectory() as directory:
+            env = {
+                "APT_ENV_FILE": str(Path(directory) / "missing.env"),
+                "APT_PAGE_SIZE": "20",
+                "APT_STATE_PATH": str(Path(directory) / "state.json"),
+                "APT_ARCHIVE_REGISTRY_PATH": str(Path(directory) / "registry.json"),
+            }
+            seen = {}
+
+            def fake_run(transport, config, dry_run=False):
+                seen["dry_run"] = dry_run
+                seen["archive"] = config["archive"]
+                return stats
+
+            stdout = io.StringIO()
+            with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(
+                apt_cron, "UrllibTransport", lambda: object()
+            ), mock.patch.object(apt_cron, "run_private_archive", fake_run), redirect_stdout(
+                stdout
+            ):
+                code = apt_cron.main(["--archive-private-dry-run"])
+
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(stdout.getvalue()), stats)
+        self.assertTrue(seen["dry_run"])
+        self.assertTrue(seen["archive"])
 
     def test_report_builders_exit_zero(self):
         with tempfile.TemporaryDirectory() as directory:

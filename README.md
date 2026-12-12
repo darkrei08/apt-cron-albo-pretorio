@@ -4,7 +4,13 @@ Publishes new and changed notices from the official APT Basilicata public notice
 
 The repository publishes notices to two surfaces: the Telegram Destination and the committed `public/index.*`. It also keeps `public/telegram-index.json`, a cross-index of successful Telegram message IDs by notice and fingerprint. It does not archive official documents or delete channel messages; Telegram sends occur only through an explicit publication command or the scheduled GitHub Action.
 
-GitHub CI/CD and publication instructions are in [docs/ci-cd.md](docs/ci-cd.md). The machine-readable CLI contract is in [docs/cli-contract.md](docs/cli-contract.md) and [docs/validation/cli-contract.json](docs/validation/cli-contract.json). Source-backed evidence for the external tooling decision is in [docs/validation/external-tooling-evidence.md](docs/validation/external-tooling-evidence.md). Local n8n automation is described in [docs/automation/n8n.md](docs/automation/n8n.md). The Wayfinder map is [APT public notices crawler and notification plan](https://github.com/darkrei08/apt-cron-albo-pretorio/issues/1). It records the operator decisions and the linked ticket graph. The current dependency order is in [docs/wayfinder-execution-order.md](docs/wayfinder-execution-order.md). Decision records are in [docs/adr/](docs/adr/), and the historical Telegram validation checklist is in [docs/validation/telegram-private-channel.md](docs/validation/telegram-private-channel.md). The operator-only protected-host checklist is in [docs/operations/operator-handoff.md](docs/operations/operator-handoff.md).
+GitHub CI/CD and publication instructions are in [docs/ci-cd.md](docs/ci-cd.md). The machine-readable CLI contract is in [docs/cli-contract.md](docs/cli-contract.md) and [docs/validation/cli-contract.json](docs/validation/cli-contract.json). Source-backed evidence for the external tooling decision is in [docs/validation/external-tooling-evidence.md](docs/validation/external-tooling-evidence.md). Local n8n automation is described in [docs/automation/n8n.md](docs/automation/n8n.md). The separate Infisical and rclone archive Compose stack is documented in [docs/operations/private-archive-compose.md](docs/operations/private-archive-compose.md); it is a local preparation harness until issue #51's in-memory integration is implemented. The Wayfinder map is [APT public notices crawler and notification plan](https://github.com/darkrei08/apt-cron-albo-pretorio/issues/1). It records the operator decisions and the linked ticket graph. The current dependency order is in [docs/wayfinder-execution-order.md](docs/wayfinder-execution-order.md). Decision records are in [docs/adr/](docs/adr/), and the historical Telegram validation checklist is in [docs/validation/telegram-private-channel.md](docs/validation/telegram-private-channel.md). The operator-only protected-host checklist is in [docs/operations/operator-handoff.md](docs/operations/operator-handoff.md).
+
+## Architecture
+
+![cron-albo-pretorio architecture](docs/architecture.svg)
+
+Hourly GitHub Action runs `apt_cron.py`, which fetches notices from the APT API, publishes new/changed acts to Telegram, persists fingerprints in `notices.json` state, and regenerates the committed `public/index.*` (served by GitHub Pages). Diagram generated with [Archify](https://github.com/tt-a1i/archify); the private archive stack is a separate local harness, not shown.
 
 ## Architecture
 
@@ -287,3 +293,241 @@ python3 -m unittest discover -s tests -v
 ```
 
 The tests use local fixtures and fake transports; they do not contact APT Basilicata or Telegram. They cover the published outputs (Telegram HTML, captions, index files), the exact message layout, the four state headlines and their precedence, HTML escaping of hostile values, the unknown-expiry note, the multipart document upload and its 50 MB bound, the exact included and excluded field sets, the unchanged dedupe behavior, PDF and non-PDF attachments, partial document-failure recovery, the credential-free refresh path, the archive criteria and pagination, the oldest-to-newest publication order and the `--backfill` path.
+
+## Private archive: commands from zero to local proof
+
+The private archive stack is separate from n8n. It starts Infisical with PostgreSQL
+and Redis and exposes Infisical only on loopback. The rclone service is a one-shot
+`transfer` profile. The commands below prove the stack and the two destination
+shapes without contacting Dropbox or Google Workspace.
+
+### 1. Check prerequisites
+
+```sh
+python3 --version
+python3 -m unittest discover -s tests -q
+docker --version
+docker compose version
+```
+
+### 2. Create the local configuration
+
+```sh
+cp .env.archive.example .env.archive
+chmod 600 .env.archive
+$EDITOR .env.archive
+```
+
+Generate values locally and paste them into `.env.archive`; do not commit or paste
+them into a command, issue, log or chat:
+
+```sh
+openssl rand -hex 16       # INFISICAL_ENCRYPTION_KEY
+openssl rand -base64 32    # INFISICAL_AUTH_SECRET
+```
+
+Use a URL-safe value for `INFISICAL_DB_PASSWORD` and the same value in
+`INFISICAL_DB_CONNECTION_URI`. Keep `INFISICAL_ENCRYPTION_KEY` backed up. Losing
+it makes the stored Infisical secrets unreadable.
+
+### 3. Validate and start Infisical
+
+```sh
+docker compose --env-file .env.archive \
+  -f docker-compose.archive.yml config --quiet
+
+docker compose --env-file .env.archive \
+  -f docker-compose.archive.yml up -d --wait \
+  infisical-db infisical-redis infisical
+
+curl --fail http://127.0.0.1:8081/api/status
+```
+
+Open `http://127.0.0.1:8081`, create the first Infisical administrator, then
+create an archive project, a `prod` environment and the `/rclone` path.
+
+#### Access from the office Windows PC (test phase)
+
+The Compose file publishes Infisical on three binds for testing:
+`127.0.0.1:8081` (this host), `100.95.65.95:8081` (Tailscale) and
+`192.168.87.15:8081` (LAN). From the office PC (`100.95.231.124`) open:
+
+```text
+http://192.168.87.15:8081/admin/signup   (first run only)
+http://100.95.65.95:8081                 (Tailscale, preferred after setup)
+```
+
+In PowerShell on the Windows PC, locate the existing rclone configuration
+without printing its tokens:
+
+```powershell
+rclone config file
+Test-Path "$env:APPDATA\rclone\rclone.conf"
+```
+
+Expected path: `C:\Users\Admin\AppData\Roaming\rclone\rclone.conf`.
+Copy from that file only the value after `token =` for the Dropbox remote and
+for the Google Drive remote. Paste those JSON values into Infisical (step 4),
+never into chat, Git or shell history.
+
+#### Infisical UI walkthrough
+
+1. Sign up as administrator, then create a project named `archivio`.
+2. Set the environment slug to `prod` and create the folder path `/rclone`.
+3. Open Secrets for environment `prod`, path `/rclone`, and add the seven
+   variables from step 4 below.
+4. Open Access Control, create a Universal Auth identity `archive-runner`
+   limited to project `archivio`, environment `prod`, path `/rclone` only.
+5. Save the returned Client ID. Keep the Client Secret only in the protected
+   `.env.archive` on the server host; do not paste it into chat.
+
+The server already verified both providers with rclone 1.76.0
+(`rclone about dropbox_archive:` and `rclone about drive_archive:`) using the
+tokens stored only in `.env.archive` (mode `0600`).
+
+### 4. Add Dropbox and Google Workspace secrets
+
+Create a Universal Auth machine identity restricted to that project, environment
+and path. Store these variables in Infisical, never in Git or Compose:
+
+```text
+RCLONE_CONFIG_DROPBOX_ARCHIVE_TYPE=dropbox
+RCLONE_CONFIG_DROPBOX_ARCHIVE_TOKEN=<Dropbox OAuth token JSON>
+RCLONE_CONFIG_DRIVE_ARCHIVE_TYPE=drive
+RCLONE_CONFIG_DRIVE_ARCHIVE_TOKEN=<Google OAuth token JSON>
+RCLONE_CONFIG_DRIVE_ARCHIVE_SCOPE=drive
+RCLONE_CONFIG_DRIVE_ARCHIVE_CLIENT_ID=<Google OAuth client_id>
+RCLONE_CONFIG_DRIVE_ARCHIVE_CLIENT_SECRET=<Google OAuth client_secret>
+```
+
+Google Workspace is accessed through rclone's `drive` backend. Set the destination
+folders in the protected `.env.archive` file:
+
+```text
+APT_ARCHIVE_DROPBOX_ROOT=/Ced
+APT_ARCHIVE_DRIVE_ROOT=Ced
+```
+
+Install the official Infisical CLI only if you want to run it from the host; the
+`archive-runner` image already contains it.
+
+```sh
+infisical --version
+```
+
+Log in with Universal Auth without placing the client secret in shell history:
+
+```sh
+export INFISICAL_DOMAIN=http://127.0.0.1:8081
+infisical login --method=universal-auth \
+  --client-id="$INFISICAL_CLIENT_ID" \
+  --client-secret="$INFISICAL_CLIENT_SECRET" \
+  --silent --plain
+```
+
+### 5. Run the private archive
+
+The runner copies the official documents the Telegram run already announces. It
+fetches the bytes into memory, streams them with `rclone rcat` into the human
+act folder, reads them back and compares size and SHA-256, and writes the
+technical files only when the whole inventory matches on both Dropbox and
+Google Drive. It sends nothing to Telegram and writes no publication state.
+
+Dry run first. It reads the source and transfers nothing:
+
+```sh
+docker compose --env-file .env.archive \
+  -f docker-compose.archive.yml run --rm archive-runner --archive-private-dry-run
+```
+
+#### Remote folder layout
+
+Both destinations share one layout. The root is configured per remote
+(`APT_ARCHIVE_DROPBOX_ROOT` = `/Ced`, `APT_ARCHIVE_DRIVE_ROOT` =
+`Ced`): the shared CED team folder root itself, never a personal root and
+no extra project subfolder. The act tree under it is built into
+`private_archive.build_manifest`:
+
+```text
+Ced/Albo_Pretorio/<YYYY>/<YYYY-MM-DD>_<numero>/<file>.pdf
+Ced/Albo_Pretorio/<YYYY>/<YYYY-MM-DD>_<numero>/_tecnico/index.json
+Ced/Albo_Pretorio/<YYYY>/<YYYY-MM-DD>_<numero>/_tecnico/manifest.json
+Ced/Albo_Pretorio/<YYYY>/<YYYY-MM-DD>_<numero>/_tecnico/.archive-complete.json
+```
+
+The date is ISO `YYYY-MM-DD` (act date `cntDataNumeroPap`, fallback publication
+date), so folders sort chronologically. PDFs sit directly in the act folder
+for human browsing; `_tecnico/` (sorted last) holds the machine data: notice
+id, per-file SHA-256 and size, manifest digest and completion marker. The
+marker is written there only after size and SHA-256 verification on both
+Dropbox and Drive (ADR 0017, ADR 0018). A future scraper (supplier portal,
+procurement, transparency) reuses the same CED root and adds its own project
+folder under `APT-Basilicata`, for example `Portale_Fornitori`, without
+changing the other project's paths.
+
+```sh
+docker compose --env-file .env.archive \
+  -f docker-compose.archive.yml run --rm archive-runner --archive-private-dry-run
+```
+
+Live run, with secrets injected by Infisical:
+
+```sh
+export INFISICAL_TOKEN=$(infisical login --method=universal-auth \
+  --client-id="$INFISICAL_CLIENT_ID" \
+  --client-secret="$INFISICAL_CLIENT_SECRET" --silent --plain)
+export INFISICAL_PROJECT_ID=<archive project id>
+export INFISICAL_DOMAIN=http://127.0.0.1:8081
+
+docker compose --env-file .env.archive \
+  -f docker-compose.archive.yml run --rm archive-runner
+```
+
+Without `INFISICAL_TOKEN` the runner uses the `RCLONE_CONFIG_*` values already in
+`.env.archive`. Use one secret source per run, never both.
+
+### 6. Legacy packaged-directory smoke test
+
+The older `transfer` profile copies a mounted fixture directory. It stays for
+regression checks of the shell harness:
+
+```sh
+docker compose --env-file .env.archive \
+  -f docker-compose.archive.yml run --rm archive-transfer
+```
+
+Expected result: `rclone check --download` reports zero differences for both
+Dropbox-shaped and Drive-shaped destinations.
+
+### 7. Stop safely
+
+```sh
+docker compose --env-file .env.archive \
+  -f docker-compose.archive.yml ps
+docker compose --env-file .env.archive \
+  -f docker-compose.archive.yml logs --tail=100 infisical
+docker compose --env-file .env.archive \
+  -f docker-compose.archive.yml down
+```
+
+`down` keeps the PostgreSQL and Redis volumes. Do not use `down -v` unless you
+intend to delete the Infisical database and have a verified backup.
+
+Production status: the Compose foundation, the Infisical instance, the
+`archive-runner` image and the in-memory `rclone rcat` path are verified against
+real rclone 1.76.0 local backends, including idempotent reruns and conflict abort.
+Real Dropbox and Google Workspace OAuth tokens are still operator input, so no
+real cloud transfer has been proven. Do not describe the cloud copy as verified
+until those provider tests run.
+
+## Tests for the private archive
+
+```sh
+python3 -m unittest tests.test_private_archive -v
+```
+
+The suite covers the digest-derived package path, both destinations, the
+completion marker, oversize rejection before any `rclone` call, the single-writer
+lock, conflict abort without overwrite, partial-failure retry that re-sends only
+the missing file, an already-verified notice skipped without a single byte, and
+path traversal through hostile notice or filename values.
