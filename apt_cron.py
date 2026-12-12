@@ -876,60 +876,101 @@ def _run_private_archive_locked(transport, config, dry_run=False):
         by_url = {f.get("source_url"): f for f in entry.get("files", []) if f.get("source_url")}
         changed, fetch_failed = [], False
         doc_urls = notice_document_urls(notice)
+        bodies = {}
         for url in doc_urls:
-            row = by_url.get(url)
-            if row is None and len(doc_urls) == len(by_url):
-                # Signed/rotated download URLs no longer match exactly; fall
-                # back to positional pairing (same construction order) only
-                # when the counts line up exactly.
-                row = list(by_url.values())[doc_urls.index(url)]
-            if row is None:
-                continue
             try:
-                body = transport.fetch_bytes(url)
+                bodies[url] = transport.fetch_bytes(url)
             except Exception as error:  # noqa: BLE001 - retry next run, keep alert unset
                 fetch_failed = True
+                bodies[url] = None
                 progress(f"[archive] ricontrollo sorgente atto {key} fallito: {error}")
+        _pages_cache = {}
+        def _body_pages(url):
+            if url not in _pages_cache:
+                _pages_cache[url] = private_archive.pdf_page_fingerprints(bodies[url]) if bodies.get(url) else None
+            return _pages_cache[url]
+        _ced_pages = {}
+        def _row_expected_pages(row):
+            if row.get("page_sha256s"):
+                return row["page_sha256s"]
+            _name = Path(row["path"]).name
+            if _name in _ced_pages:
+                return _ced_pages[_name]
+            _pages = None
+            if archive.destinations:
+                try:
+                    _orig = archive._fetch_verified_bytes(archive.destinations[0], entry.get("package_path", ""), [{"path": _name, "sha256": row.get("sha256"), "size": row.get("size", 0)}]).get(_name, b"")
+                    _pages = private_archive.pdf_page_fingerprints(_orig) if _orig else None
+                except Exception:  # noqa: BLE001 - fall back to text/bytes
+                    _pages = None
+            _ced_pages[_name] = _pages
+            if _pages:
+                row["page_sha256s"] = _pages
+            return _pages
+        def _content_matches(row, url):
+            """True/False = content-equal/changed, None = inconclusive."""
+            body = bodies.get(url)
+            if body is None:
+                return None
+            if str(row.get("path", "")).lower().endswith(".pdf"):
+                if body[:4] != b"%PDF":
+                    return None
+                expected = _row_expected_pages(row)
+                if expected:
+                    actual_pages = _body_pages(url)
+                    return None if actual_pages is None else actual_pages == expected
+                if row.get("text_sha256"):
+                    th = private_archive.pdf_text_fingerprint(body)
+                    return None if th is None else th == row["text_sha256"]
+                return hashlib.sha256(body).hexdigest() == row.get("sha256") and len(body) == row.get("size")
+            return hashlib.sha256(body).hexdigest() == row.get("sha256") and len(body) == row.get("size")
+        # Identity matching: exact URL first. A rotated URL matches a row
+        # only when its content is proven identical (unique candidate);
+        # position/count alone never equates attachments.
+        matched = {}
+        used_row_urls = set()
+        for url in doc_urls:
+            if url in by_url:
+                matched[url] = by_url[url]
+                used_row_urls.add(url)
+        unmatched_rows = [f for u, f in by_url.items() if u not in used_row_urls]
+        unmatched_urls = []
+        for url in doc_urls:
+            if url in matched:
                 continue
-            # An HTML error page from the download endpoint is inconclusive,
-            # not a changed source: never alert on a non-PDF body for a PDF row.
-            if str(row.get("path", "")).lower().endswith(".pdf") and body[:4] != b"%PDF":
+            body = bodies.get(url)
+            if body is None:
+                continue
+            if body[:4] != b"%PDF" and any(str(r.get("path", "")).lower().endswith(".pdf") for r in unmatched_rows):
                 fetch_failed = True
                 progress(f"[archive] ricontrollo sorgente atto {key} non conclusivo per {url}")
                 continue
-            actual = hashlib.sha256(body).hexdigest()
-            if row.get("text_sha256") and str(row.get("path", "")).lower().endswith(".pdf"):
-                # The endpoint regenerates PDFs per download: byte identity
-                # never matches. Compare extracted text content instead.
-                text_hash = private_archive.pdf_text_fingerprint(body)
-                if text_hash is None:
-                    fetch_failed = True
-                    progress(f"[archive] ricontrollo sorgente atto {key} senza testo estraibile per {url}")
-                    continue
-                if text_hash != row["text_sha256"]:
-                    changed.append({"source_url": url, "expected_sha256": row.get("sha256"),
-                                    "actual_sha256": actual, "text_changed": True})
+            candidates = [r for r in unmatched_rows if _content_matches(r, url) is True]
+            if len(candidates) == 1:
+                matched[url] = candidates[0]
+                unmatched_rows.remove(candidates[0])
+            else:
+                unmatched_urls.append(url)
+        for url in unmatched_urls:
+            _change = {"source_url": url, "kind": "inventory_new",
+                       "actual_sha256": hashlib.sha256(bodies[url]).hexdigest()}
+            if len(unmatched_rows) == 1:
+                _change["expected_sha256"] = unmatched_rows[0].get("sha256")
+                _change["possible_predecessor_path"] = unmatched_rows[0].get("path")
+            changed.append(_change)
+        for row in unmatched_rows:
+            changed.append({"source_url": row.get("source_url"), "kind": "inventory_missing",
+                            "path": row.get("path"), "expected_sha256": row.get("sha256")})
+        for url, row in matched.items():
+            verdict = _content_matches(row, url)
+            if verdict is None:
+                fetch_failed = True
+                progress(f"[archive] ricontrollo sorgente atto {key} non conclusivo per {url}")
                 continue
-            if not row.get("text_sha256") and str(row.get("path", "")).lower().endswith(".pdf") and archive.destinations:
-                # Legacy row without a text fingerprint: compare extracted
-                # text against the verified Ced original once, then store
-                # the fingerprint so later runs never byte-alert.
-                _name = Path(row["path"]).name
-                try:
-                    _orig = archive._fetch_verified_bytes(archive.destinations[0], entry.get("package_path", ""), [{"path": _name, "sha256": row.get("sha256"), "size": row.get("size", 0)}]).get(_name, b"")
-                except Exception:  # noqa: BLE001 - fall through to byte compare
-                    _orig = b""
-                _orig_th = private_archive.pdf_text_fingerprint(_orig) if _orig else None
-                _new_th = private_archive.pdf_text_fingerprint(body)
-                if _orig_th and _new_th:
-                    row["text_sha256"] = _orig_th
-                    if _new_th != _orig_th:
-                        changed.append({"source_url": url, "expected_sha256": row.get("sha256"),
-                                        "actual_sha256": actual, "text_changed": True})
-                    continue
-            if actual != row.get("sha256") or len(body) != row.get("size"):
-                changed.append({"source_url": url, "expected_sha256": row.get("sha256"),
-                                "actual_sha256": actual})
+            if verdict is False:
+                changed.append({"source_url": url, "kind": "content",
+                                "expected_sha256": row.get("sha256"),
+                                "actual_sha256": hashlib.sha256(bodies[url]).hexdigest()})
         if fetch_failed and not changed:
             continue
         stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -977,23 +1018,52 @@ def _run_private_archive_locked(transport, config, dry_run=False):
                 # in transfer would otherwise overwrite silently).
                 _entry = (archive.load_registry()["notices"].get(key) or {})
                 _by_url = {f.get("source_url"): f for f in _entry.get("files", []) if f.get("source_url")}
-                def _row_for(_doc, _idx):
-                    if _doc["source_url"] in _by_url:
-                        return _by_url[_doc["source_url"]]
-                    _rows = list(_by_url.values())
-                    return _rows[_idx] if _idx < len(_rows) and len(documents) == len(_rows) else None
-                def _content_changed(_doc, _row):
+                def _doc_matches(_doc, _row):
+                    if _row.get("page_sha256s"):
+                        _pages = private_archive.pdf_page_fingerprints(_doc["content"])
+                        if _pages is not None:
+                            return _pages == _row["page_sha256s"]
                     if _row.get("text_sha256"):
                         _th = private_archive.pdf_text_fingerprint(_doc["content"])
                         if _th is not None:
-                            return _th != _row["text_sha256"]
-                    return hashlib.sha256(_doc["content"]).hexdigest() != _row.get("sha256")
+                            return _th == _row["text_sha256"]
+                    return hashlib.sha256(_doc["content"]).hexdigest() == _row.get("sha256")
+                # Inventory + content detection on the stage path: URL or
+                # inventory changes alter the notice fingerprint, so such
+                # acts arrive here as pending instead of via revalidation.
+                # Exact URL identity first; a rotated URL matches a missing
+                # row only on proven content identity (unique candidate).
+                _matched_rows = {}
+                _used_urls = set()
+                for _d in documents:
+                    _r = _by_url.get(_d["source_url"])
+                    if _r is not None:
+                        _matched_rows[_d["source_url"]] = _r
+                        _used_urls.add(_d["source_url"])
+                _missing_rows = [f for u, f in _by_url.items() if u not in _used_urls]
                 _changed = [
-                    {"source_url": d["source_url"], "expected_sha256": _row_for(d, _i).get("sha256"),
+                    {"source_url": d["source_url"], "kind": "content",
+                     "expected_sha256": _matched_rows[d["source_url"]].get("sha256"),
                      "actual_sha256": hashlib.sha256(d["content"]).hexdigest()}
-                    for _i, d in enumerate(documents) if _row_for(d, _i) is not None
-                    and _content_changed(d, _row_for(d, _i))
+                    for d in documents if d["source_url"] in _matched_rows
+                    and not _doc_matches(d, _matched_rows[d["source_url"]])
                 ]
+                for _d in documents:
+                    if _d["source_url"] in _matched_rows:
+                        continue
+                    _cands = [r for r in _missing_rows if _doc_matches(_d, r)]
+                    if len(_cands) == 1:
+                        _missing_rows.remove(_cands[0])
+                    else:
+                        _e = {"source_url": _d["source_url"], "kind": "inventory_new",
+                              "actual_sha256": hashlib.sha256(_d["content"]).hexdigest()}
+                        if len(_missing_rows) == 1:
+                            _e["expected_sha256"] = _missing_rows[0].get("sha256")
+                            _e["possible_predecessor_path"] = _missing_rows[0].get("path")
+                        _changed.insert(0, _e)
+                for _r in _missing_rows:
+                    _changed.append({"source_url": _r.get("source_url"), "kind": "inventory_missing",
+                                     "path": _r.get("path"), "expected_sha256": _r.get("sha256")})
                 if _changed and any(v.get("status") == "verified" for v in (_entry.get("destinations") or {}).values()):
                     _reg = archive.load_registry()
                     _target = _reg["notices"].setdefault(key, {})
