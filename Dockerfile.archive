@@ -17,7 +17,7 @@ RUN apt-get update \
        pandoc tesseract-ocr tesseract-ocr-ita \
        libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/* \
-    && pip install --no-cache-dir "weasyprint>=62" "pymupdf>=1.24" \
+    && pip install --no-cache-dir "weasyprint==70.0" "pymupdf==2.2" \
     && curl -fsSL "https://downloads.rclone.org/v${RCLONE_VERSION}/rclone-v${RCLONE_VERSION}-linux-${TARGETARCH}.zip" -o /tmp/rclone.zip \
     && unzip -q /tmp/rclone.zip -d /tmp \
     && install -m 0755 "/tmp/rclone-v${RCLONE_VERSION}-linux-${TARGETARCH}/rclone" /usr/local/bin/rclone \

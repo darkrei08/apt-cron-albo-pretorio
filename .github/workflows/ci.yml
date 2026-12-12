@@ -24,7 +24,33 @@ jobs:
           pip install -r requirements-convert.txt
 
       - name: Compile sources and tests
-        run: python3 -m py_compile apt_cron.py tests/test_apt_cron.py
+        run: python3 -m py_compile apt_cron.py private_archive.py publication_state.py tools/convert.py tests/test_apt_cron.py
 
       - name: Run full test suite
         run: python3 -m unittest discover -s tests -v
+
+  archive-image:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate Compose configuration
+        env:
+          INFISICAL_IMAGE: infisical:v0.167.23
+          INFISICAL_DB_PASSWORD: ci-dummy
+          INFISICAL_ENCRYPTION_KEY: ci-dummy
+          INFISICAL_AUTH_SECRET: ci-dummy
+          INFISICAL_DB_CONNECTION_URI: postgres://ci:ci@localhost:5432/ci
+          ARCHIVE_VERSION_PATH: /tmp/version
+          ARCHIVE_SOURCE_HOST_DIR: /tmp
+        run: docker compose -f docker-compose.archive.yml --profile private-archive config --quiet
+
+      - name: Build archive image
+        run: docker build -f Dockerfile.archive -t apt-archive-ci .
+
+      - name: Entrypoint rejects partial Infisical config
+        run: |
+          set +e
+          docker run --rm -e INFISICAL_TOKEN=dummy apt-archive-ci --archive-private-dry-run 2>&1 | grep -q "without INFISICAL_PROJECT_ID"
+          test $? -eq 0

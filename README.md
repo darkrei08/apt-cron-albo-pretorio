@@ -297,7 +297,8 @@ The tests use local fixtures and fake transports; they do not contact APT Basili
 ## Private archive: commands from zero to local proof
 
 The private archive stack is separate from n8n. It starts Infisical with PostgreSQL
-and Redis and exposes Infisical only on loopback. The rclone service is a one-shot
+and Redis and exposes Infisical on loopback plus the host's Tailscale/LAN
+addresses (test phase; restrict after setup). The rclone service is a one-shot
 `transfer` profile. The commands below prove the stack and the two destination
 shapes without contacting Dropbox or Google Workspace.
 
@@ -349,12 +350,13 @@ create an archive project, a `prod` environment and the `/rclone` path.
 #### Access from the office Windows PC (test phase)
 
 The Compose file publishes Infisical on three binds for testing:
-`127.0.0.1:8081` (this host), `100.95.65.95:8081` (Tailscale) and
-`192.168.87.15:8081` (LAN). From the office PC (`100.95.231.124`) open:
+`127.0.0.1:8081` (this host), `<TAILSCALE_IP>:8081` and `<LAN_IP>:8081`
+(replace with the host's actual addresses; do not commit real IPs). From the
+office PC open:
 
 ```text
-http://192.168.87.15:8081/admin/signup   (first run only)
-http://100.95.65.95:8081                 (Tailscale, preferred after setup)
+http://<LAN_IP>:8081/admin/signup   (first run only)
+http://<TAILSCALE_IP>:8081          (Tailscale, preferred after setup)
 ```
 
 In PowerShell on the Windows PC, locate the existing rclone configuration
@@ -462,7 +464,7 @@ id, per-file SHA-256 and size, manifest digest and completion marker. The
 marker is written there only after size and SHA-256 verification on both
 Dropbox and Drive (ADR 0017, ADR 0018). A future scraper (supplier portal,
 procurement, transparency) reuses the same CED root and adds its own project
-folder under `APT-Basilicata`, for example `Portale_Fornitori`, without
+folder under the same CED root, for example `Portale_Fornitori`, without
 changing the other project's paths.
 
 ```sh

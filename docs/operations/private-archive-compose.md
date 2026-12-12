@@ -91,8 +91,8 @@ The local CLI installation and Universal Auth login are operator-owned. The
 
 The runner fetches every official document into memory, streams the bytes with
 `rclone rcat` into the human act folder
-(`CED/APT-Basilicata/Albo_Pretorio/<YYYY>/<YYYY-MM-DD>_<numero>/` on Dropbox,
-`Ced/APT-Basilicata/...` on Drive), reads them back and compares size and
+(`/Ced/Albo_Pretorio/<YYYY>/<YYYY-MM-DD>_<numero>__<responsabile>__<titolo>/` on Dropbox,
+`Ced/Albo_Pretorio/...` on Drive), reads them back and compares size and
 SHA-256, and writes `_tecnico/.archive-complete.json`, `index.json` and
 `manifest.json` only after the whole inventory matches. A verified notice is skipped on the next run
 without downloading or uploading a byte.

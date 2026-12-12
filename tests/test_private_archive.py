@@ -186,14 +186,27 @@ class PrivateArchiveTest(unittest.TestCase):
         self.assertEqual(leftovers, [])
 
     def test_second_process_fails_closed_while_the_lock_is_held(self):
-        fake = FakeRclone()
+        # Same-process nesting is reentrant by design (whole-run lock wraps
+        # stage/refresh); a second PROCESS must still fail closed.
+        import subprocess as _subprocess
+        import sys as _sys
         with tempfile.TemporaryDirectory() as directory:
-            archive = self.make_archive(directory, fake)
-            with private_archive.single_writer(archive.lock_path):
-                with self.assertRaises(RuntimeError):
-                    archive.stage_notice(notice(), "fp", self.documents())
-
-        self.assertEqual(fake.commands, [])
+            lock = Path(directory) / "registry.json.lock"
+            code = (
+                "import private_archive\n"
+                f"lock = r'{lock}'\n"
+                "try:\n"
+                "    with private_archive.single_writer(lock):\n"
+                "        print('ACQUIRED')\n"
+                "except RuntimeError:\n"
+                "    print('BLOCKED')\n"
+            )
+            with private_archive.single_writer(lock):
+                proc = _subprocess.run(
+                    [_sys.executable, "-c", code], capture_output=True, text=True,
+                    cwd=str(Path(private_archive.__file__).resolve().parent), timeout=60,
+                )
+        self.assertEqual(proc.stdout.strip(), "BLOCKED", proc.stderr)
 
 
 
@@ -213,10 +226,10 @@ class PrivateArchiveTest(unittest.TestCase):
         for record in result["destinations"].values():
             self.assertEqual(record.get("verify_method"), "native-hash")
 
-    def test_same_size_changed_content_is_reuploaded_and_verified(self):
-        # Regression (live, act 799164): source PDF changed between runs with
-        # identical size; Drive kept the old bytes and verify failed forever
-        # because upload was skipped on size match. Content must be replaced.
+    def test_same_size_changed_source_is_conflict_never_overwritten(self):
+        # Immutable archive: a source object with different bytes at the same
+        # path/size must conflict, never be overwritten. (Supersedes the old
+        # act-799164 republication overwrite; revisions get their own paths.)
         fake = FakeRclone()
         with tempfile.TemporaryDirectory() as directory:
             archive = self.make_archive(directory, fake)
@@ -225,11 +238,11 @@ class PrivateArchiveTest(unittest.TestCase):
             changed = self.documents()
             changed[0] = dict(changed[0], content=b"XXXX")  # same size (4), new bytes
             second = archive.stage_notice(notice(), "fp2", changed)
-        self.assertTrue(second["ok"], second)
+        self.assertFalse(second["ok"], second)
         for record in second["destinations"].values():
-            self.assertEqual(record["status"], "verified")
+            self.assertEqual(record["status"], "conflict")
         drive_doc = [t for t in fake.objects if t.startswith("drive_archive:") and t.endswith("atto.pdf")][0]
-        self.assertEqual(fake.objects[drive_doc], b"XXXX")
+        self.assertEqual(fake.objects[drive_doc], b"atto")  # original preserved
 
     def test_wrong_native_hash_is_rejected_not_marked_verified(self):
         fake = FakeRclone()
@@ -753,6 +766,38 @@ class RunPrivateArchiveTest(unittest.TestCase):
                 names = {Path(f["path"]).name for f in reg2["notices"]["791962"]["files"]}
         self.assertEqual(second.get("readme_refreshed", 0), 1)
         self.assertIn("allegato.md", names)
+
+    def test_stale_destination_digest_is_not_treated_as_verified(self):
+        # Crash after stage_notice saved the new entry digest but before
+        # transfer finished: destination records still attest the old digest.
+        # The next run must not skip the act as already verified.
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            transport = StubTransport(self.SOURCE, self.ATTACHMENTS, self.DOCUMENTS)
+            with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
+                apt_cron.run_private_archive(transport, self.config(directory), dry_run=False)
+                reg_path = Path(directory) / "registry.json"
+                reg = json.loads(reg_path.read_text())
+                entry = reg["notices"]["791962"]
+                entry["manifest_digest"] = "0" * 64  # simulate post-crash save
+                reg_path.write_text(json.dumps(reg))
+                second = apt_cron.run_private_archive(transport, self.config(directory), dry_run=False)
+                reg2 = json.loads(reg_path.read_text())
+                entry2 = reg2["notices"]["791962"]
+        self.assertGreaterEqual(second.get("staged", 0) + second.get("readme_refreshed", 0), 1)
+        self.assertNotEqual(entry2.get("manifest_digest"), "0" * 64)
+        self.assertTrue(all(v.get("status") == "verified" and v.get("manifest_digest") == entry2["manifest_digest"]
+                            for v in entry2["destinations"].values()))
+
+    def test_single_writer_is_reentrant_in_one_process(self):
+        import tempfile as _tf
+        with _tf.TemporaryDirectory() as directory:
+            lock = Path(directory) / "x.lock"
+            with private_archive.single_writer(lock):
+                with private_archive.single_writer(lock):
+                    pass
+            with private_archive.single_writer(lock):  # released cleanly
+                pass
 
     def test_bounded_run_does_not_rewrite_global_indexes(self):
         # H1: --archive-only-notice must not replace Indice completo with a subset.

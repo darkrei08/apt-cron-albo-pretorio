@@ -11,6 +11,7 @@ import os
 import re
 import subprocess
 import tempfile
+import threading
 import unicodedata
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -203,10 +204,17 @@ def build_manifest(notice, fingerprint, documents, package_path_override=None):
                 f"document exceeds {DOCUMENT_MAX_BYTES} bytes: {document.get('source_url')}"
             )
         name = _safe_filename(document.get("filename"))
-        seen = used.get(name, 0)
-        used[name] = seen + 1
+        # Case-insensitive dedup: Dropbox/Drive folders collide on case.
+        seen = used.get(name.lower(), 0)
+        used[name.lower()] = seen + 1
         if seen:
-            name = f"{index + 1}-{name}"
+            candidate = f"{index + 1}-{name}"
+            suffix = 2
+            while candidate.lower() in used:
+                candidate = f"{index + 1}-{suffix}-{name}"
+                suffix += 1
+            name = candidate
+            used[name.lower()] = 1
         path = name
         row = {
             "path": path,
@@ -404,20 +412,46 @@ def build_readme(notice, manifest):
 
 
 
+_WRITER_LOCKS = {}
+_WRITER_LOCKS_GUARD = threading.Lock()
+
+
 @contextlib.contextmanager
 def single_writer(lock_path):
-    """Local single-writer guard. Cross-client locking is out of scope (ADR 0018)."""
+    """Local single-writer guard. Cross-client locking is out of scope (ADR 0018).
+
+    Reentrant within one process: nested acquisition (whole-run lock in
+    apt_cron wrapping stage/refresh locks) increments a depth counter
+    instead of flocking again, which would fail against itself.
+    """
     lock_path = Path(lock_path)
-    lock_path.parent.mkdir(parents=True, exist_ok=True)
-    handle = open(lock_path, "a+")
+    key = str(lock_path.resolve())
+    with _WRITER_LOCKS_GUARD:
+        held = _WRITER_LOCKS.get(key)
+        if held is not None:
+            held[1] += 1
+            acquired = False
+        else:
+            lock_path.parent.mkdir(parents=True, exist_ok=True)
+            handle = open(lock_path, "a+")
+            try:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                handle.close()
+                raise RuntimeError(f"another archive process holds {lock_path}") from None
+            _WRITER_LOCKS[key] = [handle, 1]
+            acquired = True
     try:
-        try:
-            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
-            raise RuntimeError(f"another archive process holds {lock_path}") from None
         yield
     finally:
-        handle.close()
+        with _WRITER_LOCKS_GUARD:
+            held = _WRITER_LOCKS.get(key)
+            if held is not None:
+                held[1] -= 1
+                if held[1] <= 0:
+                    handle = held[0]
+                    del _WRITER_LOCKS[key]
+                    handle.close()
 
 
 def _text(value):
@@ -645,11 +679,20 @@ class PrivateArchive:
                 if self._existing_matches(destination, target, file):
                     record["files"][path] = {"status": "uploaded", "remote_id": None}
                     continue
-                # Same size, different bytes. Overwrite only when this notice's
-                # fingerprint changed since the last verified run in the
-                # registry (source republication, live act 799164). A remote
-                # object we never verified with a different fingerprint is a
-                # conflict: abort this destination without overwriting.
+                # Same size, different bytes. Source originals are NEVER
+                # overwritten (immutable archive): a differing source object
+                # is a conflict for the operator/revision flow to resolve.
+                # Regenerable derived files (README.pdf, <stem>.md) may be
+                # replaced only when this destination was verified under a
+                # different manifest digest.
+                _is_source = file.get("source_url") is not None or (
+                    path.lower().endswith(".pdf") and path.lower() != "readme.pdf"
+                )
+                if _is_source:
+                    record["status"] = "conflict"
+                    record["files"][path] = {"status": "conflict", "remote_id": None}
+                    record["last_error"] = f"existing source object differs for {path}"
+                    return
                 registry = self.load_registry()
                 entry = registry.get("notices", {}).get(str(manifest.get("notice_id") or ""), {})
                 previous = (entry.get("destinations", {}).get(destination.get("name"), {}) or {})
@@ -821,7 +864,14 @@ class PrivateArchive:
             with handle:
                 json.dump(registry, handle, sort_keys=True, indent=2)
                 handle.write("\n")
+                handle.flush()
+                os.fsync(handle.fileno())
             os.replace(handle.name, self.registry_path)
+            _dir_fd = os.open(self.registry_path.parent, os.O_DIRECTORY)
+            try:
+                os.fsync(_dir_fd)
+            finally:
+                os.close(_dir_fd)
         except Exception:
             Path(handle.name).unlink(missing_ok=True)
             raise
@@ -1044,6 +1094,12 @@ class PrivateArchive:
                     _th = pdf_text_fingerprint(contents.get(_row["path"], b""))
                     if _th:
                         _row["text_sha256"] = _th
+            # build_manifest hashed b"" placeholders for non-PDF sources, so
+            # its conversion fingerprint can never match the registry-based
+            # expectation. Recompute from the patched rows (real hashes).
+            _fp = conversion_fingerprint_for(source_files)
+            if _fp:
+                manifest["conversion_fingerprint"] = _fp
             # Non-PDF sources were fed as b"" placeholders, so the sheet built
             # inside build_manifest lists them as 0 byte. Rebuild it from the
             # patched rows (and re-render README.pdf) so sizes converge and
@@ -1092,6 +1148,18 @@ class PrivateArchive:
             # Legacy entry without cache fields: fall through once to
             # persist them (uploads still skip remotely matching files).
             for destination in self.destinations:
+                # Verify this destination's source files before attesting the
+                # manifest there: readback from destinations[0] alone does
+                # not prove the other copies are intact. Direct cat compare:
+                # manifest contents hold placeholders for non-PDF sources, so
+                # native-hash verification against them would false-fail.
+                for _file in manifest["files"]:
+                    if _file["path"] not in source_names:
+                        continue
+                    _target = self.target_for(destination, f"{manifest['package_path']}/{_file['path']}")
+                    _remote = self._cat(_target)
+                    if len(_remote) != _file["size"] or _sha256(_remote) != _file["sha256"]:
+                        raise UploadError(f"source verification failed at {_target}")
                 self._upload_converted(destination, manifest, source_names)
                 self._write_meta(destination, manifest)
             entry["readme_sha256"] = digest

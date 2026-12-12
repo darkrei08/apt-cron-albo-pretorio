@@ -34,7 +34,7 @@ jobs:
 
       - name: Compile sources and tests
         run: |
-          for file in apt_cron.py portal_monitor.py tests/test_apt_cron.py tests/test_portal_monitor.py; do
+          for file in apt_cron.py private_archive.py publication_state.py tools/convert.py portal_monitor.py tests/test_apt_cron.py tests/test_portal_monitor.py; do
             if [ -f "$file" ]; then
               python3 -m py_compile "$file"
             fi

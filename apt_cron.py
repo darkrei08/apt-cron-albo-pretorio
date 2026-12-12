@@ -673,6 +673,20 @@ def notice_document_urls(notice):
 
 
 def run_private_archive(transport, config, dry_run=False):
+    """Whole-run single-writer lock: revalidation/refresh/stage saves must
+    never interleave with another process holding a stale registry snapshot.
+    stage_notice/refresh_readme re-acquire the same lock reentrantly."""
+    import private_archive as _pa
+
+    if dry_run:  # read-only: take no lock, create no lock file
+        return _run_private_archive_locked(transport, config, dry_run)
+    registry_path = Path(config["archive_registry_path"])
+    lock_path = Path(config["archive_lock_path"] or f"{registry_path}.lock")
+    with _pa.single_writer(lock_path):
+        return _run_private_archive_locked(transport, config, dry_run)
+
+
+def _run_private_archive_locked(transport, config, dry_run=False):
     """Copy the official documents into the private Dropbox and Drive remotes.
 
     Document bytes are fetched into memory and fed to `rclone rcat`; nothing is
@@ -700,10 +714,16 @@ def run_private_archive(transport, config, dry_run=False):
     def already_verified(notice):
         entry = registry["notices"].get(notice_key(notice)) or {}
         destinations = entry.get("destinations") or {}
+        # Destination records must attest the CURRENT entry manifest digest:
+        # stage_notice saves the new digest before transferring, so a crash
+        # mid-transfer would otherwise leave stale "verified" records that
+        # make a partial package look complete forever.
         return (
             entry.get("fingerprint") == fingerprint(notice)
             and set(destinations) == destination_names
             and all(item.get("status") == "verified" for item in destinations.values())
+            and all(item.get("manifest_digest") == entry.get("manifest_digest")
+                    for item in destinations.values())
         )
 
     def _oldest_first_key(notice):
