@@ -870,6 +870,66 @@ def _run_private_archive_locked(transport, config, dry_run=False):
         result["readme_pending"] = len(refresh)
         return result
 
+    def _store_revision(notice, documents, changes):
+        """Archive a confirmed source revision under revision-<n>/ (original
+        package path untouched) and record it in entry.revisions.
+
+        Returns True only when every destination verified the revision.
+        Idempotent per change signature: a retry of the same detected
+        change reuses the same revision path/record instead of duplicating.
+        """
+        key = notice_key(notice)
+        _reg = archive.load_registry()
+        _target = _reg["notices"].setdefault(key, {})
+        _base_path = _target.get("package_path") or (_target.get("package_path") or "")
+        if not _base_path:
+            _target["source_revision_alert"] = {
+                "detected_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "changes": changes,
+            }
+            archive.save_registry(_reg)
+            return False
+        _signature = hashlib.sha256(json.dumps(changes, sort_keys=True).encode()).hexdigest()
+        _revisions = _target.setdefault("revisions", [])
+        _existing = next((r for r in reversed(_revisions) if r.get("signature") == _signature), None)
+        if _existing is not None:
+            _rev_no = _existing["revision"]
+            _rev_path = _existing["package_path"]
+        else:
+            _rev_no = len(_revisions) + 1
+            _rev_path = f"{_base_path}/revision-{_rev_no}"
+        _stored = False
+        try:
+            _manifest = private_archive.build_manifest(
+                notice, fingerprint(notice), documents, package_path_override=_rev_path
+            )
+            _records = {d["name"]: archive.transfer(d, _manifest) for d in archive.destinations}
+            _record = {
+                "revision": _rev_no,
+                "package_path": _rev_path,
+                "signature": _signature,
+                "detected_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "changes": changes,
+                "manifest_digest": _manifest["manifest_digest"],
+                "destinations": _records,
+            }
+            if _existing is not None:
+                _revisions[_revisions.index(_existing)] = _record
+            else:
+                _revisions.append(_record)
+            _stored = bool(_records) and all(r.get("status") == "verified" for r in _records.values())
+        except Exception as error:  # noqa: BLE001 - alert fallback below
+            progress(f"[archive] revisione atto {key} non archiviata: {error}")
+        if _stored:
+            _target.pop("source_revision_alert", None)
+        else:
+            _target["source_revision_alert"] = {
+                "detected_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "changes": changes,
+            }
+        archive.save_registry(_reg)
+        return _stored
+
     for notice in revalidation_due:
         key = notice_key(notice)
         entry = registry["notices"].get(key) or {}
@@ -975,8 +1035,32 @@ def _run_private_archive_locked(transport, config, dry_run=False):
             continue
         stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
         if changed:
-            entry["source_revision_alert"] = {"detected_at": stamp, "changes": changed}
+            # Confirmed content revisions (all changes kind=content with
+            # matched rows) are archived under revision-<n>/; inventory-only
+            # or inconclusive changes stay alert-only for the operator.
+            _rev_docs = []
+            if all(c.get("kind") == "content" for c in changed):
+                _rev_docs = [
+                    {"source_url": _u, "filename": Path(_r["path"]).name, "content": bodies[_u]}
+                    for _u, _r in matched.items() if bodies.get(_u) is not None
+                ]
+                if any(d["filename"].lower().endswith(".pdf") and d["content"][:4] != b"%PDF" for d in _rev_docs):
+                    _rev_docs = []
+            _stored = False
+            if _rev_docs:
+                registry["notices"][key] = entry
+                archive.save_registry(registry)
+                _stored = _store_revision(notice, _rev_docs, changed)
+                registry = archive.load_registry()
             result["source_changed"] += 1
+            if _rev_docs:
+                # Helper already persisted revision record or alert from a
+                # fresh load; saving the local snapshot would clobber it.
+                progress(f"[archive] revisione sorgente atto {key} "
+                         + ("archiviata, originale conservato" if _stored
+                            else "ATTENZIONE cambiata, originale conservato"))
+                continue
+            entry["source_revision_alert"] = {"detected_at": stamp, "changes": changed}
             progress(f"[archive] ATTENZIONE sorgente cambiata atto {key}: "
                      "originale conservato, revisione da gestire")
         else:
@@ -1065,15 +1149,16 @@ def _run_private_archive_locked(transport, config, dry_run=False):
                     _changed.append({"source_url": _r.get("source_url"), "kind": "inventory_missing",
                                      "path": _r.get("path"), "expected_sha256": _r.get("sha256")})
                 if _changed and any(v.get("status") == "verified" for v in (_entry.get("destinations") or {}).values()):
-                    _reg = archive.load_registry()
-                    _target = _reg["notices"].setdefault(key, {})
-                    _target["source_revision_alert"] = {
-                        "detected_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                        "changes": _changed,
-                    }
-                    archive.save_registry(_reg)
+                    _rev_ok = all(
+                        not d["filename"].lower().endswith(".pdf") or d["content"][:4] == b"%PDF"
+                        for d in documents
+                    )
+                    _stored = _store_revision(notice, documents, _changed) if _rev_ok else False
                     result["source_changed"] += 1
-                    progress(f"{index}/{total} atto {key}: ATTENZIONE sorgente cambiata, originale conservato")
+                    if _stored:
+                        progress(f"{index}/{total} atto {key}: revisione archiviata, originale conservato")
+                    else:
+                        progress(f"{index}/{total} atto {key}: ATTENZIONE sorgente cambiata, originale conservato")
                     done += 1
                     continue
             else:
