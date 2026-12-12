@@ -771,6 +771,40 @@ class RunPrivateArchiveTest(unittest.TestCase):
 
     @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
     @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
+    def test_revalidation_regenerated_bytes_same_text_no_alert(self):
+        # The source endpoint regenerates PDFs per download: different bytes,
+        # same text. That must not raise a source-change alert.
+        fitz = __import__("fitz")
+        def real_pdf(text):
+            doc = fitz.open(); page = doc.new_page()
+            page.insert_text((72, 72), text * 8)
+            body = doc.tobytes(); doc.close()
+            return body
+        original = real_pdf("Testo allegato originale abbastanza lungo. ")
+        regenerated_doc = fitz.open(stream=original, filetype="pdf")
+        regenerated_doc.set_metadata({"title": "Regenerated", "producer": "other"})
+        regenerated = regenerated_doc.tobytes(); regenerated_doc.close()
+        self.assertNotEqual(regenerated, original)
+        self.assertEqual(private_archive.pdf_text_fingerprint(regenerated),
+                         private_archive.pdf_text_fingerprint(original))
+        documents = {
+            "https://example.test/atto.pdf": real_pdf("Testo atto di prova abbastanza lungo. "),
+            "https://example.test/allegato.pdf": original,
+        }
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            config = self.config(directory); config["archive_revalidate_days"] = 0
+            transport = StubTransport(self.SOURCE, self.ATTACHMENTS, documents)
+            with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
+                apt_cron.run_private_archive(transport, config, dry_run=False)
+                transport.documents["https://example.test/allegato.pdf"] = regenerated
+                second = apt_cron.run_private_archive(transport, config, dry_run=False)
+                reg = json.loads((Path(directory) / "registry.json").read_text())
+                entry = reg["notices"]["791962"]
+        self.assertEqual(second.get("source_changed", 0), 0)
+        self.assertNotIn("source_revision_alert", entry)
+
+    @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
     def test_revalidation_rotated_url_matches_by_position(self):
         fitz = __import__("fitz")
         def real_pdf(text):

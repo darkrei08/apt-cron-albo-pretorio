@@ -878,6 +878,18 @@ def run_private_archive(transport, config, dry_run=False):
                 progress(f"[archive] ricontrollo sorgente atto {key} non conclusivo per {url}")
                 continue
             actual = hashlib.sha256(body).hexdigest()
+            if row.get("text_sha256") and str(row.get("path", "")).lower().endswith(".pdf"):
+                # The endpoint regenerates PDFs per download: byte identity
+                # never matches. Compare extracted text content instead.
+                text_hash = private_archive.pdf_text_fingerprint(body)
+                if text_hash is None:
+                    fetch_failed = True
+                    progress(f"[archive] ricontrollo sorgente atto {key} senza testo estraibile per {url}")
+                    continue
+                if text_hash != row["text_sha256"]:
+                    changed.append({"source_url": url, "expected_sha256": row.get("sha256"),
+                                    "actual_sha256": actual, "text_changed": True})
+                continue
             if actual != row.get("sha256") or len(body) != row.get("size"):
                 changed.append({"source_url": url, "expected_sha256": row.get("sha256"),
                                 "actual_sha256": actual})
@@ -933,11 +945,17 @@ def run_private_archive(transport, config, dry_run=False):
                         return _by_url[_doc["source_url"]]
                     _rows = list(_by_url.values())
                     return _rows[_idx] if _idx < len(_rows) and len(documents) == len(_rows) else None
+                def _content_changed(_doc, _row):
+                    if _row.get("text_sha256"):
+                        _th = private_archive.pdf_text_fingerprint(_doc["content"])
+                        if _th is not None:
+                            return _th != _row["text_sha256"]
+                    return hashlib.sha256(_doc["content"]).hexdigest() != _row.get("sha256")
                 _changed = [
                     {"source_url": d["source_url"], "expected_sha256": _row_for(d, _i).get("sha256"),
                      "actual_sha256": hashlib.sha256(d["content"]).hexdigest()}
                     for _i, d in enumerate(documents) if _row_for(d, _i) is not None
-                    and hashlib.sha256(d["content"]).hexdigest() != _row_for(d, _i).get("sha256")
+                    and _content_changed(d, _row_for(d, _i))
                 ]
                 if _changed and any(v.get("status") == "verified" for v in (_entry.get("destinations") or {}).values()):
                     _reg = archive.load_registry()
