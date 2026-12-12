@@ -769,6 +769,31 @@ class RunPrivateArchiveTest(unittest.TestCase):
         self.assertEqual(second.get("indexes", 0), 0)
         self.assertEqual(indexes_after, indexes_before)
 
+    @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
+    def test_revalidation_html_error_body_is_inconclusive_not_changed(self):
+        fitz = __import__("fitz")
+        def real_pdf(text):
+            doc = fitz.open(); page = doc.new_page()
+            page.insert_text((72, 72), text * 8)
+            body = doc.tobytes(); doc.close()
+            return body
+        documents = {
+            "https://example.test/atto.pdf": real_pdf("Testo atto di prova abbastanza lungo. "),
+            "https://example.test/allegato.pdf": real_pdf("Testo allegato atto di prova. "),
+        }
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            config = self.config(directory); config["archive_revalidate_days"] = 0
+            transport = StubTransport(self.SOURCE, self.ATTACHMENTS, documents)
+            with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
+                apt_cron.run_private_archive(transport, config, dry_run=False)
+                transport.documents["https://example.test/allegato.pdf"] = b"<html>Impossibile visualizzare il file</html>"
+                second = apt_cron.run_private_archive(transport, config, dry_run=False)
+                reg = json.loads((Path(directory) / "registry.json").read_text())
+                entry = reg["notices"]["791962"]
+        self.assertEqual(second.get("source_changed", 0), 0)
+        self.assertNotIn("source_revision_alert", entry)
+
     def test_render_readme_pdf_is_deterministic(self):
         import shutil as _shutil
         if not (_shutil.which("pandoc") and (_shutil.which("weasyprint") or _shutil.which("pdflatex"))):
