@@ -684,17 +684,31 @@ class RunPrivateArchiveTest(unittest.TestCase):
                 self.assertEqual(first["staged"], 1)
                 remote_v1 = {k: v for k, v in fake.objects.items() if k.endswith("/allegato.pdf")}
                 self.assertEqual(len(remote_v1), 2)
-                transport.documents["https://example.test/allegato.pdf"] = real_pdf(
-                    "Testo allegato versione due completamente diverso. ")
+                v2 = real_pdf("Testo allegato versione due completamente diverso. ")
+                transport.documents["https://example.test/allegato.pdf"] = v2
                 second = apt_cron.run_private_archive(transport, config, dry_run=False)
                 reg = json.loads((Path(directory) / "registry.json").read_text())
                 entry = reg["notices"]["791962"]
                 remote_now = {k: v for k, v in fake.objects.items() if k.endswith("/allegato.pdf")}
+                # Idempotent: same detected change must not duplicate revision.
+                apt_cron.run_private_archive(transport, config, dry_run=False)
+                reg3 = json.loads((Path(directory) / "registry.json").read_text())
+                revisions3 = reg3["notices"]["791962"].get("revisions", [])
         self.assertEqual(second.get("source_changed"), 1)
         self.assertEqual(second.get("staged", 0), 0)
-        alert = entry.get("source_revision_alert") or {}
-        self.assertEqual(len(alert.get("changes", [])), 1)
-        self.assertEqual(remote_now, remote_v1)
+        # Original preserved byte-for-byte at the original paths.
+        originals_now = {k: v for k, v in remote_now.items() if "revision-" not in k}
+        self.assertEqual(originals_now, remote_v1)
+        # Revision stored separately, verified on both destinations, no alert.
+        self.assertNotIn("source_revision_alert", entry)
+        revisions = entry.get("revisions", [])
+        self.assertEqual(len(revisions), 1)
+        self.assertTrue(revisions[0]["package_path"].endswith("/revision-1"))
+        self.assertTrue(all(r.get("status") == "verified" for r in revisions[0]["destinations"].values()))
+        rev_objects = [v for k, v in remote_now.items() if "/revision-1/" in k]
+        self.assertEqual(len(rev_objects), 2)
+        self.assertTrue(all(v == v2 for v in rev_objects))
+        self.assertEqual(len(revisions3), 1)
 
     @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
     def test_unchanged_source_revalidation_marks_checked_without_writes(self):
@@ -918,8 +932,12 @@ class RunPrivateArchiveTest(unittest.TestCase):
                 reg = json.loads((Path(directory) / "registry.json").read_text())
                 entry = reg["notices"]["791962"]
         self.assertEqual(second.get("source_changed"), 1)
-        alert = entry["source_revision_alert"]
-        self.assertEqual(alert["changes"][0]["expected_sha256"], __import__("hashlib").sha256(original).hexdigest())
+        # Rotated URL + changed content: revision archived separately with
+        # the predecessor hint; original path untouched.
+        self.assertNotIn("source_revision_alert", entry)
+        revisions = entry.get("revisions", [])
+        self.assertEqual(len(revisions), 1)
+        self.assertEqual(revisions[0]["changes"][0]["expected_sha256"], __import__("hashlib").sha256(original).hexdigest())
 
     @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
     def _image_pdf(self, stamp_x, extra_page=False):
@@ -1010,7 +1028,9 @@ class RunPrivateArchiveTest(unittest.TestCase):
                 reg = json.loads((Path(directory) / "registry.json").read_text())
                 entry = reg["notices"]["791962"]
         self.assertEqual(second.get("source_changed"), 1)
-        kinds = [c.get("kind") for c in entry["source_revision_alert"]["changes"]]
+        revisions = entry.get("revisions", [])
+        self.assertEqual(len(revisions), 1)
+        kinds = [c.get("kind") for c in revisions[0]["changes"]]
         self.assertIn("inventory_missing", kinds)
 
     @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
