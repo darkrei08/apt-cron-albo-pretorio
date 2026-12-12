@@ -1,7 +1,56 @@
 # Problems & solutions
 
+## rclone `rcat` needs the on-the-fly backend syntax in local tests
+
+- **Symptom:** A local verification run failed with `nothing to read from standard input` and then `didn't find section in config file ("local")`.
+- **Cause:** `local:/path` is parsed as a *remote* named `local` that must exist in `rclone.conf`. The built-in local backend on the fly is `:local:/path`.
+- **Fix:** Use `:local:` as the remote name in local verification; real Dropbox/Drive remotes keep their configured names.
+- **Learned:** A fake runner that assumes the command contract hides exactly this class of error, so the engine was also verified against real rclone 1.76.0 in Docker.
+
+## A runbook must distinguish local proof from production readiness
+
+- **Symptom:** A working Compose healthcheck and local rclone smoke can be mistaken for a production Dropbox/Google archive.
+- **Cause:** The current transfer service uses a mounted package directory; it does not yet receive `apt_cron.py`'s in-memory bytes or update the private registry.
+- **Fix:** Document separate commands for local smoke and production-shaped Infisical injection, and state that OAuth, `rcat` integration, registry recovery and provider tests remain gates.
+- **Learned:** Operational documentation must show the exact next command while refusing an unsupported production claim.
+
+## Compose must separate Infisical control state from transfer egress
+
+- **Symptom:** A single internal Docker network would isolate rclone from Dropbox and Google Drive, while exposing database/cache services would weaken the boundary.
+- **Cause:** Infisical needs private PostgreSQL/Redis connectivity; the transfer service needs outbound provider access.
+- **Fix:** Use an internal `archive-control` network for Infisical, PostgreSQL and Redis; attach Infisical to a separate `archive-egress` network and attach only the transfer profile to egress. Bind the Infisical API to loopback.
+- **Learned:** Compose topology must express the secret/control boundary and provider egress separately. A local health proof is not a cloud transfer proof.
+
+## rclone `rcat` is overwrite-capable and Infisical config export is unsafe
+
+- **Symptom:** The archive design assumed that an in-memory `rcat` handoff plus `--immutable` could protect a stable remote path.
+- **Cause:** Official rclone documentation states that `rcat` overwrites an existing remote file; `--immutable` is not a cross-client lock. Infisical can inject secrets into a child process, but exporting them to a temporary config file would violate the no-disk secret boundary.
+- **Fix:** Use exactly one secret source per run: `infisical run` with `RCLONE_CONFIG_<REMOTE>_<OPTION>` variables, or an explicit protected local config file. Upload only to digest-derived version paths behind a local single-writer lock, verify the complete package, then write a completion marker.
+- **Learned:** The protocol must state its limits: no atomic remote create, no cross-client lock, no WORM/legal-retention guarantee. Provider-specific integration tests and conflict/retry tests remain required before implementation.
+
 > A running log of non-obvious problems encountered and how they were solved.
 > Future-you (and the agent) will search this before re-debugging.
+
+## Source act type is not the numeric `otypeId`
+
+- **Symptom:** The archive specification used `otypeId` as if it directly supplied a folder label such as `Delibera_del_Direttore_Generale`.
+- **Cause:** The current source returns `otypeId=6500` and the human-readable value in `cntNaturaAttoLabel`.
+- **Fix:** Record the mismatch as an open design gate in issue #51 and the #52 validation evidence; implementation must sanitize the source label or use a verified ID-to-label mapping.
+- **Learned:** Numeric identifiers and display labels must not be conflated in archive paths without a tested mapping.
+
+## Recovery found design documents on an unrelated branch
+
+- **Symptom:** The recovered session left ADR 0017 and ADR 0018 untracked on `ci/archive-preview-artifact`, while the repository's current integration point was `origin/dev`.
+- **Cause:** The session resumed in the old archive-preview worktree instead of creating a feature branch from the current `dev` tip.
+- **Fix:** Preserved the original files in a recovery stash, preserved the repaired files in a second stash, and committed the repaired ADRs on `docs/private-archive-design` from `origin/dev`.
+- **Learned:** Recovery checkpoints must include branch identity and untracked files; design changes should not be committed to a stale or unrelated feature branch.
+
+## Proposed archive design overclaimed backend verification
+
+- **Symptom:** The first ADR drafts used one status for multiple destinations and required `rclone hashsum SHA256`, although Dropbox/Drive hash support and `rclone` availability were unverified.
+- **Cause:** The design treated a common rclone path as a universal backend contract.
+- **Fix:** Track each destination independently, treat listing failures as access errors, make SHA-256 download verification the portable fallback, and keep `rclone --immutable` explicitly non-WORM.
+- **Learned:** A proposed cloud protocol must separate manifest integrity, provider capabilities, remote access errors and concurrency guarantees before implementation.
 
 ## Archive preview skipped creation of its temporary report directory
 - **Symptom:** Manual archive dry-run redirected statistics to a path whose parent directory was created only by the skipped index-copy step.

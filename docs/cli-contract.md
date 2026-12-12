@@ -24,6 +24,8 @@ The Python entrypoints use one deterministic CLI contract. `apt_cron.py` is the 
 | `python3 apt_cron.py --refresh-index` | `{"notices": N}` |
 | `python3 apt_cron.py --backfill --dry-run` | `{"notices": N, "published": P, "dry_run": true}` |
 | `python3 apt_cron.py --backfill` | `{"notices": N, "published": P, "dry_run": false}` plus optional error counts |
+| `python3 apt_cron.py --archive-private-dry-run` | `{"notices": N, "pending": P, "staged": 0, "dry_run": true}` plus optional error counts |
+| `python3 apt_cron.py --archive-private` | `{"notices": N, "pending": P, "staged": S, "dry_run": false}` plus optional error counts |
 | `python3 apt_cron.py` | `{"notices": N, "published": P, "dry_run": false}` plus optional error counts |
 | `python3 hourly_report.py --stats FILE --stdout` | Markdown on stdout by design |
 | `python3 daily_report.py --date D --input-dir DIR --output FILE` | Markdown file by design |
@@ -32,7 +34,11 @@ The Python entrypoints use one deterministic CLI contract. `apt_cron.py` is the 
 
 ## Optional count fields
 
-`attachment_errors` and `document_errors` appear only when non-zero. Consumers must treat absent fields as zero.
+`attachment_errors`, `document_errors` and `archive_errors` appear only when
+non-zero. Consumers must treat absent fields as zero.
+
+The private archive modes need no Telegram credentials: they read the same source,
+copy the official documents into the private remotes and never publish a message.
 
 ## Version and tooling boundary
 

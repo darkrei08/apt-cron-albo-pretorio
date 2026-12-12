@@ -9,7 +9,7 @@ import sys
 import tempfile
 import time
 import unicodedata
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
@@ -651,6 +651,514 @@ def missing_documents(notice, sent_documents):
     return [url for url in pdf_urls if url not in sent_documents]
 
 
+def private_archive_destinations():
+    """The two independent copies the operator owns. Neither is Telegram."""
+    return [
+        {
+            "name": "dropbox",
+            "remote": os.environ.get("APT_ARCHIVE_DROPBOX_REMOTE", "dropbox_archive"),
+            "root": os.environ.get("APT_ARCHIVE_DROPBOX_ROOT", "/Ced"),
+        },
+        {
+            "name": "drive",
+            "remote": os.environ.get("APT_ARCHIVE_DRIVE_REMOTE", "drive_archive"),
+            "root": os.environ.get("APT_ARCHIVE_DRIVE_ROOT", "Ced"),
+        },
+    ]
+
+
+def notice_document_urls(notice):
+    urls = [notice.get("document_url")] + list(notice.get("attachment_urls") or [])
+    return list(dict.fromkeys(url for url in urls if public_url(url)))
+
+
+def run_private_archive(transport, config, dry_run=False):
+    """Whole-run single-writer lock: revalidation/refresh/stage saves must
+    never interleave with another process holding a stale registry snapshot.
+    stage_notice/refresh_readme re-acquire the same lock reentrantly."""
+    import private_archive as _pa
+
+    if dry_run:  # read-only: take no lock, create no lock file
+        return _run_private_archive_locked(transport, config, dry_run)
+    registry_path = Path(config["archive_registry_path"])
+    lock_path = Path(config["archive_lock_path"] or f"{registry_path}.lock")
+    with _pa.single_writer(lock_path):
+        return _run_private_archive_locked(transport, config, dry_run)
+
+
+def _run_private_archive_locked(transport, config, dry_run=False):
+    """Copy the official documents into the private Dropbox and Drive remotes.
+
+    Document bytes are fetched into memory and fed to `rclone rcat`; nothing is
+    written to disk and nothing is sent to Telegram (ADR 0017, ADR 0018).
+    """
+    import private_archive
+
+    registry_path = Path(config["archive_registry_path"])
+    archive = private_archive.PrivateArchive(
+        registry_path=registry_path,
+        lock_path=Path(config["archive_lock_path"] or f"{registry_path}.lock"),
+        destinations=private_archive_destinations(),
+    )
+    notices, _, attachment_errors = fetch_enriched_notices(transport, config, None)
+    only_ids = {str(x) for x in (config.get("archive_only_notice_ids") or set())}
+    if only_ids:
+        notices = [n for n in notices if notice_key(n) in only_ids]
+        listed = {notice_key(n) for n in notices}
+        missing = sorted(only_ids - listed)
+        if missing:
+            raise RuntimeError(f"archive notice id not found in source: {', '.join(missing)}")
+    registry = archive.load_registry()
+    destination_names = {item["name"] for item in archive.destinations}
+
+    def already_verified(notice):
+        entry = registry["notices"].get(notice_key(notice)) or {}
+        destinations = entry.get("destinations") or {}
+        # Destination records must attest the CURRENT entry manifest digest:
+        # stage_notice saves the new digest before transferring, so a crash
+        # mid-transfer would otherwise leave stale "verified" records that
+        # make a partial package look complete forever.
+        return (
+            entry.get("fingerprint") == fingerprint(notice)
+            and set(destinations) == destination_names
+            and all(item.get("status") == "verified" for item in destinations.values())
+            and all(item.get("manifest_digest") == entry.get("manifest_digest")
+                    for item in destinations.values())
+        )
+
+    def _oldest_first_key(notice):
+        number = notice.get("number")
+        try:
+            number_key = (0, int(number), "")
+        except (TypeError, ValueError):
+            number_key = (1, 0, str(number or ""))
+        return (
+            str(notice.get("published") or notice.get("cntDataNumeroPap") or ""),
+            number_key,
+            str(notice.get("id") or ""),
+        )
+
+    # Oldest act first: the source answers newest-first, so reverse into
+    # publication order (same rule as Telegram publication_order).
+    ordered = sorted(notices, key=_oldest_first_key)
+    pending = [
+        notice
+        for notice in ordered
+        if notice_key(notice) not in attachment_errors and not already_verified(notice)
+    ]
+    # Source freshness (separate from conversion caching): already_verified
+    # only sees notice metadata, so a PDF changed at the same URL would be
+    # skipped forever. Re-download and hash-compare due acts on a cadence
+    # (default 30 days, config archive_revalidate_days / env
+    # APT_ARCHIVE_REVALIDATE_DAYS, 0 = every run). HTTP validators are not
+    # assumed: the source download endpoint does not reliably serve them
+    # (observed 200 text/html for a removed file), so bytes are the proof.
+    # A mismatch never overwrites the preserved original: it is flagged
+    # in the registry as source_revision_alert for the operator.
+    try:
+        _revalidate_days = int(config.get("archive_revalidate_days",
+                                          os.environ.get("APT_ARCHIVE_REVALIDATE_DAYS", "30")))
+    except (TypeError, ValueError):
+        _revalidate_days = 30
+    def content_revalidation_due(notice):
+        if not already_verified(notice):
+            return False
+        if _revalidate_days <= 0:
+            return True
+        raw = (registry["notices"].get(notice_key(notice)) or {}).get("content_checked_at")
+        if not raw:
+            return True
+        try:
+            checked = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+        except ValueError:
+            return True
+        if checked.tzinfo is None:
+            checked = checked.replace(tzinfo=timezone.utc)
+        return (datetime.now(timezone.utc) - checked).days >= _revalidate_days
+    revalidation_due = [
+        notice for notice in ordered
+        if notice_key(notice) not in attachment_errors and content_revalidation_due(notice)
+    ]
+    # Already-verified acts whose README format is stale get sheet-only refresh.
+    def readme_stale(notice):
+        entry = registry["notices"].get(notice_key(notice)) or {}
+        if not already_verified(notice):
+            return False
+        # Mirror build_manifest exactly (normalized number/year): raw
+        # notice values made every act look stale on every run.
+        _day = private_archive._notice_day(notice)
+        expected = private_archive.build_readme(notice, {
+            "act_number": private_archive._notice_number(notice.get("number")),
+            "act_year": private_archive._notice_year(notice, _day),
+            "act_date": _day,
+            "files": [
+                {"path": _p.name, "size": _f.get("size", 0)}
+                for _f in entry.get("files", [])
+                for _p in [Path(_f.get("path", ""))]
+            ],
+            "package_path": entry.get("package_path", ""),
+        })
+        import hashlib as _h
+        if entry.get("readme_canonical_sha256"):
+            if entry["readme_canonical_sha256"] != private_archive._readme_canonical_sha256(expected):
+                return True
+        elif entry.get("readme_sha256") != _h.sha256(expected.encode()).hexdigest():
+            return True
+        # Acts archived before per-act conversions existed lack README.pdf
+        # (and <stem>.md per PDF): stale even when the sheet text is current,
+        # so refresh_readme backfills the converted side files.
+        names = {Path(_f.get("path", "")).name.lower() for _f in entry.get("files", [])}
+        notes = entry.get("conversion_notes") or []
+        if "readme.pdf" not in names and not any(
+            str(n).lower().startswith("readme.pdf:") for n in notes
+        ):
+            return True
+        for name in names:
+            if name.endswith(".pdf") and name != "readme.pdf":
+                stem_md = f"{Path(name).stem}.md"
+                if stem_md not in names and not any(
+                    str(n).lower().startswith(stem_md) for n in notes
+                ):
+                    return True
+        # Converter/OCR fingerprint changed (or legacy entry without one):
+        # conversions regenerate once, then refresh_readme's cache skips.
+        source_rows = {}
+        for _f in entry.get("files", []):
+            _nm = Path(_f.get("path", "")).name
+            _low = _nm.lower()
+            # Mirror refresh_readme: generated conversions have no source URL;
+            # a same-named source attachment with a URL stays a source.
+            if _f.get("source_url") is None and (
+                _low == "readme.pdf" or (_low.endswith(".md") and _low != "readme.md")
+            ):
+                continue
+            source_rows.setdefault(_nm, {"path": _nm, "sha256": _f.get("sha256")})
+        expected_fp = private_archive.conversion_fingerprint_for(list(source_rows.values()))
+        if expected_fp and entry.get("conversion_fingerprint") != expected_fp:
+            return True
+        return False
+
+    from pathlib import Path as _Path
+    refresh = [
+        notice for notice in ordered
+        if notice_key(notice) not in attachment_errors and readme_stale(notice)
+    ]
+    result = {
+        "notices": len(notices),
+        "pending": len(pending),
+        "readme_refreshed": 0,
+        "staged": 0,
+        "dry_run": dry_run,
+        "revalidation_due": len(revalidation_due),
+        "source_changed": 0,
+    }
+    if attachment_errors:
+        result["attachment_errors"] = len(attachment_errors)
+    total = len(pending)
+    started = time.monotonic()
+
+    def progress(message):
+        # Human-readable live progress on stderr; stdout stays JSON-only (see main()).
+        print(f"[archive] {message}", file=sys.stderr, flush=True)
+
+    progress(
+        f"atti totali={len(notices)} da copiare={total} "
+        f"gia verificati={len(notices) - total} dry_run={dry_run}"
+    )
+    if dry_run:
+        progress("dry-run: nessun trasferimento")
+        result["readme_pending"] = len(refresh)
+        return result
+
+    for notice in revalidation_due:
+        key = notice_key(notice)
+        entry = registry["notices"].get(key) or {}
+        by_url = {f.get("source_url"): f for f in entry.get("files", []) if f.get("source_url")}
+        changed, fetch_failed = [], False
+        doc_urls = notice_document_urls(notice)
+        bodies = {}
+        for url in doc_urls:
+            try:
+                bodies[url] = transport.fetch_bytes(url)
+            except Exception as error:  # noqa: BLE001 - retry next run, keep alert unset
+                fetch_failed = True
+                bodies[url] = None
+                progress(f"[archive] ricontrollo sorgente atto {key} fallito: {error}")
+        _pages_cache = {}
+        def _body_pages(url):
+            if url not in _pages_cache:
+                _pages_cache[url] = private_archive.pdf_page_fingerprints(bodies[url]) if bodies.get(url) else None
+            return _pages_cache[url]
+        _ced_pages = {}
+        def _row_expected_pages(row):
+            if row.get("page_sha256s"):
+                return row["page_sha256s"]
+            _name = Path(row["path"]).name
+            if _name in _ced_pages:
+                return _ced_pages[_name]
+            _pages = None
+            if archive.destinations:
+                try:
+                    _orig = archive._fetch_verified_bytes(archive.destinations[0], entry.get("package_path", ""), [{"path": _name, "sha256": row.get("sha256"), "size": row.get("size", 0)}]).get(_name, b"")
+                    _pages = private_archive.pdf_page_fingerprints(_orig) if _orig else None
+                except Exception:  # noqa: BLE001 - fall back to text/bytes
+                    _pages = None
+            _ced_pages[_name] = _pages
+            if _pages:
+                row["page_sha256s"] = _pages
+            return _pages
+        def _content_matches(row, url):
+            """True/False = content-equal/changed, None = inconclusive."""
+            body = bodies.get(url)
+            if body is None:
+                return None
+            if str(row.get("path", "")).lower().endswith(".pdf"):
+                if body[:4] != b"%PDF":
+                    return None
+                expected = _row_expected_pages(row)
+                if expected:
+                    actual_pages = _body_pages(url)
+                    return None if actual_pages is None else actual_pages == expected
+                if row.get("text_sha256"):
+                    th = private_archive.pdf_text_fingerprint(body)
+                    return None if th is None else th == row["text_sha256"]
+                return hashlib.sha256(body).hexdigest() == row.get("sha256") and len(body) == row.get("size")
+            return hashlib.sha256(body).hexdigest() == row.get("sha256") and len(body) == row.get("size")
+        # Identity matching: exact URL first. A rotated URL matches a row
+        # only when its content is proven identical (unique candidate);
+        # position/count alone never equates attachments.
+        matched = {}
+        used_row_urls = set()
+        for url in doc_urls:
+            if url in by_url:
+                matched[url] = by_url[url]
+                used_row_urls.add(url)
+        unmatched_rows = [f for u, f in by_url.items() if u not in used_row_urls]
+        unmatched_urls = []
+        for url in doc_urls:
+            if url in matched:
+                continue
+            body = bodies.get(url)
+            if body is None:
+                continue
+            if body[:4] != b"%PDF" and any(str(r.get("path", "")).lower().endswith(".pdf") for r in unmatched_rows):
+                fetch_failed = True
+                progress(f"[archive] ricontrollo sorgente atto {key} non conclusivo per {url}")
+                continue
+            candidates = [r for r in unmatched_rows if _content_matches(r, url) is True]
+            if len(candidates) == 1:
+                matched[url] = candidates[0]
+                unmatched_rows.remove(candidates[0])
+            else:
+                unmatched_urls.append(url)
+        for url in unmatched_urls:
+            _change = {"source_url": url, "kind": "inventory_new",
+                       "actual_sha256": hashlib.sha256(bodies[url]).hexdigest()}
+            if len(unmatched_rows) == 1:
+                _change["expected_sha256"] = unmatched_rows[0].get("sha256")
+                _change["possible_predecessor_path"] = unmatched_rows[0].get("path")
+            changed.append(_change)
+        for row in unmatched_rows:
+            changed.append({"source_url": row.get("source_url"), "kind": "inventory_missing",
+                            "path": row.get("path"), "expected_sha256": row.get("sha256")})
+        for url, row in matched.items():
+            verdict = _content_matches(row, url)
+            if verdict is None:
+                fetch_failed = True
+                progress(f"[archive] ricontrollo sorgente atto {key} non conclusivo per {url}")
+                continue
+            if verdict is False:
+                changed.append({"source_url": url, "kind": "content",
+                                "expected_sha256": row.get("sha256"),
+                                "actual_sha256": hashlib.sha256(bodies[url]).hexdigest()})
+        if fetch_failed and not changed:
+            continue
+        stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        if changed:
+            entry["source_revision_alert"] = {"detected_at": stamp, "changes": changed}
+            result["source_changed"] += 1
+            progress(f"[archive] ATTENZIONE sorgente cambiata atto {key}: "
+                     "originale conservato, revisione da gestire")
+        else:
+            entry["content_checked_at"] = stamp
+            entry.pop("source_revision_alert", None)
+        registry["notices"][key] = entry
+        archive.save_registry(registry)
+
+    failures = {}
+    done = 0
+    total_bytes = 0
+    for notice in refresh:
+        key = notice_key(notice)
+        try:
+            archive.refresh_readme(notice, fingerprint(notice))
+            result["readme_refreshed"] += 1
+            progress(f"scheda aggiornata atto {key} (nessun PDF ricaricato)")
+        except Exception as error:  # noqa: BLE001 - record and continue with the run
+            failures[key] = str(error)
+            progress(f"scheda atto {key} ERRORE {error}")
+    for index, notice in enumerate(pending, start=1):
+        key = notice_key(notice)
+        urls = notice_document_urls(notice)
+        try:
+            if urls:
+                progress(f"{index}/{total} atto {key}: download di {len(urls)} file...")
+                documents = [
+                    {
+                        "source_url": url,
+                        "filename": document_filename(url),
+                        "content": transport.fetch_bytes(url),
+                    }
+                    for url in urls
+                ]
+                progress(f"{index}/{total} atto {key}: download completato, invio a Dropbox e Drive...")
+                # Combined change guard (M6): metadata AND bytes changed at
+                # the same URL. Preserve the verified original: flag the new
+                # revision instead of staging over it (same-size republication
+                # in transfer would otherwise overwrite silently).
+                _entry = (archive.load_registry()["notices"].get(key) or {})
+                _by_url = {f.get("source_url"): f for f in _entry.get("files", []) if f.get("source_url")}
+                def _doc_matches(_doc, _row):
+                    if _row.get("page_sha256s"):
+                        _pages = private_archive.pdf_page_fingerprints(_doc["content"])
+                        if _pages is not None:
+                            return _pages == _row["page_sha256s"]
+                    if _row.get("text_sha256"):
+                        _th = private_archive.pdf_text_fingerprint(_doc["content"])
+                        if _th is not None:
+                            return _th == _row["text_sha256"]
+                    return hashlib.sha256(_doc["content"]).hexdigest() == _row.get("sha256")
+                # Inventory + content detection on the stage path: URL or
+                # inventory changes alter the notice fingerprint, so such
+                # acts arrive here as pending instead of via revalidation.
+                # Exact URL identity first; a rotated URL matches a missing
+                # row only on proven content identity (unique candidate).
+                _matched_rows = {}
+                _used_urls = set()
+                for _d in documents:
+                    _r = _by_url.get(_d["source_url"])
+                    if _r is not None:
+                        _matched_rows[_d["source_url"]] = _r
+                        _used_urls.add(_d["source_url"])
+                _missing_rows = [f for u, f in _by_url.items() if u not in _used_urls]
+                _changed = [
+                    {"source_url": d["source_url"], "kind": "content",
+                     "expected_sha256": _matched_rows[d["source_url"]].get("sha256"),
+                     "actual_sha256": hashlib.sha256(d["content"]).hexdigest()}
+                    for d in documents if d["source_url"] in _matched_rows
+                    and not _doc_matches(d, _matched_rows[d["source_url"]])
+                ]
+                for _d in documents:
+                    if _d["source_url"] in _matched_rows:
+                        continue
+                    _cands = [r for r in _missing_rows if _doc_matches(_d, r)]
+                    if len(_cands) == 1:
+                        _missing_rows.remove(_cands[0])
+                    else:
+                        _e = {"source_url": _d["source_url"], "kind": "inventory_new",
+                              "actual_sha256": hashlib.sha256(_d["content"]).hexdigest()}
+                        if len(_missing_rows) == 1:
+                            _e["expected_sha256"] = _missing_rows[0].get("sha256")
+                            _e["possible_predecessor_path"] = _missing_rows[0].get("path")
+                        _changed.insert(0, _e)
+                for _r in _missing_rows:
+                    _changed.append({"source_url": _r.get("source_url"), "kind": "inventory_missing",
+                                     "path": _r.get("path"), "expected_sha256": _r.get("sha256")})
+                if _changed and any(v.get("status") == "verified" for v in (_entry.get("destinations") or {}).values()):
+                    _reg = archive.load_registry()
+                    _target = _reg["notices"].setdefault(key, {})
+                    _target["source_revision_alert"] = {
+                        "detected_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                        "changes": _changed,
+                    }
+                    archive.save_registry(_reg)
+                    result["source_changed"] += 1
+                    progress(f"{index}/{total} atto {key}: ATTENZIONE sorgente cambiata, originale conservato")
+                    done += 1
+                    continue
+            else:
+                # No downloadable documents: still archive the act sheet
+                # (README.md + _tecnico), like the Telegram message with links.
+                documents = []
+                progress(f"{index}/{total} atto {key}: senza documenti, creo solo la scheda...")
+            outcome = archive.stage_notice(
+                notice, fingerprint(notice), documents, progress=progress
+            )
+        except (OSError, RuntimeError, ValueError) as error:
+            done += 1
+            pct = (done * 100 // total) if total else 100
+            failures[key] = str(error)
+            progress(f"{index}/{total} {pct}% atto {key} ERRORE {error}")
+            continue
+        done += 1
+        act_bytes = sum(len(doc["content"]) for doc in documents)
+        total_bytes += act_bytes
+        pct = (done * 100 // total) if total else 100
+        state = "OK" if outcome["ok"] else "PARZIALE"
+        names = ", ".join(doc["filename"] for doc in documents)
+        elapsed = max(time.monotonic() - started, 0.001)
+        progress(
+            f"{index}/{total} {pct}% {state} atto {key} "
+            f"{outcome['package_path']} file={len(documents)} byte={act_bytes} "
+            f"totale_byte={total_bytes} velocita={total_bytes / elapsed / 1e6:.1f}MB/s [{names}]"
+        )
+        if outcome["ok"]:
+            result["staged"] += 1
+        else:
+            failures[key] = {
+                name: record["status"] for name, record in outcome["destinations"].items()
+            }
+
+    # Ced indexes (global + per-year markdown, machine JSON mirroring public/index.json).
+    # Bounded runs (--archive-only-notice) must never rewrite the complete
+    # indexes from their 1-notice subset (H1): skip the rewrite entirely.
+    if only_ids:
+        result["indexes"] = 0
+        progress("indici Ced non aggiornati: run limitato a notice selezionate")
+        progress(f"completato staged={result['staged']}/{total} byte={total_bytes}")
+        if failures:
+            result["archive_errors"] = len(failures)
+        return result
+    try:
+        fresh = archive.load_registry()
+        rows = private_archive.build_indexes(ordered, fresh)
+        bodies = {
+            f"{private_archive.PROJECT}/INDICE.md": private_archive.render_index_markdown(
+                rows, "Albo Pretorio APT Basilicata - indice completo"
+            ).encode(),
+            f"{private_archive.PROJECT}/indice.json": (
+                json.dumps({"notices": rows}, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+            ).encode(),
+        }
+        years = {}
+        for row in rows:
+            years.setdefault(str(row.get("year") or (fresh.get("notices",{}).get(str(row.get("id") or ""),{}).get("act_date","")[:4] or row.get("year") or "unknown")), []).append(row)
+        for year, year_rows in years.items():
+            bodies[f"{private_archive.PROJECT}/{year}/INDICE.md"] = private_archive.render_index_markdown(
+                year_rows, f"Albo Pretorio APT Basilicata - {year}"
+            ).encode()
+        for destination in archive.destinations:
+            for relative, body in bodies.items():
+                target = archive.target_for(destination, relative)
+                try:
+                    if archive._cat(target) == body:
+                        continue
+                except Exception:
+                    pass
+                archive._rcat(target, body)
+        result["indexes"] = len(bodies)
+        progress(f"indici Ced aggiornati: {len(bodies)} file su {len(archive.destinations)} destinazioni")
+    except Exception as error:  # noqa: BLE001
+        failures["indexes"] = str(error)
+        progress(f"indici Ced ERRORE {error}")
+
+    progress(f"completato staged={result['staged']}/{total} byte={total_bytes}")
+
+    if failures:
+        result["archive_errors"] = len(failures)
+    return result
+
+
 def record_telegram_message(state, key, current, response, document_url=None):
     message_id = response.get("message_id") if isinstance(response, dict) else None
     if isinstance(message_id, bool) or not isinstance(message_id, int) or message_id < 1:
@@ -1013,6 +1521,16 @@ def main(argv=None):
         action="store_true",
         help="publish the whole published archive oldest first, without rebuilding the index",
     )
+    mode.add_argument(
+        "--archive-private",
+        action="store_true",
+        help="copy the official documents into the private Dropbox and Drive remotes; sends nothing to Telegram",
+    )
+    mode.add_argument(
+        "--archive-private-dry-run",
+        action="store_true",
+        help="report what the private archive would copy, without any transfer",
+    )
     parser.add_argument(
         "--source-url",
         default=os.environ.get("APT_SOURCE_URL", "https://siopi.publisys.it/kapi-aptbasilicata/api/pap/filter"),
@@ -1029,6 +1547,13 @@ def main(argv=None):
         "--index-dir",
         default=os.environ.get("APT_INDEX_DIR", "public"),
     )
+    parser.add_argument(
+        "--archive-only-notice",
+        action="append",
+        default=[],
+        metavar="ID",
+        help="restrict --archive-private to this notice id (repeatable; comma-separated allowed)",
+    )
     args = parser.parse_args(argv)
 
     profile = os.environ.get("APT_TELEGRAM_PROFILE", "production").strip().lower() or "production"
@@ -1036,7 +1561,8 @@ def main(argv=None):
         parser.error(f"APT_TELEGRAM_PROFILE must be one of: {', '.join(TELEGRAM_PROFILES)}")
     token_name, chat_name = TELEGRAM_PROFILES[profile]
     token, chat_id = telegram_credentials(profile)
-    if not (args.dry_run or args.refresh_index) and (not token or not chat_id):
+    archive_private = args.archive_private or args.archive_private_dry_run
+    if not (args.dry_run or args.refresh_index or archive_private) and (not token or not chat_id):
         parser.error(
             f"{token_name} and {chat_name} are required when APT_TELEGRAM_PROFILE={profile}, "
             "unless --dry-run or --refresh-index is used"
@@ -1064,11 +1590,22 @@ def main(argv=None):
         "chat_id": chat_id,
         "telegram_profile": profile,
         "dry_run": args.dry_run,
-        "archive": args.backfill,
+        "archive": args.backfill or archive_private,
+        "archive_registry_path": os.environ.get(
+            "APT_ARCHIVE_REGISTRY_PATH", "state/archive-registry.json"
+        ),
+        "archive_lock_path": os.environ.get("APT_ARCHIVE_LOCK_PATH", ""),
+        "archive_only_notice_ids": {
+            part.strip() for item in args.archive_only_notice for part in str(item).split(",") if part.strip()
+        },
     }
     try:
         if args.refresh_index:
             stats = refresh_index(UrllibTransport(), config)
+        elif archive_private:
+            stats = run_private_archive(
+                UrllibTransport(), config, dry_run=args.archive_private_dry_run
+            )
         else:
             stats = run_once(UrllibTransport(), config)
     except Exception as error:
