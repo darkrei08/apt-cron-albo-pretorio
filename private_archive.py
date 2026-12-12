@@ -835,12 +835,13 @@ class PrivateArchive:
         return contents
 
     def _upload_converted(self, destination, manifest, source_files):
-        """Upload only the converted side files; source PDFs stay untouched.
+        """Upload/refresh only the converted side files; sources untouched.
 
-        `_existing_matches` decides per file (native hash, else cat readback),
-        so a converted file that already matches is never re-uploaded, and a
-        same-size different-bytes object aborts this destination as conflict
-        (ADR 0018): it is never overwritten blindly.
+        Converted files are our own deterministic output (README.pdf,
+        <stem>.md): a stale copy with different bytes is regenerated output,
+        safe to overwrite and then re-verify by hash/readback. Source files
+        are never written here at all (ADR 0018 conflict rules apply to them
+        in `transfer`, not to regenerable conversions).
         """
         self._contents = manifest.get("contents") or {}
         try:
@@ -849,12 +850,8 @@ class PrivateArchive:
                     continue
                 target = self.target_for(destination, f"{manifest['package_path']}/{file['path']}")
                 existing = self._stat(target)
-                if existing is not None and existing != file["size"]:
-                    raise UploadError(f"existing object differs for {file['path']}")
                 if existing is not None and self._existing_matches(destination, target, file):
                     continue
-                if existing is not None:
-                    raise UploadError(f"existing object differs for {file['path']}")
                 self._rcat(target, manifest["contents"][file["path"]])
                 if not self._existing_matches(destination, target, file):
                     raise UploadError(f"converted file did not verify at {target}")
@@ -879,9 +876,17 @@ class PrivateArchive:
             entry = registry["notices"].get(key) or {}
             # Dedup defensively: a legacy registry could list a converted file
             # twice (e.g. README.pdf) which would break _convert_act collisions.
+            # Converted side files (README.pdf, <stem>.md) are never sources:
+            # a previous refresh registered them in entry["files"], and treating
+            # them as sources would pin their stale bytes (empty content) over
+            # the regenerated conversions. Always regenerate them.
             seen = {}
             for f in entry.get("files", []):
-                seen.setdefault(Path(f["path"]).name, f)
+                name = Path(f["path"]).name
+                low = name.lower()
+                if low == "readme.pdf" or (low.endswith(".md") and low != "readme.md"):
+                    continue
+                seen.setdefault(name, f)
             source_files = [
                 {"path": name, "source_url": f.get("source_url"),
                  "sha256": f.get("sha256"), "size": f.get("size", 0)}

@@ -554,13 +554,15 @@ class RunPrivateArchiveTest(unittest.TestCase):
         self.assertEqual(second["staged"], 0)
         # No document bytes are fetched from the SOURCE again. Remote readback
         # of the already-verified PDFs (rclone cat) is allowed: refresh reads
-        # them back to regenerate conversions; only rcat uploads are banned.
+        # them back to regenerate conversions. Source-PDF rcat uploads are
+        # banned; regenerated README.pdf (our own output) may be rewritten.
         self.assertEqual(len(transport.fetched), 2)
-        pdf_writes = [
+        source_pdf_writes = [
             c for c in fake.commands
-            if c[0][1] == "rcat" and ".pdf" in c[0][-1]
+            if c[0][1] == "rcat" and c[0][-1].lower().endswith(".pdf")
+            and not c[0][-1].lower().endswith("/readme.pdf")
         ]
-        self.assertEqual(pdf_writes, [])
+        self.assertEqual(source_pdf_writes, [])
         self.assertEqual(
             registry["notices"]["791962"]["destinations"]["dropbox"]["status"], "verified"
         )
