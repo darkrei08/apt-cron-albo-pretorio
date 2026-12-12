@@ -878,6 +878,7 @@ class RunPrivateArchiveTest(unittest.TestCase):
                 reg = json.loads(reg_path.read_text())
                 for f in reg["notices"]["791962"]["files"]:
                     f.pop("text_sha256", None)
+                    f.pop("page_sha256s", None)
                 reg["notices"]["791962"].pop("content_checked_at", None)
                 reg_path.write_text(json.dumps(reg))
                 transport.documents["https://example.test/allegato.pdf"] = regenerated
@@ -887,8 +888,8 @@ class RunPrivateArchiveTest(unittest.TestCase):
                 rows = {Path(f["path"]).name: f for f in entry["files"]}
         self.assertEqual(second.get("source_changed", 0), 0)
         self.assertNotIn("source_revision_alert", entry)
-        self.assertEqual(rows["allegato.pdf"].get("text_sha256"),
-                         private_archive.pdf_text_fingerprint(original))
+        self.assertEqual(rows["allegato.pdf"].get("page_sha256s"),
+                         private_archive.pdf_page_fingerprints(original))
 
     @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
     def test_revalidation_rotated_url_matches_by_position(self):
@@ -919,6 +920,167 @@ class RunPrivateArchiveTest(unittest.TestCase):
         self.assertEqual(second.get("source_changed"), 1)
         alert = entry["source_revision_alert"]
         self.assertEqual(alert["changes"][0]["expected_sha256"], __import__("hashlib").sha256(original).hexdigest())
+
+    @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
+    def _image_pdf(self, stamp_x, extra_page=False):
+        fitz = __import__("fitz")
+        doc = fitz.open(); page = doc.new_page()
+        shape = page.new_shape()
+        shape.draw_rect(fitz.Rect(stamp_x, 100, stamp_x + 120, 160))
+        shape.finish(fill=(0.2, 0.2, 0.8)); shape.commit()
+        page.insert_text((72, 72), "TIMBRO UFFICIO")
+        if extra_page:
+            doc.new_page()
+        body = doc.tobytes(); doc.close()
+        return body
+
+    @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
+    def test_revalidation_changed_scanned_image_same_watermark_alerts(self):
+        # Same extracted text (watermark only), different page image: the
+        # rendered-page fingerprint must catch it (text-only would not).
+        fitz = __import__("fitz")
+        original = self._image_pdf(100)
+        changed = self._image_pdf(300)
+        self.assertEqual(private_archive.pdf_text_fingerprint(original),
+                         private_archive.pdf_text_fingerprint(changed))
+        self.assertNotEqual(private_archive.pdf_page_fingerprints(original),
+                            private_archive.pdf_page_fingerprints(changed))
+        documents = {
+            "https://example.test/atto.pdf": self._image_pdf(50),
+            "https://example.test/allegato.pdf": original,
+        }
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            config = self.config(directory); config["archive_revalidate_days"] = 0
+            transport = StubTransport(self.SOURCE, self.ATTACHMENTS, documents)
+            with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
+                apt_cron.run_private_archive(transport, config, dry_run=False)
+                transport.documents["https://example.test/allegato.pdf"] = changed
+                second = apt_cron.run_private_archive(transport, config, dry_run=False)
+        self.assertEqual(second.get("source_changed"), 1)
+
+    @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
+    def test_revalidation_added_page_alerts(self):
+        fitz = __import__("fitz")
+        def real_pdf(text):
+            doc = fitz.open(); page = doc.new_page()
+            page.insert_text((72, 72), text * 8)
+            body = doc.tobytes(); doc.close()
+            return body
+        original = real_pdf("Testo allegato originale abbastanza lungo. ")
+        grown_doc = fitz.open(stream=original, filetype="pdf")
+        grown_doc.new_page()
+        grown = grown_doc.tobytes(); grown_doc.close()
+        documents = {
+            "https://example.test/atto.pdf": real_pdf("Testo atto di prova abbastanza lungo. "),
+            "https://example.test/allegato.pdf": original,
+        }
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            config = self.config(directory); config["archive_revalidate_days"] = 0
+            transport = StubTransport(self.SOURCE, self.ATTACHMENTS, documents)
+            with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
+                apt_cron.run_private_archive(transport, config, dry_run=False)
+                transport.documents["https://example.test/allegato.pdf"] = grown
+                second = apt_cron.run_private_archive(transport, config, dry_run=False)
+        self.assertEqual(second.get("source_changed"), 1)
+
+    @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
+    def test_revalidation_missing_attachment_inventory_alerts(self):
+        fitz = __import__("fitz")
+        def real_pdf(text):
+            doc = fitz.open(); page = doc.new_page()
+            page.insert_text((72, 72), text * 8)
+            body = doc.tobytes(); doc.close()
+            return body
+        documents = {
+            "https://example.test/atto.pdf": real_pdf("Testo atto di prova abbastanza lungo. "),
+            "https://example.test/allegato.pdf": real_pdf("Testo allegato originale abbastanza lungo. "),
+        }
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            config = self.config(directory); config["archive_revalidate_days"] = 0
+            transport = StubTransport(self.SOURCE, self.ATTACHMENTS, documents)
+            with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
+                apt_cron.run_private_archive(transport, config, dry_run=False)
+                shrunk = json.loads(json.dumps(self.ATTACHMENTS))
+                shrunk["results"][0]["files"] = []
+                transport.attachments = shrunk
+                second = apt_cron.run_private_archive(transport, config, dry_run=False)
+                reg = json.loads((Path(directory) / "registry.json").read_text())
+                entry = reg["notices"]["791962"]
+        self.assertEqual(second.get("source_changed"), 1)
+        kinds = [c.get("kind") for c in entry["source_revision_alert"]["changes"]]
+        self.assertIn("inventory_missing", kinds)
+
+    @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
+    def test_revalidation_rotated_url_same_content_no_alert(self):
+        fitz = __import__("fitz")
+        def real_pdf(text):
+            doc = fitz.open(); page = doc.new_page()
+            page.insert_text((72, 72), text * 8)
+            body = doc.tobytes(); doc.close()
+            return body
+        original = real_pdf("Testo allegato originale abbastanza lungo. ")
+        regenerated_doc = fitz.open(stream=original, filetype="pdf")
+        regenerated_doc.set_metadata({"title": "Regenerated", "producer": "other"})
+        regenerated = regenerated_doc.tobytes(); regenerated_doc.close()
+        documents = {
+            "https://example.test/atto.pdf": real_pdf("Testo atto di prova abbastanza lungo. "),
+            "https://example.test/allegato.pdf": original,
+        }
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            config = self.config(directory); config["archive_revalidate_days"] = 0
+            transport = StubTransport(self.SOURCE, self.ATTACHMENTS, documents)
+            with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
+                apt_cron.run_private_archive(transport, config, dry_run=False)
+                rotated = json.loads(json.dumps(self.ATTACHMENTS))
+                rotated["results"][0]["files"][0]["downloadUrl"] = "https://example.test/allegato-v2.pdf"
+                transport.documents["https://example.test/allegato-v2.pdf"] = regenerated
+                transport.attachments = rotated
+                second = apt_cron.run_private_archive(transport, config, dry_run=False)
+                reg = json.loads((Path(directory) / "registry.json").read_text())
+                entry = reg["notices"]["791962"]
+        self.assertEqual(second.get("source_changed", 0), 0)
+        self.assertNotIn("source_revision_alert", entry)
+
+    @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
+    def test_reordered_attachments_no_alert_no_overwrite(self):
+        fitz = __import__("fitz")
+        def real_pdf(text):
+            doc = fitz.open(); page = doc.new_page()
+            page.insert_text((72, 72), text * 8)
+            body = doc.tobytes(); doc.close()
+            return body
+        att2 = json.loads(json.dumps(self.ATTACHMENTS))
+        att2["results"][0]["files"] = [
+            {"mimeType": "application/pdf", "downloadUrl": "https://example.test/allegato.pdf"},
+            {"mimeType": "application/pdf", "downloadUrl": "https://example.test/allegato2.pdf"},
+        ]
+        documents = {
+            "https://example.test/atto.pdf": real_pdf("Testo atto di prova abbastanza lungo. "),
+            "https://example.test/allegato.pdf": real_pdf("Testo allegato uno abbastanza lungo. "),
+            "https://example.test/allegato2.pdf": real_pdf("Testo allegato due abbastanza lungo. "),
+        }
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            config = self.config(directory); config["archive_revalidate_days"] = 0
+            transport = StubTransport(self.SOURCE, att2, documents)
+            with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
+                apt_cron.run_private_archive(transport, config, dry_run=False)
+                before = dict(fake.objects)
+                swapped = json.loads(json.dumps(att2))
+                swapped["results"][0]["files"] = list(reversed(swapped["results"][0]["files"]))
+                transport.attachments = swapped
+                second = apt_cron.run_private_archive(transport, config, dry_run=False)
+                reg = json.loads((Path(directory) / "registry.json").read_text())
+                entry = reg["notices"]["791962"]
+        self.assertEqual(second.get("source_changed", 0), 0)
+        self.assertNotIn("source_revision_alert", entry)
+        for key, body in before.items():
+            if key.endswith(("allegato.pdf", "allegato2.pdf")):
+                self.assertEqual(fake.objects.get(key), body)
 
     def test_revalidation_html_error_body_is_inconclusive_not_changed(self):
         fitz = __import__("fitz")
