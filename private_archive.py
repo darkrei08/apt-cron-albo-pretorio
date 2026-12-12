@@ -313,20 +313,29 @@ def build_readme(notice, manifest):
     if title:
         lines += [title, ""]
     lines += ["## Date e responsabile", ""]
+    # One field per paragraph: consecutive bare lines merge into a single
+    # paragraph when rendered (README.pdf would fuse them into one line).
+    date_lines = []
     if notice.get("published"):
-        lines.append(f"Pubblicato il: {_display_date(notice['published'])}")
+        date_lines.append(f"Pubblicato il: {_display_date(notice['published'])}")
     if notice.get("expires"):
-        lines.append(f"Scade il: {_display_date(notice['expires'])}")
+        date_lines.append(f"Scade il: {_display_date(notice['expires'])}")
     if notice.get("cntResponsabileProcedimento"):
-        lines.append(f"Responsabile: {notice['cntResponsabileProcedimento']}")
+        date_lines.append(f"Responsabile: {notice['cntResponsabileProcedimento']}")
     if notice.get("cntDataDocumentoOrigine"):
-        lines.append(f"Documento del: {_display_date(notice['cntDataDocumentoOrigine'])}")
+        date_lines.append(f"Documento del: {_display_date(notice['cntDataDocumentoOrigine'])}")
+    for j, dl in enumerate(date_lines):
+        if j:
+            lines.append("")
+        lines.append(dl)
     lines += ["", "## Classificazione e stato", ""]
     tags = [f"#{_hashtag(notice.get('category'))}", f"#{_hashtag(notice.get('sector'))}"]
     tags = [tag for tag in tags if len(tag) > 1]
     if tags:
         lines.append(" ".join(tags))
     if notice.get("status"):
+        if tags:
+            lines.append("")
         lines.append(f"Stato: {notice['status']}")
     lines += ["", "## Dettagli", ""]
     if not notice.get("expires"):

@@ -23,8 +23,20 @@ import sys
 from pathlib import Path
 
 OCR_LANG = "ita+eng"
-OCR_MIN_CHARS = 20
+OCR_MIN_CHARS = 200
 OCR_DPI = 300
+OCR_PSM = "6"
+
+# Repeated boilerplate stamps the source prints on every page ("Documento di
+# Consultazione" watermark header): they are not act content, and at ~27 chars
+# they used to fake a text layer and skip OCR on fully scanned pages.
+_BOILERPLATE_LINES = {"documento di consultazione"}
+
+
+def _usable_chars(text: str) -> int:
+    """Meaningful characters: boilerplate stamp lines do not count."""
+    kept = [l for l in text.splitlines() if l.strip().lower() not in _BOILERPLATE_LINES]
+    return len("".join(kept).strip())
 
 # ---------------------------------------------------------------------------
 # shared helpers
@@ -75,8 +87,11 @@ def _pdf_engine() -> str:
 def md_to_pdf(source: Path, target: Path, resource_paths=()) -> str:
     engine = _pdf_engine()
     target.parent.mkdir(parents=True, exist_ok=True)
-    cmd = ["pandoc", str(source), "-o", str(target), "--standalone",
-           f"--pdf-engine={engine}"]
+    cmd = [
+        "pandoc", str(source), "-o", str(target), "--standalone",
+        f"--pdf-engine={engine}",
+        "-V", "geometry:margin=2.2cm",
+    ]
     if resource_paths:
         cmd += ["--resource-path=" + ":".join(str(p) for p in resource_paths)]
     result = subprocess.run(cmd, capture_output=True, text=True)
@@ -103,7 +118,7 @@ def _page_words(page):
         for line in block.get("lines", []):
             for span in line.get("spans", []):
                 text = span.get("text", "")
-                if text.strip():
+                if text.strip() and text.strip().lower() not in _BOILERPLATE_LINES:
                     words.append((*span["bbox"], text, span.get("size", 0),
                                   span.get("font", ""), span.get("flags", 0)))
     return words
@@ -186,8 +201,7 @@ _LIST_RE = re.compile(r"^(\s*)([-*•]|\d+[.)])\s+(.*)$")
 
 def _page_markdown(page, page_no):
     words = _page_words(page)
-    plain = page.get_text().strip()
-    if len(plain) < OCR_MIN_CHARS:
+    if _usable_chars(" ".join(w[4] for w in words)) < OCR_MIN_CHARS:
         return None  # caller OCRs
     sizes = sorted({round(w[5]) for w in words if w[5]}, reverse=True)
     body = sizes[-1] if sizes else 12
@@ -224,16 +238,20 @@ def _page_markdown(page, page_no):
     return "\n".join(out).strip() + "\n"
 
 
-def _ocr_page_markdown(page, page_no):
-    pix = page.get_pixmap(dpi=OCR_DPI)
-    png = pix.tobytes("png")
+def _ocr_line_text(png: bytes) -> str:
     proc = subprocess.run(
-        ["tesseract", "stdin", "stdout", "-l", OCR_LANG, "--psm", "6"],
+        ["tesseract", "stdin", "stdout", "-l", OCR_LANG, "--psm", OCR_PSM],
         input=png, capture_output=True,
     )
     if proc.returncode != 0:
-        raise RuntimeError(f"tesseract failed on page {page_no}: {proc.stderr[:300]!r}")
-    text = proc.stdout.decode("utf-8", "replace")
+        raise RuntimeError(f"tesseract failed: {proc.stderr[:300]!r}")
+    return proc.stdout.decode("utf-8", "replace")
+
+
+def _ocr_page_markdown(page, page_no):
+    pix = page.get_pixmap(dpi=OCR_DPI)
+    png = pix.tobytes("png")
+    text = _ocr_line_text(png)
     lines = [l.rstrip() for l in text.splitlines()]
     # Promote a consistent 2-column run to a Markdown table.
     def split2(line):
@@ -299,9 +317,10 @@ def pdf_to_markdown(source: Path, target: Path) -> dict:
     pages_total = len(doc)
     # Pages without a usable text layer are the OCR pages, whichever engine
     # actually performs the OCR (Docling internally, or Tesseract fallback).
+    # Boilerplate-only pages (watermark stamp over a scan) count as OCR pages.
     ocr_pages = [
         i for i, page in enumerate(doc, start=1)
-        if len(page.get_text().strip()) < OCR_MIN_CHARS
+        if _usable_chars(page.get_text()) < OCR_MIN_CHARS
     ]
     # Hybrid pipeline (benchmarked on fixtures 2026-12-11):
     # - born-digital pages -> PyMuPDF path (real Markdown tables, font-metric
