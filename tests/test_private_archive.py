@@ -307,6 +307,51 @@ class PrivateArchiveTest(unittest.TestCase):
             self.assertIn("source_file: allegato.pdf", body)
             self.assertIn("## Pagina 1", body)
 
+    def _real_pdf(self):
+        fitz = __import__("fitz")
+        doc = fitz.open()
+        page = doc.new_page()
+        page.insert_text((72, 72), "Testo allegato atto di prova abbastanza lungo")
+        body = doc.tobytes()
+        doc.close()
+        return body
+
+    def test_source_readme_pdf_is_never_overwritten_by_conversion(self):
+        real_pdf = self._real_pdf()
+        manifest = private_archive.build_manifest(
+            notice(), "fp",
+            [{"source_url": "https://example.test/README.pdf",
+              "filename": "README.pdf", "content": real_pdf}],
+        )
+        paths = [f["path"] for f in manifest["files"]]
+        self.assertEqual(paths.count("README.pdf"), 1)
+        self.assertEqual(manifest["contents"]["README.pdf"], real_pdf)
+        self.assertTrue(any("collision" in n for n in manifest["conversion_notes"]))
+
+    def test_source_markdown_is_never_overwritten_by_conversion(self):
+        original = b"# Originale\n"
+        manifest = private_archive.build_manifest(
+            notice(), "fp",
+            [{"source_url": "https://example.test/allegato.pdf",
+              "filename": "allegato.pdf", "content": self._real_pdf()},
+             {"source_url": "https://example.test/allegato.md",
+              "filename": "allegato.md", "content": original}],
+        )
+        paths = [f["path"] for f in manifest["files"]]
+        self.assertEqual(paths.count("allegato.md"), 1)
+        self.assertEqual(manifest["contents"]["allegato.md"], original)
+        self.assertTrue(any("collision" in n for n in manifest["conversion_notes"]))
+
+    def test_readme_lists_converted_files(self):
+        manifest = private_archive.build_manifest(
+            notice(), "fp",
+            [{"source_url": "https://example.test/allegato.pdf",
+              "filename": "allegato.pdf", "content": self._real_pdf()}],
+        )
+        saved = manifest["readme"].split("## Documenti salvati", 1)[1]
+        self.assertIn("README.pdf", saved)
+        self.assertIn("allegato.md", saved)
+
     def test_non_pdf_attachment_is_archived_without_markdown(self):
         manifest = private_archive.build_manifest(
             notice(), "fp",
@@ -332,7 +377,8 @@ class PrivateArchiveTest(unittest.TestCase):
         self.assertTrue(all(t.endswith("/README.pdf") for t in pdfs), pdfs)  # sheet PDF, no source docs
         for target in readmes:
             body = fake.objects[target].decode()
-            self.assertIn("senza documenti", body.lower())
+            # No source documents: the listing holds only the generated sheet PDF.
+            self.assertIn("README.pdf", body)
 
 
 

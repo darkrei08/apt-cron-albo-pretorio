@@ -1,16 +1,22 @@
 # Private archive runner: python3, a pinned rclone and the Infisical CLI.
 # Document bytes are streamed with `rclone rcat`; nothing is staged on disk.
 # Build: docker build -f Dockerfile.archive -t apt-cron-archive .
-FROM python:3.13-alpine
+# Base is Debian-slim, not Alpine: PyMuPDF ships no musl wheels, so
+# `pip install pymupdf` on Alpine falls back to an sdist build (no compiler).
+FROM python:3.13-slim-bookworm
 
 ARG RCLONE_VERSION=1.76.0
 ARG INFISICAL_CLI_VERSION=0.45.19
 ARG TARGETARCH=amd64
 
-# pandoc + WeasyPrint engine for per-act README.pdf; PyMuPDF for attachment .md.
-# NOTE: pandoc/weasyprint are the only conversion tools the archive runner needs;
-# tesseract/OCR (pdf2md scanned pages) intentionally stays in the GitHub workflow.
-RUN apk add --no-cache ca-certificates curl unzip pandoc \
+# pandoc + WeasyPrint engine for per-act README.pdf; PyMuPDF (+ tesseract for
+# scanned pages) for attachment .md; pango/harfbuzz/fonts are WeasyPrint's
+# runtime libraries on Debian.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl unzip \
+       pandoc tesseract-ocr tesseract-ocr-ita \
+       libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/* \
     && pip install --no-cache-dir "weasyprint>=62" "pymupdf>=1.24" \
     && curl -fsSL "https://downloads.rclone.org/v${RCLONE_VERSION}/rclone-v${RCLONE_VERSION}-linux-${TARGETARCH}.zip" -o /tmp/rclone.zip \
     && unzip -q /tmp/rclone.zip -d /tmp \

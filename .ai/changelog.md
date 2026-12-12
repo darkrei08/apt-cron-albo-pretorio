@@ -4,6 +4,64 @@
 > changelog: capture *why* and *what to know next time*, not every commit.
 > `aimem save "<title>" "<body>"` appends here.
 
+## 2026-12-12 — Fix missing README.pdf and attachment conversion
+
+Root `README.md` was never converted: `tools/convert.py` only walked
+`input/**` (an empty dir with `.gitkeep`), so `python3 tools/convert.py`
+reported `md2pdf=0 ... errors=0` and no `output/pdf/README.pdf` was ever
+produced; the `convert.yml` push trigger also only watched `input/**`.
+Attachment PDFs placed under `input/<atto>/` were in principle covered by
+pdf2md but had no test. Fixed: default layout (`--input input`) now also
+converts repo-root `README.md` -> `output/pdf/README.pdf` with Pandoc
+`--resource-path` (input + source dir + repo root) so referenced images
+resolve; idempotency switched from mtime to a SHA-256 sidecar
+(`<output>.sha256`) which a fresh CI checkout cannot fool; workflow push
+paths now include `README.md`, `tools/convert.py` and itself. Generated
+`output/pdf/README.pdf` (20 pages, extractable text verified with
+PyMuPDF) and added `tests/test_convert.py` (root README inclusion, hash
+skip, stale-mtime reconvert, missing-sidecar reconvert, fixtures guard,
+resource-path, attachment PDF -> Markdown). Full suite: 209 tests OK.
+Out of scope: per-act Ced folders are still produced by `private_archive.py`
+(`README.md` only, no server-side PDF) — that remains GitHub-Actions-only;
+no live Ced/Dropbox/Drive write was performed.
+
+## 2026-12-12 — Per-act conversion inside the private archive
+
+`private_archive.build_manifest` now also produces, in memory only
+(no disk staging, ADR 0018 holds): `README.pdf` (Pandoc+WeasyPrint engine
+via `tools/convert.py`) and `<stem>.md` for every real `%PDF` attachment
+(PyMuPDF text layer, Docling/Tesseract OCR path when available). Both join
+`files`/`contents`, so `_upload_missing` uploads them and `_verify`
+checks them like source documents; non-PDF attachments keep raw bytes only
+and conversion is best-effort (`conversion_notes` in the manifest, upload
+never blocked). `Dockerfile.archive` installs `pandoc` + `weasyprint` +
+`pymupdf` and copies `tools/convert.py`; README.md at repo root is still
+converted by the GitHub Actions workflow to `output/pdf/README.pdf`
+(committed). Verified: `stage_notice` with a real PDF writes `README.pdf`
+(%PDF) and `allegato.md` to both destinations; full suite 211 tests OK.
+
+## 2026-12-12 — Fix conversion collisions and archive Docker build (review round 2)
+
+Two blocking review findings on c3d4f13, both fixed and tested:
+
+1. Name collisions: a source attachment named `README.pdf` (or a source
+   `<stem>.md` next to `<stem>.pdf`) was overwritten by the generated file
+   with duplicate `files` entries — upload would destroy the source bytes.
+   `_convert_act` now checks generated names (`README.pdf`, `<stem>.md`)
+   against source paths and skips with a `collision` note; source bytes
+   are always preserved. Added tests for both collisions.
+2. `Dockerfile.archive` was unbuildable on Alpine (PyMuPDF has no musl
+   wheel; pip fell back to an sdist needing a compiler). Base is now
+   `python:3.13-slim-bookworm` with pandoc, tesseract (ita+eng),
+   WeasyPrint's pango/harfbuzz/font libs; verified with a real
+   `docker build` (exit 0) and an in-image `build_manifest` run producing
+   `%PDF` README.pdf.
+
+Minors also fixed: the per-act `README.md` now lists converted outputs
+(`README.pdf`, `<stem>.md`) in "Documenti salvati" (sheet rebuilt and
+re-rendered after conversion so .md/.pdf agree), and `conversion_notes`
+plus `readme_pdf_sha256` now enter the remote marker/manifest written by
+`_write_meta`. Full suite: 214 tests OK.
 ## 2026-12-07 — Implement the in-memory private archive transfer
 
 Added `private_archive.py` and the `--archive-private` / `--archive-private-dry-run`
@@ -62,38 +120,3 @@ Added a committed delivery cross-index for successful text/PDF Telegram message 
 
 Replaced the scaffold placeholder in `.ai/manifest.yml` with `cron-albo-pretorio`, the project name confirmed by Engram. `aimem sync` then exported the repository memory cache. The generated cache is committed only after screening: it contains no prompts, credentials, email addresses, or numeric chat IDs.
 
-## 2026-12-12 — Fix missing README.pdf and attachment conversion
-
-Root `README.md` was never converted: `tools/convert.py` only walked
-`input/**` (an empty dir with `.gitkeep`), so `python3 tools/convert.py`
-reported `md2pdf=0 ... errors=0` and no `output/pdf/README.pdf` was ever
-produced; the `convert.yml` push trigger also only watched `input/**`.
-Attachment PDFs placed under `input/<atto>/` were in principle covered by
-pdf2md but had no test. Fixed: default layout (`--input input`) now also
-converts repo-root `README.md` -> `output/pdf/README.pdf` with Pandoc
-`--resource-path` (input + source dir + repo root) so referenced images
-resolve; idempotency switched from mtime to a SHA-256 sidecar
-(`<output>.sha256`) which a fresh CI checkout cannot fool; workflow push
-paths now include `README.md`, `tools/convert.py` and itself. Generated
-`output/pdf/README.pdf` (20 pages, extractable text verified with
-PyMuPDF) and added `tests/test_convert.py` (root README inclusion, hash
-skip, stale-mtime reconvert, missing-sidecar reconvert, fixtures guard,
-resource-path, attachment PDF -> Markdown). Full suite: 209 tests OK.
-Out of scope: per-act Ced folders are still produced by `private_archive.py`
-(`README.md` only, no server-side PDF) — that remains GitHub-Actions-only;
-no live Ced/Dropbox/Drive write was performed.
-
-## 2026-12-12 — Per-act conversion inside the private archive
-
-`private_archive.build_manifest` now also produces, in memory only
-(no disk staging, ADR 0018 holds): `README.pdf` (Pandoc+WeasyPrint engine
-via `tools/convert.py`) and `<stem>.md` for every real `%PDF` attachment
-(PyMuPDF text layer, Docling/Tesseract OCR path when available). Both join
-`files`/`contents`, so `_upload_missing` uploads them and `_verify`
-checks them like source documents; non-PDF attachments keep raw bytes only
-and conversion is best-effort (`conversion_notes` in the manifest, upload
-never blocked). `Dockerfile.archive` installs `pandoc` + `weasyprint` +
-`pymupdf` and copies `tools/convert.py`; README.md at repo root is still
-converted by the GitHub Actions workflow to `output/pdf/README.pdf`
-(committed). Verified: `stage_notice` with a real PDF writes `README.pdf`
-(%PDF) and `allegato.md` to both destinations; full suite 211 tests OK.

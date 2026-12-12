@@ -196,6 +196,30 @@ def build_manifest(notice, fingerprint, documents):
         "package_path": package_path,
     })
     conversion = _convert_act(readme_text, contents)
+    if conversion["files"]:
+        # Rebuild the sheet listing the converted outputs too, then
+        # re-render README.pdf from that final text so .md and .pdf agree.
+        full_files = files + conversion["files"]
+        readme_text = build_readme(notice, {
+            "act_date": day, "act_year": year, "act_number": number,
+            "files": full_files, "package_path": package_path,
+        })
+        if "README.pdf" in conversion["contents"]:
+            pdf_body = _render_readme_pdf(readme_text)
+            if pdf_body is not None:
+                conversion["contents"]["README.pdf"] = pdf_body
+                for entry in conversion["files"]:
+                    if entry["path"] == "README.pdf":
+                        entry["sha256"] = _sha256(pdf_body)
+                        entry["size"] = len(pdf_body)
+            else:
+                conversion["contents"].pop("README.pdf", None)
+                conversion["files"] = [f for f in conversion["files"] if f["path"] != "README.pdf"]
+                conversion["notes"].append("README.pdf:re-render-failed")
+                readme_text = build_readme(notice, {
+                    "act_date": day, "act_year": year, "act_number": number,
+                    "files": files + conversion["files"], "package_path": package_path,
+                })
     files = files + conversion["files"]
     contents.update(conversion["contents"])
     inventory = json.dumps(
@@ -382,25 +406,33 @@ def _convert_act(readme_text, contents):
     convert = _load_convert()
     if convert is None:
         return {"files": files, "contents": out, "notes": ["convert-unavailable"]}
+    source_paths = set(contents)
+    source_lower = {p.lower() for p in source_paths}
     with tempfile.TemporaryDirectory() as directory:
         base = Path(directory)
         md = base / "README.md"
         md.write_text(readme_text, encoding="utf-8")
         pdf = base / "README.pdf"
-        try:
-            convert.md_to_pdf(md, pdf)
-            body = pdf.read_bytes()
-            if body[:4] == b"%PDF":
-                out["README.pdf"] = body
-            else:
-                notes.append("README.pdf:bad-header")
-        except Exception as error:  # noqa: BLE001 - best-effort side output
-            notes.append(f"README.pdf:{error}")
+        if "readme.pdf" in source_lower:
+            # A source attachment already owns this name: never overwrite it.
+            notes.append("README.pdf:collision-source")
+        else:
+            try:
+                convert.md_to_pdf(md, pdf)
+                body = pdf.read_bytes()
+                if body[:4] == b"%PDF":
+                    out["README.pdf"] = body
+                else:
+                    notes.append("README.pdf:bad-header")
+            except Exception as error:  # noqa: BLE001 - best-effort side output
+                notes.append(f"README.pdf:{error}")
         for path, content in list(contents.items()):
             if not path.lower().endswith(".pdf") or content[:4] != b"%PDF":
                 continue
-            if Path(path).stem == "README" or (Path(path).stem + ".md") in out:
-                notes.append(f"{path}.md:collision")
+            target_md = Path(path).stem + ".md"
+            if (Path(path).stem.lower() == "readme" or target_md in out
+                    or target_md in source_paths):
+                notes.append(f"{target_md}:collision")
                 continue
             src = base / path
             dst = base / (Path(path).stem + ".md")
@@ -416,6 +448,24 @@ def _convert_act(readme_text, contents):
         files.append({"path": path, "source_url": None,
                       "sha256": _sha256(body), "size": len(body)})
     return {"files": files, "contents": out, "notes": notes}
+
+
+def _render_readme_pdf(readme_text):
+    """README sheet text -> PDF bytes, or None on any failure."""
+    convert = _load_convert()
+    if convert is None:
+        return None
+    with tempfile.TemporaryDirectory() as directory:
+        base = Path(directory)
+        md = base / "README.md"
+        pdf = base / "README.pdf"
+        md.write_text(readme_text, encoding="utf-8")
+        try:
+            convert.md_to_pdf(md, pdf)
+        except Exception:  # noqa: BLE001 - best-effort side output
+            return None
+        body = pdf.read_bytes() if pdf.exists() else b""
+        return body if body[:4] == b"%PDF" else None
 
 
 class PrivateArchive:
@@ -557,6 +607,8 @@ class PrivateArchive:
             "notice_id": manifest.get("notice_id", ""),
             "act_date": manifest.get("act_date", ""),
             "act_number": manifest.get("act_number", ""),
+            "conversion_notes": manifest.get("conversion_notes", []),
+            "readme_pdf_sha256": manifest.get("readme_pdf_sha256"),
             "files": [
                 {"path": file["path"], "sha256": file["sha256"], "size": file["size"]}
                 for file in manifest["files"]
