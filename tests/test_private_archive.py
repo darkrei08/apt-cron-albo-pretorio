@@ -770,6 +770,36 @@ class RunPrivateArchiveTest(unittest.TestCase):
         self.assertEqual(indexes_after, indexes_before)
 
     @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
+    @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
+    def test_revalidation_rotated_url_matches_by_position(self):
+        fitz = __import__("fitz")
+        def real_pdf(text):
+            doc = fitz.open(); page = doc.new_page()
+            page.insert_text((72, 72), text * 8)
+            body = doc.tobytes(); doc.close()
+            return body
+        original = real_pdf("Testo allegato originale abbastanza lungo. ")
+        documents = {
+            "https://example.test/atto.pdf": real_pdf("Testo atto di prova abbastanza lungo. "),
+            "https://example.test/allegato.pdf": original,
+        }
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            config = self.config(directory); config["archive_revalidate_days"] = 0
+            transport = StubTransport(self.SOURCE, self.ATTACHMENTS, documents)
+            with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
+                apt_cron.run_private_archive(transport, config, dry_run=False)
+                rotated = json.loads(json.dumps(self.ATTACHMENTS))
+                rotated["results"][0]["files"][0]["downloadUrl"] = "https://example.test/allegato-v2.pdf"
+                transport.documents["https://example.test/allegato-v2.pdf"] = real_pdf("Testo allegato cambiato completamente. ")
+                transport.attachments = rotated
+                second = apt_cron.run_private_archive(transport, config, dry_run=False)
+                reg = json.loads((Path(directory) / "registry.json").read_text())
+                entry = reg["notices"]["791962"]
+        self.assertEqual(second.get("source_changed"), 1)
+        alert = entry["source_revision_alert"]
+        self.assertEqual(alert["changes"][0]["expected_sha256"], __import__("hashlib").sha256(original).hexdigest())
+
     def test_revalidation_html_error_body_is_inconclusive_not_changed(self):
         fitz = __import__("fitz")
         def real_pdf(text):

@@ -855,8 +855,14 @@ def run_private_archive(transport, config, dry_run=False):
         entry = registry["notices"].get(key) or {}
         by_url = {f.get("source_url"): f for f in entry.get("files", []) if f.get("source_url")}
         changed, fetch_failed = [], False
-        for url in notice_document_urls(notice):
+        doc_urls = notice_document_urls(notice)
+        for url in doc_urls:
             row = by_url.get(url)
+            if row is None and len(doc_urls) == len(by_url):
+                # Signed/rotated download URLs no longer match exactly; fall
+                # back to positional pairing (same construction order) only
+                # when the counts line up exactly.
+                row = list(by_url.values())[doc_urls.index(url)]
             if row is None:
                 continue
             try:
@@ -922,11 +928,16 @@ def run_private_archive(transport, config, dry_run=False):
                 # in transfer would otherwise overwrite silently).
                 _entry = (archive.load_registry()["notices"].get(key) or {})
                 _by_url = {f.get("source_url"): f for f in _entry.get("files", []) if f.get("source_url")}
+                def _row_for(_doc, _idx):
+                    if _doc["source_url"] in _by_url:
+                        return _by_url[_doc["source_url"]]
+                    _rows = list(_by_url.values())
+                    return _rows[_idx] if _idx < len(_rows) and len(documents) == len(_rows) else None
                 _changed = [
-                    {"source_url": d["source_url"], "expected_sha256": _by_url[d["source_url"]].get("sha256"),
+                    {"source_url": d["source_url"], "expected_sha256": _row_for(d, _i).get("sha256"),
                      "actual_sha256": hashlib.sha256(d["content"]).hexdigest()}
-                    for d in documents if d["source_url"] in _by_url
-                    and hashlib.sha256(d["content"]).hexdigest() != _by_url[d["source_url"]].get("sha256")
+                    for _i, d in enumerate(documents) if _row_for(d, _i) is not None
+                    and hashlib.sha256(d["content"]).hexdigest() != _row_for(d, _i).get("sha256")
                 ]
                 if _changed and any(v.get("status") == "verified" for v in (_entry.get("destinations") or {}).values()):
                     _reg = archive.load_registry()
