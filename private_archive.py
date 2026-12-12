@@ -28,6 +28,18 @@ def _sha256(content):
     return hashlib.sha256(content).hexdigest()
 
 
+def _readme_canonical_sha256(text):
+    """Sheet digest ignoring the README.pdf size line.
+
+    The sheet lists README.pdf's own size, but README.pdf is re-rendered
+    from the sheet afterwards (and its bytes are not fully deterministic),
+    so that one number can never match a rebuild. Masking it keeps the
+    format-change check meaningful for every other line.
+    """
+    masked = re.sub(r"(?m)^- README\.pdf \(\d+ byte\)$", "- README.pdf (X byte)", text or "")
+    return _sha256(masked.encode())
+
+
 def _dropbox_content_hash(content):
     """Dropbox content hash: SHA-256 of concatenated SHA-256 digests of 4 MiB blocks."""
     blocks = [content[i:i + 4 * 1024 * 1024] for i in range(0, len(content), 4 * 1024 * 1024)] or [b""]
@@ -191,6 +203,7 @@ def build_manifest(notice, fingerprint, documents, package_path_override=None):
             act_folder,
         ]
     )
+    source_fingerprint = conversion_fingerprint_for(files)
     readme_text = build_readme(notice, {
         "act_date": day, "act_year": year, "act_number": number, "files": files,
         "package_path": package_path,
@@ -239,6 +252,7 @@ def build_manifest(notice, fingerprint, documents, package_path_override=None):
         "contents": contents,
         "readme": readme_text,
         "conversion_notes": conversion["notes"],
+        "conversion_fingerprint": source_fingerprint,
         "conversion_contents": conversion["contents"],
     }
 
@@ -388,8 +402,13 @@ def _absent(stderr):
     return "not found" in lowered or "does not exist" in lowered
 
 
+_CONVERT_CACHE = {}
+
+
 def _load_convert():
     """tools/convert.py without a package import; None when unavailable."""
+    if "module" in _CONVERT_CACHE:
+        return _CONVERT_CACHE["module"]
     import importlib.util
     spec = importlib.util.spec_from_file_location(
         "_apt_convert", Path(__file__).with_name("tools") / "convert.py")
@@ -400,7 +419,37 @@ def _load_convert():
         spec.loader.exec_module(module)
     except Exception:
         return None
+    _CONVERT_CACHE["module"] = module
     return module
+
+
+def conversion_fingerprint_for(files):
+    """Fingerprint over source (path, sha256) rows, or None when unknowable.
+
+    None (converter unavailable, or a row without sha256) means "never
+    skip": callers must regenerate rather than trust a partial identity.
+    Converted side files are excluded by the caller filtering sources.
+    """
+    convert = _load_convert()
+    if convert is None or not files or any(not f.get("sha256") for f in files):
+        return None
+    return convert.conversion_fingerprint_for_sources(
+        [(Path(f["path"]).name, f["sha256"]) for f in files]
+    )
+
+
+def _conversion_failed(notes):
+    """True when a conversion attempt failed (retryable, never cacheable).
+
+    Collisions (a source file owns the generated name) and layout
+    warnings are permanent/expected outcomes, not failures.
+    """
+    for note in notes or []:
+        text = str(note)
+        if text.startswith("layout-warning:") or text.endswith(":collision") or text.endswith(":collision-source"):
+            continue
+        return True
+    return False
 
 
 def _convert_act(readme_text, contents):
@@ -451,11 +500,13 @@ def _convert_act(readme_text, contents):
             dst = base / (Path(path).stem + ".md")
             try:
                 src.write_bytes(content)
-                convert.pdf_to_markdown(src, dst)
+                info = convert.pdf_to_markdown(src, dst)
+                for warning in (info or {}).get("layout_warnings", []):
+                    notes.append(f"layout-warning:{Path(path).stem}: {warning}")
                 body = dst.read_bytes()
                 out[Path(path).stem + ".md"] = body
             except Exception as error:  # noqa: BLE001
-                notes.append(f"{path}.md:{error}")
+                notes.append(f"{target_md}:{error}")
     for path in sorted(out):
         body = out[path]
         files.append({"path": path, "source_url": None,
@@ -647,6 +698,7 @@ class PrivateArchive:
             "act_date": manifest.get("act_date", ""),
             "act_number": manifest.get("act_number", ""),
             "conversion_notes": manifest.get("conversion_notes", []),
+            "conversion_fingerprint": manifest.get("conversion_fingerprint"),
             "readme_pdf_sha256": manifest.get("readme_pdf_sha256"),
             "files": [
                 {"path": file["path"], "sha256": file["sha256"], "size": file["size"]}
@@ -761,7 +813,14 @@ class PrivateArchive:
                 {
                     "notice_id": str(notice.get("id") or ""),
                     "fingerprint": fingerprint,
+                    "content_checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                    # Fingerprint is stored only on fully successful conversion:
+                    # caching a failed conversion would pin it forever (H2).
+                    "conversion_fingerprint": (None if _conversion_failed(manifest.get("conversion_notes"))
+                                                  else manifest.get("conversion_fingerprint")),
+                    "conversion_notes": manifest.get("conversion_notes", []),
                     "readme_sha256": _sha256((manifest.get("readme") or "").encode()),
+                    "readme_canonical_sha256": _readme_canonical_sha256(manifest.get("readme") or ""),
                     "manifest_digest": manifest["manifest_digest"],
                     "package_path": manifest["package_path"],
                     "act_date": manifest.get("act_date", ""),
@@ -884,7 +943,13 @@ class PrivateArchive:
             for f in entry.get("files", []):
                 name = Path(f["path"]).name
                 low = name.lower()
-                if low == "readme.pdf" or (low.endswith(".md") and low != "readme.md"):
+                # Generated conversions carry source_url=None; a source file
+                # that merely shares the name (README.pdf/foo.md attachment,
+                # with its real URL) must stay a source, never be regenerated
+                # over or overwritten (collision handling in _convert_act).
+                if f.get("source_url") is None and (
+                    low == "readme.pdf" or (low.endswith(".md") and low != "readme.md")
+                ):
                     continue
                 seen.setdefault(name, f)
             source_files = [
@@ -893,6 +958,28 @@ class PrivateArchive:
                 for name, f in seen.items()
             ]
             package_path = entry.get("package_path") or ""
+            # Cache (OCR-05): sources and converter unchanged since the last
+            # verified conversion -> do not re-run OCR at all. The sheet
+            # digest is rebuilt from registry rows exactly as build_manifest
+            # built it; any mismatch falls through to full regeneration.
+            expected_fp = conversion_fingerprint_for(source_files)
+            if (expected_fp and entry.get("conversion_fingerprint") == expected_fp and entry.get("files")
+                    and not _conversion_failed(entry.get("conversion_notes"))):
+                seen_files = {}
+                for f in entry["files"]:
+                    seen_files.setdefault(Path(f["path"]).name, {
+                        "path": Path(f["path"]).name,
+                        "sha256": f.get("sha256"), "size": f.get("size", 0)})
+                day = _notice_day(notice)
+                rebuilt = build_readme(notice, {
+                    "act_date": day,
+                    "act_year": _notice_year(notice, day),
+                    "act_number": _notice_number(notice.get("number")),
+                    "files": list(seen_files.values()),
+                    "package_path": package_path,
+                })
+                if entry.get("readme_canonical_sha256") and _readme_canonical_sha256(rebuilt) == entry["readme_canonical_sha256"]:
+                    return True
             # Regenerate conversions from the verified bytes already in Ced.
             # The first destination is the readback source; hash checks in
             # _fetch_verified_bytes fail closed on any mismatch.
@@ -919,6 +1006,36 @@ class PrivateArchive:
                 f for f in manifest["files"]
                 if f["path"] not in source_names_set
             ]
+            # Non-PDF sources were fed as b"" placeholders, so the sheet built
+            # inside build_manifest lists them as 0 byte. Rebuild it from the
+            # patched rows (and re-render README.pdf) so sizes converge and
+            # the act does not look stale on every subsequent run (M2).
+            _day = _notice_day(notice)
+            _rebuilt = build_readme(notice, {
+                "act_date": _day,
+                "act_year": _notice_year(notice, _day),
+                "act_number": _notice_number(notice.get("number")),
+                "files": manifest["files"],
+                "package_path": manifest["package_path"],
+            })
+            if _rebuilt != manifest["readme"]:
+                manifest["readme"] = _rebuilt
+                if "README.pdf" in manifest.get("contents", {}):
+                    _pdf_body = _render_readme_pdf(_rebuilt)
+                    if _pdf_body is not None:
+                        manifest["contents"]["README.pdf"] = _pdf_body
+                        if isinstance(manifest.get("conversion_contents"), dict):
+                            manifest["conversion_contents"]["README.pdf"] = _pdf_body
+                        manifest["readme_pdf_sha256"] = _sha256(_pdf_body)
+                        for _row in manifest["files"]:
+                            if _row["path"] == "README.pdf":
+                                _row["sha256"] = _sha256(_pdf_body); _row["size"] = len(_pdf_body)
+                    else:
+                        manifest["contents"].pop("README.pdf", None)
+                        if isinstance(manifest.get("conversion_contents"), dict):
+                            manifest["conversion_contents"].pop("README.pdf", None)
+                        manifest["files"] = [f for f in manifest["files"] if f["path"] != "README.pdf"]
+                        manifest.setdefault("conversion_notes", []).append("README.pdf:re-render-failed")
             inventory = json.dumps(
                 [[f["path"], f["sha256"], f["size"]] for f in manifest["files"]],
                 sort_keys=True, separators=(",", ":"),
@@ -932,14 +1049,22 @@ class PrivateArchive:
                 and {f["path"] for f in entry.get("files", [])}
                 >= {f["path"] for f in manifest["files"]}
             )
-            if already:
+            if already and entry.get("readme_canonical_sha256") and entry.get("conversion_fingerprint"):
                 return True
+            # Legacy entry without cache fields: fall through once to
+            # persist them (uploads still skip remotely matching files).
             for destination in self.destinations:
                 self._upload_converted(destination, manifest, source_names)
                 self._write_meta(destination, manifest)
             entry["readme_sha256"] = digest
+            entry["readme_canonical_sha256"] = _readme_canonical_sha256(manifest.get("readme") or "")
             entry["readme_pdf_sha256"] = manifest.get("readme_pdf_sha256")
+            entry["conversion_fingerprint"] = (None if _conversion_failed(manifest.get("conversion_notes"))
+                                                else manifest.get("conversion_fingerprint"))
             entry["conversion_notes"] = manifest.get("conversion_notes", [])
+            for _name, _record in (entry.get("destinations") or {}).items():
+                if isinstance(_record, dict):
+                    _record["manifest_digest"] = manifest["manifest_digest"]
             entry["fingerprint"] = fingerprint
             entry["manifest_digest"] = manifest["manifest_digest"]
             # Registry files keep the full Ced path form, source rows first.

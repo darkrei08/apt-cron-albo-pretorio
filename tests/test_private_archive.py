@@ -616,6 +616,170 @@ class RunPrivateArchiveTest(unittest.TestCase):
         self.assertEqual(len(transport.fetched), fetched_after_first)
 
     @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
+    def test_second_run_without_changes_needs_no_refresh_or_reconversion(self):
+        # OCR-05: unchanged sources + unchanged converter fingerprint must
+        # not re-run conversion (or any remote write) on the next run.
+        # Real PDF bytes required: fake non-PDF sources legitimately have
+        # no <stem>.md conversion, which readme_stale treats as missing.
+        fitz = __import__("fitz")
+        def real_pdf(text):
+            doc = fitz.open(); page = doc.new_page()
+            page.insert_text((72, 72), text * 8)
+            body = doc.tobytes(); doc.close()
+            return body
+        documents = {
+            "https://example.test/atto.pdf": real_pdf("Testo atto di prova abbastanza lungo. "),
+            "https://example.test/allegato.pdf": real_pdf("Testo allegato atto di prova. "),
+        }
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            transport = StubTransport(self.SOURCE, self.ATTACHMENTS, documents)
+            with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
+                first = apt_cron.run_private_archive(transport, self.config(directory), dry_run=False)
+                self.assertEqual(first["staged"], 1)
+                reg = json.loads((Path(directory) / "registry.json").read_text())
+                self.assertTrue(reg["notices"]["791962"].get("conversion_fingerprint"))
+                fetched = len(transport.fetched)
+                writes = len(fake.rcat_targets())
+                second = apt_cron.run_private_archive(transport, self.config(directory), dry_run=False)
+        self.assertEqual(second.get("readme_refreshed", 0), 0)
+        self.assertEqual(second.get("staged", 0), 0)
+        self.assertEqual(len(transport.fetched), fetched)
+        self.assertEqual(len(fake.rcat_targets()), writes)
+
+    @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
+    def test_changed_source_pdf_same_url_detected_and_original_preserved(self):
+        # T03: metadata fingerprint unchanged, bytes changed at same URL.
+        # Revalidation must flag it and never overwrite the preserved original.
+        fitz = __import__("fitz")
+        def real_pdf(text):
+            doc = fitz.open(); page = doc.new_page()
+            page.insert_text((72, 72), text * 8)
+            body = doc.tobytes(); doc.close()
+            return body
+        v1 = real_pdf("Testo allegato versione uno abbastanza lungo. ")
+        documents = {
+            "https://example.test/atto.pdf": real_pdf("Testo atto di prova abbastanza lungo. "),
+            "https://example.test/allegato.pdf": v1,
+        }
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            config = self.config(directory); config["archive_revalidate_days"] = 0
+            transport = StubTransport(self.SOURCE, self.ATTACHMENTS, documents)
+            with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
+                first = apt_cron.run_private_archive(transport, config, dry_run=False)
+                self.assertEqual(first["staged"], 1)
+                remote_v1 = {k: v for k, v in fake.objects.items() if k.endswith("/allegato.pdf")}
+                self.assertEqual(len(remote_v1), 2)
+                transport.documents["https://example.test/allegato.pdf"] = real_pdf(
+                    "Testo allegato versione due completamente diverso. ")
+                second = apt_cron.run_private_archive(transport, config, dry_run=False)
+                reg = json.loads((Path(directory) / "registry.json").read_text())
+                entry = reg["notices"]["791962"]
+                remote_now = {k: v for k, v in fake.objects.items() if k.endswith("/allegato.pdf")}
+        self.assertEqual(second.get("source_changed"), 1)
+        self.assertEqual(second.get("staged", 0), 0)
+        alert = entry.get("source_revision_alert") or {}
+        self.assertEqual(len(alert.get("changes", [])), 1)
+        self.assertEqual(remote_now, remote_v1)
+
+    @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
+    def test_unchanged_source_revalidation_marks_checked_without_writes(self):
+        fitz = __import__("fitz")
+        def real_pdf(text):
+            doc = fitz.open(); page = doc.new_page()
+            page.insert_text((72, 72), text * 8)
+            body = doc.tobytes(); doc.close()
+            return body
+        documents = {
+            "https://example.test/atto.pdf": real_pdf("Testo atto di prova abbastanza lungo. "),
+            "https://example.test/allegato.pdf": real_pdf("Testo allegato atto di prova. "),
+        }
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            config = self.config(directory); config["archive_revalidate_days"] = 0
+            transport = StubTransport(self.SOURCE, self.ATTACHMENTS, documents)
+            with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
+                apt_cron.run_private_archive(transport, config, dry_run=False)
+                writes = len(fake.rcat_targets())
+                second = apt_cron.run_private_archive(transport, config, dry_run=False)
+                reg = json.loads((Path(directory) / "registry.json").read_text())
+                entry = reg["notices"]["791962"]
+        self.assertEqual(second.get("source_changed", 0), 0)
+        self.assertEqual(second.get("readme_refreshed", 0), 0)
+        self.assertTrue(entry.get("content_checked_at"))
+        self.assertNotIn("source_revision_alert", entry)
+        self.assertEqual(len(fake.rcat_targets()), writes)
+
+    def test_archive_only_notice_selection_bounds_the_run(self):
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            transport = StubTransport(self.SOURCE, self.ATTACHMENTS, self.DOCUMENTS)
+            config = self.config(directory); config["archive_only_notice_ids"] = {"791962"}
+            with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
+                result = apt_cron.run_private_archive(transport, config, dry_run=True)
+            self.assertEqual(result["notices"], 1)
+            config["archive_only_notice_ids"] = {"999999"}
+            with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
+                with self.assertRaises(RuntimeError):
+                    apt_cron.run_private_archive(transport, config, dry_run=True)
+
+    @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
+    def test_failed_conversion_is_not_cached_and_retries_next_run(self):
+        # H2: a transient OCR failure must not be pinned by the fingerprint.
+        fitz = __import__("fitz")
+        def real_pdf(text):
+            doc = fitz.open(); page = doc.new_page()
+            page.insert_text((72, 72), text * 8)
+            body = doc.tobytes(); doc.close()
+            return body
+        documents = {
+            "https://example.test/atto.pdf": real_pdf("Testo atto di prova abbastanza lungo. "),
+            "https://example.test/allegato.pdf": real_pdf("Testo allegato atto di prova. "),
+        }
+        fake = FakeRclone()
+        convert_mod = private_archive._load_convert()
+        with tempfile.TemporaryDirectory() as directory:
+            transport = StubTransport(self.SOURCE, self.ATTACHMENTS, documents)
+            with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
+                with mock.patch.object(convert_mod, "pdf_to_markdown", side_effect=RuntimeError("ocr boom")):
+                    first = apt_cron.run_private_archive(transport, self.config(directory), dry_run=False)
+                self.assertEqual(first["staged"], 1)
+                reg = json.loads((Path(directory) / "registry.json").read_text())
+                entry = reg["notices"]["791962"]
+                self.assertIsNone(entry.get("conversion_fingerprint"))
+                second = apt_cron.run_private_archive(transport, self.config(directory), dry_run=False)
+                reg2 = json.loads((Path(directory) / "registry.json").read_text())
+                names = {Path(f["path"]).name for f in reg2["notices"]["791962"]["files"]}
+        self.assertEqual(second.get("readme_refreshed", 0), 1)
+        self.assertIn("allegato.md", names)
+
+    def test_bounded_run_does_not_rewrite_global_indexes(self):
+        # H1: --archive-only-notice must not replace Indice completo with a subset.
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            transport = StubTransport(self.SOURCE, self.ATTACHMENTS, self.DOCUMENTS)
+            with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
+                apt_cron.run_private_archive(transport, self.config(directory), dry_run=False)
+                indexes_before = {k: v for k, v in fake.objects.items() if "INDICE" in k or "indice.json" in k}
+                self.assertTrue(indexes_before)
+                config = self.config(directory); config["archive_only_notice_ids"] = {"791962"}
+                second = apt_cron.run_private_archive(transport, config, dry_run=False)
+                indexes_after = {k: v for k, v in fake.objects.items() if "INDICE" in k or "indice.json" in k}
+        self.assertEqual(second.get("indexes", 0), 0)
+        self.assertEqual(indexes_after, indexes_before)
+
+    def test_render_readme_pdf_is_deterministic(self):
+        import shutil as _shutil
+        if not (_shutil.which("pandoc") and (_shutil.which("weasyprint") or _shutil.which("pdflatex"))):
+            self.skipTest("pandoc + pdf engine required")
+        text = "# Atto di prova\n\nImporto U00060 euro 5.000,00.\n"
+        first = private_archive._render_readme_pdf(text)
+        second = private_archive._render_readme_pdf(text)
+        self.assertIsNotNone(first)
+        self.assertEqual(first, second)
+
+    @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
     def test_refresh_backfills_conversions_for_act_archived_before_conversions(self):
         # Regression: acts archived before per-act conversions existed only
         # got README.md/_tecnico refreshed (documents=[] -> no conversions),

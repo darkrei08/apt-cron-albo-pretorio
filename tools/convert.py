@@ -15,7 +15,9 @@ not reconverted. See docs/plan.md.
 """
 
 import argparse
+import glob
 import hashlib
+import json
 import re
 import shutil
 import subprocess
@@ -25,7 +27,14 @@ from pathlib import Path
 OCR_LANG = "ita+eng"
 OCR_MIN_CHARS = 200
 OCR_DPI = 300
-OCR_PSM = "6"
+# PSM 3 (auto segmentation): with TSV word boxes the caller reconstructs
+# reading order per column. PSM 6 assumed one uniform block and read
+# left/right page columns across each other, line by line.
+OCR_PSM = "3"
+# Bump when layout/OCR logic changes output shape: old sidecars/registry
+# fingerprints stop matching, so derived files regenerate exactly once.
+CONVERTER_VERSION = "3"
+MARKDOWN_SCHEMA = "1"
 
 # Repeated boilerplate stamps the source prints on every page ("Documento di
 # Consultazione" watermark header): they are not act content, and at ~27 chars
@@ -51,20 +60,132 @@ def _sidecar(target: Path) -> Path:
     return target.with_suffix(target.suffix + ".sha256")
 
 
+_ENV_COMPONENTS = None
+
+
+def _dist_version(name):
+    try:
+        from importlib.metadata import version
+        return version(name)
+    except Exception:
+        return None
+
+
+def _tesseract_version():
+    try:
+        proc = subprocess.run(["tesseract", "--version"], capture_output=True, text=True, timeout=10)
+        first = (proc.stdout or proc.stderr).splitlines()[0].strip()
+        return first or "missing"
+    except Exception:
+        return "missing"
+
+
+def _tessdata_digests():
+    """Per-language tessdata sha256 (short), or 'missing' when not found."""
+    import os as _os
+    out = {}
+    for lang in OCR_LANG.split("+"):
+        hits = []
+        prefix = _os.environ.get("TESSDATA_PREFIX")
+        if prefix:
+            hits += glob.glob(f"{prefix.rstrip('/')}/*{lang}.traineddata")
+            hits += glob.glob(f"{prefix.rstrip('/')}/{lang}.traineddata")
+        for pattern in (
+            f"/usr/share/tesseract-ocr/*/tessdata/{lang}.traineddata",
+            f"/usr/share/tessdata/{lang}.traineddata",
+            f"/usr/local/share/tessdata/{lang}.traineddata",
+        ):
+            hits += glob.glob(pattern)
+        if not hits:
+            out[lang] = "missing"
+        else:
+            out[lang] = _sha256(Path(sorted(hits)[0]))
+    return out
+
+
+def _env_components():
+    """Output-affecting environment versions, computed once per process."""
+    global _ENV_COMPONENTS
+    if _ENV_COMPONENTS is None:
+        docling = _dist_version("docling")
+        try:
+            pandoc = subprocess.run(["pandoc", "--version"], capture_output=True, text=True, timeout=10)
+            pandoc_v = (pandoc.stdout or "").splitlines()[0].strip() if pandoc.stdout else "missing"
+        except Exception:
+            pandoc_v = "missing"
+        try:
+            engine = _pdf_engine()
+        except Exception:
+            engine = "missing"
+        _ENV_COMPONENTS = {
+            "pymupdf": _dist_version("pymupdf") or "missing",
+            "tesseract": _tesseract_version(),
+            "tessdata": _tessdata_digests(),
+            "docling": docling or "absent",
+            "docling_models": "default" if docling else "absent",
+            "pandoc": pandoc_v,
+            "pdf_engine": engine,
+            "convert_py_sha256": _sha256(Path(__file__)),
+        }
+    return _ENV_COMPONENTS
+
+
+def _fingerprint_components(source_sha256: str) -> dict:
+    env = _env_components()
+    return {
+        "source_sha256": source_sha256,
+        "converter": CONVERTER_VERSION,
+        "schema": MARKDOWN_SCHEMA,
+        "pymupdf": env["pymupdf"],
+        "tesseract": env["tesseract"],
+        "tessdata": env["tessdata"],
+        "ocr_lang": OCR_LANG,
+        "ocr_dpi": OCR_DPI,
+        "ocr_psm": OCR_PSM,
+        "ocr_preprocess": "none",
+        "layout": f"recurring-gap-v{CONVERTER_VERSION}",
+        "docling": env["docling"],
+        "docling_models": env["docling_models"],
+        "pandoc": env["pandoc"],
+        "pdf_engine": env["pdf_engine"],
+        "convert_py_sha256": env["convert_py_sha256"],
+    }
+
+
+def conversion_fingerprint(source_sha256: str) -> str:
+    """Content-addressed identity of one conversion (source + config).
+
+    Canonical JSON (sorted keys) over every output-affecting dependency;
+    unavailable optional engines are recorded explicitly ('absent' /
+    'missing'), never silently omitted.
+    """
+    payload = json.dumps(_fingerprint_components(source_sha256), sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def conversion_fingerprint_for_sources(pairs) -> str:
+    """Fingerprint for a set of sources given as (name, sha256) pairs."""
+    joined = "\n".join(f"{name}:{sha}" for name, sha in sorted(pairs))
+    return conversion_fingerprint(hashlib.sha256(joined.encode()).hexdigest())
+
+
 def needs_convert(source: Path, target: Path) -> bool:
-    # NOTE: sha256 sidecar, not mtime. A fresh CI checkout stamps every file
-    # with the checkout time, so mtime >= target would skip a changed README
-    # forever. A missing output/sidecar or a hash mismatch always converts.
+    # NOTE: fingerprint sidecar, not mtime. A fresh CI checkout stamps every
+    # file with the checkout time, so mtime >= target would skip a changed
+    # README forever. A missing output/sidecar or a fingerprint mismatch
+    # (source bytes OR converter/OCR config changed) always converts.
+    # Legacy sidecars hold a bare source sha256: they never match, so old
+    # conversions regenerate once and then are cached by fingerprint.
     if not target.exists():
         return True
     sidecar = _sidecar(target)
     if not sidecar.exists():
         return True
-    return sidecar.read_text(encoding="utf-8").strip() != _sha256(source)
+    return sidecar.read_text(encoding="utf-8").strip() != conversion_fingerprint(_sha256(source))
 
 
 def _stamp(source: Path, target: Path) -> None:
-    _sidecar(target).write_text(_sha256(source) + "\n", encoding="utf-8")
+    _sidecar(target).write_text(conversion_fingerprint(_sha256(source)) + "\n", encoding="utf-8")
 
 
 # ---------------------------------------------------------------------------
@@ -141,17 +262,30 @@ def _heading_level(size, font, body_size, sizes):
 
 
 def _group_lines(words):
-    """Group word spans into lines by vertical overlap; keep column x-starts."""
-    lines = []
-    for word in sorted(words, key=lambda w: (round(w[1] / 6), w[0])):
-        placed = False
+    """Group word spans into lines by vertical centre proximity.
+
+    Word tops shift within a real line (ascenders/descenders), and a
+    growing union interval snowballs into adjacent lines; centres are
+    stable: same-line centres differ by a fraction of the median word
+    height, neighbouring lines by a full line pitch.
+    """
+    heights = sorted(w[3] - w[1] for w in words if w[3] > w[1])
+    tol = heights[len(heights) // 2] * 0.5 if heights else 6.0
+    lines = []  # each: {"center","y","words"}
+    for word in sorted(words, key=lambda w: ((w[1] + w[3]) / 2, w[0])):
+        center = (word[1] + word[3]) / 2
+        placed = None
         for line in lines:
-            if abs(word[1] - line["y"]) < 6:
-                line["words"].append(word)
-                placed = True
+            if abs(center - line["center"]) <= tol:
+                placed = line
                 break
-        if not placed:
-            lines.append({"y": word[1], "words": [word]})
+        if placed is None:
+            lines.append({"center": center, "y": word[1], "words": [word]})
+        else:
+            placed["words"].append(word)
+            n = len(placed["words"])
+            placed["center"] += (center - placed["center"]) / n
+            placed["y"] = min(placed["y"], word[1])
     for line in lines:
         line["words"].sort(key=lambda w: w[0])
     lines.sort(key=lambda l: l["y"])
@@ -160,6 +294,150 @@ def _group_lines(words):
 
 def _line_text(line):
     return " ".join(w[4].strip() for w in line["words"]).strip()
+
+
+def _column_buckets(words, gutters):
+    """Words per column segment; words crossing a gutter are 'full'."""
+    buckets = [[] for _ in range(len(gutters) + 1)] + [[]]
+    for w in words:
+        for i, (gx0, gx1) in enumerate(gutters):
+            if gx0 < w[2] and w[0] < gx1 and not (w[2] <= gx0 or w[0] >= gx1):
+                buckets[-1].append(w)
+                break
+        else:
+            idx = sum(1 for gx0, gx1 in gutters if w[0] >= gx1)
+            buckets[idx].append(w)
+    return buckets
+
+
+def _find_gutters(words, width):
+    """Recurring wide gaps between segments on the same lines.
+
+    A page projection fails when a full-width heading crosses the middle,
+    so gutters are found per line instead: gaps wider than 4% of the
+    page, centred in the 20-80% band (unequal columns included),
+    recurring on >=3 lines. Every resulting segment must carry >=3
+    lines; deficient gutters are dropped (merged) until that holds.
+    Words crossing a band belong to no column (full-width lines).
+    """
+    if not width or len(words) < 6:
+        return []
+    from collections import defaultdict
+    hits = defaultdict(list)  # 5% midpoint bin -> [(gap_x0, gap_x1)]
+    for line in _group_lines(words):
+        ws = sorted(line["words"], key=lambda w: w[0])
+        for prev, nxt in zip(ws, ws[1:]):
+            gap_w = nxt[0] - prev[2]
+            mid = (prev[2] + nxt[0]) / 2
+            if gap_w >= width * 0.04 and width * 0.20 <= mid <= width * 0.80:
+                hits[int(mid / (width * 0.05))].append((prev[2], nxt[0]))
+    gutters = []
+    for b in sorted(hits):
+        gaps = hits[b]
+        if len(gaps) < 3:
+            continue
+        # Intersection of the recurring gaps: the band common to every
+        # occurrence, so no segment span crosses it by a few units.
+        gx0 = max(g[0] for g in gaps)
+        gx1 = min(g[1] for g in gaps)
+        if width * 0.03 <= gx1 - gx0 <= width * 0.20:
+            if not gutters or gx0 >= gutters[-1][1]:
+                gutters.append((gx0, gx1))
+    while gutters:
+        buckets = _column_buckets(words, gutters)[:-1]
+        counts = [len(_group_lines(b)) for b in buckets]
+        if all(c >= 3 for c in counts):
+            break
+        # Drop the gutter next to the most deficient segment.
+        worst = counts.index(min(counts))
+        gutters.pop(worst if worst < len(gutters) else len(gutters) - 1)
+    return gutters
+
+
+def _find_gutter(words, width):
+    gutters = _find_gutters(words, width)
+    return gutters[0] if gutters else None
+
+
+def _column_segments(words, width):
+    """Split global lines at gutters -> [(y, bucket-or-'full', line)].
+
+    A global line is cut only where a word gap covers a gutter band
+    (two column segments sharing a baseline). A line crossing a band
+    without such a gap is a full-width heading/footer and stays whole
+    in the 'full' bucket, in its vertical position.
+    """
+    gutters = _find_gutters(words, width)
+    if not gutters:
+        return [], []
+    segments = []
+    for line in _group_lines(words):
+        ws = sorted(line["words"], key=lambda w: w[0])
+        pieces, cur = [[]], ws[:]
+        # cut points: between consecutive words spanning a gutter band
+        cuts = set()
+        for i, (a, b) in enumerate(zip(ws, ws[1:])):
+            if any(a[2] < gx1 and b[0] > gx0 and (b[0] - a[2]) >= (gx1 - gx0) * 0.5
+                   for gx0, gx1 in gutters):
+                cuts.add(i)
+        if not cuts:
+            crossed = any(w[0] < gx1 and w[2] > gx0 and ws[0][0] < gx0 and ws[-1][2] > gx1
+                          for gx0, gx1 in gutters for w in ws)
+            idx = "full" if crossed else sum(1 for gx0, gx1 in gutters if ws[0][0] >= gx1)
+            segments.append((line["y"], idx, line))
+            continue
+        start = 0
+        for cut in sorted(cuts) + [len(ws) - 1]:
+            piece = ws[start:cut + 1]
+            start = cut + 1
+            if not piece:
+                continue
+            idx = sum(1 for gx0, gx1 in gutters if piece[0][0] >= gx1)
+            segments.append((line["y"], idx, {"y": line["y"], "words": piece}))
+    segments.sort(key=lambda s: s[0])
+    return gutters, segments
+
+
+def _reading_lines(words, width):
+    """Lines in reading order: full-width lines in place, columns blockwise.
+
+    Consecutive column segments are emitted column by column (left to
+    right); a full-width line flushes the pending blocks and keeps its
+    own vertical position.
+    """
+    gutters, segments = _column_segments(words, width)
+    if not gutters:
+        return _group_lines(words)
+    out, pending = [], {i: [] for i in range(len(gutters) + 1)}
+    def flush():
+        for i in pending:
+            out.extend(pending[i]); pending[i] = []
+    for _y, idx, line in segments:
+        if idx == "full":
+            flush(); out.append(line)
+        else:
+            pending[idx].append(line)
+    flush()
+    return out
+
+
+def _is_prose_columns(words, width) -> bool:
+    """True when both sides read as prose columns, not a 2-column table.
+
+    Prose: >=3 lines per side averaging >=3 tokens per line. Table cells
+    fail the token average, so genuine tables keep the table path below.
+    """
+    gutters, segments = _column_segments(words, width)
+    if not gutters:
+        return False
+    sides = [[ln for _y, idx, ln in segments if idx == i] for i in range(len(gutters) + 1)]
+    for lines in sides:
+        if len(lines) < 3:
+            return False
+        tokens = sum(len(w[4].split()) for line in lines for w in line["words"])
+        if tokens / len(lines) < 3:
+            return False
+    return True
 
 
 def _detect_table(lines, texts):
@@ -182,7 +460,10 @@ def _detect_table(lines, texts):
         return None
     rows_idx = [i for i, c in candidates if c == col]
     start, end = rows_idx[0], rows_idx[-1] + 1
-    split = col * 12
+    # Split at the real median second-column x, not the rounded bin:
+    # col*12 can overshoot (430 -> 432) and pull the amount cell left.
+    xs = sorted(lines[i]["words"][1][0] for i in rows_idx)
+    split = xs[len(xs) // 2]
     rows = []
     for line in lines[start:end]:
         left = " ".join(w[4] for w in line["words"] if w[0] < split).strip()
@@ -205,9 +486,13 @@ def _page_markdown(page, page_no):
         return None  # caller OCRs
     sizes = sorted({round(w[5]) for w in words if w[5]}, reverse=True)
     body = sizes[-1] if sizes else 12
-    lines = _group_lines(words)
+    if _is_prose_columns(words, page.rect.width):
+        lines = _reading_lines(words, page.rect.width)
+        table = None
+    else:
+        lines = _group_lines(words)
+        table = _detect_table(lines, [_line_text(l) for l in lines])
     texts = [_line_text(l) for l in lines]
-    table = _detect_table(lines, texts)
     out = [f"## Pagina {page_no}", ""]
     in_table = False
     for i, (line, text) in enumerate(zip(lines, texts)):
@@ -238,46 +523,58 @@ def _page_markdown(page, page_no):
     return "\n".join(out).strip() + "\n"
 
 
-def _ocr_line_text(png: bytes) -> str:
+def _ocr_words(png: bytes):
+    """Tesseract TSV word boxes as (x0, y0, x1, y1, text, ...) tuples."""
     proc = subprocess.run(
-        ["tesseract", "stdin", "stdout", "-l", OCR_LANG, "--psm", OCR_PSM],
+        ["tesseract", "stdin", "stdout", "-l", OCR_LANG, "--psm", OCR_PSM, "tsv"],
         input=png, capture_output=True,
     )
     if proc.returncode != 0:
         raise RuntimeError(f"tesseract failed: {proc.stderr[:300]!r}")
-    return proc.stdout.decode("utf-8", "replace")
+    words = []
+    # Manual split, NOT csv: a word whose text starts with a quote char
+    # (e.g. `"D.Lgs.`) makes a CSV reader swallow following rows into
+    # that field. TSV here is one record per line, text in the last field.
+    for raw in proc.stdout.decode("utf-8", "replace").splitlines()[1:]:
+        parts = raw.split("\t", 11)
+        if len(parts) < 12 or parts[0] != "5" or not parts[11].strip():
+            continue
+        try:
+            conf = float(parts[10] or -1)
+            left, top = int(parts[6]), int(parts[7])
+            width, height = int(parts[8]), int(parts[9])
+        except ValueError:
+            continue
+        if conf < 0:
+            continue
+        # w[5] carries OCR confidence here (unused slot for OCR words)
+        words.append((left, top, left + width, top + height, parts[11].strip(), conf, "", 0))
+    return words
 
 
 def _ocr_page_markdown(page, page_no):
-    pix = page.get_pixmap(dpi=OCR_DPI)
-    png = pix.tobytes("png")
-    text = _ocr_line_text(png)
-    lines = [l.rstrip() for l in text.splitlines()]
-    # Promote a consistent 2-column run to a Markdown table.
-    def split2(line):
-        parts = re.split(r"\s{2,}", line.strip())
-        return parts if len(parts) == 2 else None
+    """OCR one page -> (markdown, warning-or-None).
 
-    split_lines = [split2(l) for l in lines]
+    Warning when extraction is unreliable (no words at all, or mean
+    confidence <50): rotated scans and stamps land here. The text is
+    still emitted, but callers must surface the warning instead of
+    silently claiming a correct reconstruction.
+    """
+    pix = page.get_pixmap(dpi=OCR_DPI)
+    words = _ocr_words(pix.tobytes("png"))
+    warning = None
+    if not words:
+        warning = f"pagina {page_no}: OCR senza testo (possibile rotazione o scansione illeggibile)"
+    elif sum(w[5] for w in words) / len(words) < 50:
+        warning = f"pagina {page_no}: OCR a bassa confidenza media (<50)"
     out = [f"## Pagina {page_no}", ""]
-    i = 0
-    while i < len(lines):
-        if split_lines[i]:
-            j = i
-            while j < len(lines) and split_lines[j]:
-                j += 1
-            if j - i >= 2:
-                rows = split_lines[i:j]
-                out.append("| " + " | ".join(rows[0]) + " |")
-                out.append("| --- | --- |")
-                out += ["| " + " | ".join(r) + " |" for r in rows[1:]]
-                out.append("")
-                i = j
-                continue
-        if lines[i].strip():
-            out.append(lines[i].strip())
-        i += 1
-    return "\n".join(out).strip() + "\n"
+    for line in _reading_lines(words, pix.width):
+        text = _line_text(line)
+        if not text:
+            continue
+        m = _LIST_RE.match(text)
+        out.append(f"- {m.group(3).strip()}" if m and m.group(3) else text)
+    return "\n".join(out).strip() + "\n", warning
 
 
 def _docling_markdown(source: Path):
@@ -330,7 +627,7 @@ def pdf_to_markdown(source: Path, target: Path) -> dict:
     # One output shape either way: frontmatter + `## Pagina N` markers.
     engine = "pymupdf+docling-ocr" if ocr_pages else "pymupdf"
     docling_pages = _split_docling_pages(_docling_markdown(source) or "", pages_total) if ocr_pages else []
-    chunks = []
+    chunks, layout_warnings = [], []
     for index, page in enumerate(doc, start=1):
         rendered = _page_markdown(page, index)
         if rendered is None:
@@ -339,7 +636,9 @@ def pdf_to_markdown(source: Path, target: Path) -> dict:
                 rendered = f"## Pagina {index}\n\n{body}\n"
             else:
                 engine = "pymupdf+tesseract"
-                rendered = _ocr_page_markdown(page, index)
+                rendered, warning = _ocr_page_markdown(page, index)
+                if warning:
+                    layout_warnings.append(warning)
         chunks.append(rendered)
     frontmatter = (
         "---\n"
@@ -347,11 +646,15 @@ def pdf_to_markdown(source: Path, target: Path) -> dict:
         f"pages_total: {pages_total}\n"
         f"ocr_pages: {ocr_pages}\n"
         f"generated_with: tools/convert.py ({engine})\n"
-        "---\n\n"
+        f"conversion_fingerprint: {conversion_fingerprint(_sha256(source))}\n"
     )
+    if layout_warnings:
+        frontmatter += "layout_warnings:\n" + "".join(f"  - {w}\n" for w in layout_warnings)
+    frontmatter += "---\n\n"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(frontmatter + "\n".join(chunks), encoding="utf-8")
-    return {"pages_total": pages_total, "ocr_pages": ocr_pages, "engine": engine}
+    return {"pages_total": pages_total, "ocr_pages": ocr_pages, "engine": engine,
+            "layout_warnings": layout_warnings}
 
 
 # ---------------------------------------------------------------------------

@@ -9,7 +9,7 @@ import sys
 import tempfile
 import time
 import unicodedata
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
@@ -687,6 +687,13 @@ def run_private_archive(transport, config, dry_run=False):
         destinations=private_archive_destinations(),
     )
     notices, _, attachment_errors = fetch_enriched_notices(transport, config, None)
+    only_ids = {str(x) for x in (config.get("archive_only_notice_ids") or set())}
+    if only_ids:
+        notices = [n for n in notices if notice_key(n) in only_ids]
+        listed = {notice_key(n) for n in notices}
+        missing = sorted(only_ids - listed)
+        if missing:
+            raise RuntimeError(f"archive notice id not found in source: {', '.join(missing)}")
     registry = archive.load_registry()
     destination_names = {item["name"] for item in archive.destinations}
 
@@ -719,24 +726,63 @@ def run_private_archive(transport, config, dry_run=False):
         for notice in ordered
         if notice_key(notice) not in attachment_errors and not already_verified(notice)
     ]
+    # Source freshness (separate from conversion caching): already_verified
+    # only sees notice metadata, so a PDF changed at the same URL would be
+    # skipped forever. Re-download and hash-compare due acts on a cadence
+    # (default 30 days, config archive_revalidate_days / env
+    # APT_ARCHIVE_REVALIDATE_DAYS, 0 = every run). HTTP validators are not
+    # assumed: the source download endpoint does not reliably serve them
+    # (observed 200 text/html for a removed file), so bytes are the proof.
+    # A mismatch never overwrites the preserved original: it is flagged
+    # in the registry as source_revision_alert for the operator.
+    try:
+        _revalidate_days = int(config.get("archive_revalidate_days",
+                                          os.environ.get("APT_ARCHIVE_REVALIDATE_DAYS", "30")))
+    except (TypeError, ValueError):
+        _revalidate_days = 30
+    def content_revalidation_due(notice):
+        if not already_verified(notice):
+            return False
+        if _revalidate_days <= 0:
+            return True
+        raw = (registry["notices"].get(notice_key(notice)) or {}).get("content_checked_at")
+        if not raw:
+            return True
+        try:
+            checked = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+        except ValueError:
+            return True
+        if checked.tzinfo is None:
+            checked = checked.replace(tzinfo=timezone.utc)
+        return (datetime.now(timezone.utc) - checked).days >= _revalidate_days
+    revalidation_due = [
+        notice for notice in ordered
+        if notice_key(notice) not in attachment_errors and content_revalidation_due(notice)
+    ]
     # Already-verified acts whose README format is stale get sheet-only refresh.
     def readme_stale(notice):
         entry = registry["notices"].get(notice_key(notice)) or {}
         if not already_verified(notice):
             return False
+        # Mirror build_manifest exactly (normalized number/year): raw
+        # notice values made every act look stale on every run.
+        _day = private_archive._notice_day(notice)
         expected = private_archive.build_readme(notice, {
-            "act_number": str(notice.get("number") or ""),
-            "act_year": str(notice.get("year") or ""),
+            "act_number": private_archive._notice_number(notice.get("number")),
+            "act_year": private_archive._notice_year(notice, _day),
+            "act_date": _day,
             "files": [
                 {"path": _p.name, "size": _f.get("size", 0)}
                 for _f in entry.get("files", [])
                 for _p in [Path(_f.get("path", ""))]
             ],
             "package_path": entry.get("package_path", ""),
-            "act_date": entry.get("act_date", ""),
         })
         import hashlib as _h
-        if entry.get("readme_sha256") != _h.sha256(expected.encode()).hexdigest():
+        if entry.get("readme_canonical_sha256"):
+            if entry["readme_canonical_sha256"] != private_archive._readme_canonical_sha256(expected):
+                return True
+        elif entry.get("readme_sha256") != _h.sha256(expected.encode()).hexdigest():
             return True
         # Acts archived before per-act conversions existed lack README.pdf
         # (and <stem>.md per PDF): stale even when the sheet text is current,
@@ -754,6 +800,22 @@ def run_private_archive(transport, config, dry_run=False):
                     str(n).lower().startswith(stem_md) for n in notes
                 ):
                     return True
+        # Converter/OCR fingerprint changed (or legacy entry without one):
+        # conversions regenerate once, then refresh_readme's cache skips.
+        source_rows = {}
+        for _f in entry.get("files", []):
+            _nm = Path(_f.get("path", "")).name
+            _low = _nm.lower()
+            # Mirror refresh_readme: generated conversions have no source URL;
+            # a same-named source attachment with a URL stays a source.
+            if _f.get("source_url") is None and (
+                _low == "readme.pdf" or (_low.endswith(".md") and _low != "readme.md")
+            ):
+                continue
+            source_rows.setdefault(_nm, {"path": _nm, "sha256": _f.get("sha256")})
+        expected_fp = private_archive.conversion_fingerprint_for(list(source_rows.values()))
+        if expected_fp and entry.get("conversion_fingerprint") != expected_fp:
+            return True
         return False
 
     from pathlib import Path as _Path
@@ -767,6 +829,8 @@ def run_private_archive(transport, config, dry_run=False):
         "readme_refreshed": 0,
         "staged": 0,
         "dry_run": dry_run,
+        "revalidation_due": len(revalidation_due),
+        "source_changed": 0,
     }
     if attachment_errors:
         result["attachment_errors"] = len(attachment_errors)
@@ -785,6 +849,39 @@ def run_private_archive(transport, config, dry_run=False):
         progress("dry-run: nessun trasferimento")
         result["readme_pending"] = len(refresh)
         return result
+
+    for notice in revalidation_due:
+        key = notice_key(notice)
+        entry = registry["notices"].get(key) or {}
+        by_url = {f.get("source_url"): f for f in entry.get("files", []) if f.get("source_url")}
+        changed, fetch_failed = [], False
+        for url in notice_document_urls(notice):
+            row = by_url.get(url)
+            if row is None:
+                continue
+            try:
+                body = transport.fetch_bytes(url)
+            except Exception as error:  # noqa: BLE001 - retry next run, keep alert unset
+                fetch_failed = True
+                progress(f"[archive] ricontrollo sorgente atto {key} fallito: {error}")
+                continue
+            actual = hashlib.sha256(body).hexdigest()
+            if actual != row.get("sha256") or len(body) != row.get("size"):
+                changed.append({"source_url": url, "expected_sha256": row.get("sha256"),
+                                "actual_sha256": actual})
+        if fetch_failed and not changed:
+            continue
+        stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        if changed:
+            entry["source_revision_alert"] = {"detected_at": stamp, "changes": changed}
+            result["source_changed"] += 1
+            progress(f"[archive] ATTENZIONE sorgente cambiata atto {key}: "
+                     "originale conservato, revisione da gestire")
+        else:
+            entry["content_checked_at"] = stamp
+            entry.pop("source_revision_alert", None)
+        registry["notices"][key] = entry
+        archive.save_registry(registry)
 
     failures = {}
     done = 0
@@ -813,6 +910,30 @@ def run_private_archive(transport, config, dry_run=False):
                     for url in urls
                 ]
                 progress(f"{index}/{total} atto {key}: download completato, invio a Dropbox e Drive...")
+                # Combined change guard (M6): metadata AND bytes changed at
+                # the same URL. Preserve the verified original: flag the new
+                # revision instead of staging over it (same-size republication
+                # in transfer would otherwise overwrite silently).
+                _entry = (archive.load_registry()["notices"].get(key) or {})
+                _by_url = {f.get("source_url"): f for f in _entry.get("files", []) if f.get("source_url")}
+                _changed = [
+                    {"source_url": d["source_url"], "expected_sha256": _by_url[d["source_url"]].get("sha256"),
+                     "actual_sha256": hashlib.sha256(d["content"]).hexdigest()}
+                    for d in documents if d["source_url"] in _by_url
+                    and hashlib.sha256(d["content"]).hexdigest() != _by_url[d["source_url"]].get("sha256")
+                ]
+                if _changed and any(v.get("status") == "verified" for v in (_entry.get("destinations") or {}).values()):
+                    _reg = archive.load_registry()
+                    _target = _reg["notices"].setdefault(key, {})
+                    _target["source_revision_alert"] = {
+                        "detected_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                        "changes": _changed,
+                    }
+                    archive.save_registry(_reg)
+                    result["source_changed"] += 1
+                    progress(f"{index}/{total} atto {key}: ATTENZIONE sorgente cambiata, originale conservato")
+                    done += 1
+                    continue
             else:
                 # No downloadable documents: still archive the act sheet
                 # (README.md + _tecnico), like the Telegram message with links.
@@ -847,6 +968,15 @@ def run_private_archive(transport, config, dry_run=False):
             }
 
     # Ced indexes (global + per-year markdown, machine JSON mirroring public/index.json).
+    # Bounded runs (--archive-only-notice) must never rewrite the complete
+    # indexes from their 1-notice subset (H1): skip the rewrite entirely.
+    if only_ids:
+        result["indexes"] = 0
+        progress("indici Ced non aggiornati: run limitato a notice selezionate")
+        progress(f"completato staged={result['staged']}/{total} byte={total_bytes}")
+        if failures:
+            result["archive_errors"] = len(failures)
+        return result
     try:
         fresh = archive.load_registry()
         rows = private_archive.build_indexes(ordered, fresh)
@@ -1275,6 +1405,13 @@ def main(argv=None):
         "--index-dir",
         default=os.environ.get("APT_INDEX_DIR", "public"),
     )
+    parser.add_argument(
+        "--archive-only-notice",
+        action="append",
+        default=[],
+        metavar="ID",
+        help="restrict --archive-private to this notice id (repeatable; comma-separated allowed)",
+    )
     args = parser.parse_args(argv)
 
     profile = os.environ.get("APT_TELEGRAM_PROFILE", "production").strip().lower() or "production"
@@ -1316,6 +1453,9 @@ def main(argv=None):
             "APT_ARCHIVE_REGISTRY_PATH", "state/archive-registry.json"
         ),
         "archive_lock_path": os.environ.get("APT_ARCHIVE_LOCK_PATH", ""),
+        "archive_only_notice_ids": {
+            part.strip() for item in args.archive_only_notice for part in str(item).split(",") if part.strip()
+        },
     }
     try:
         if args.refresh_index:

@@ -98,6 +98,133 @@ class ConvertTreeTest(unittest.TestCase):
 
 
 @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
+class TwoColumnReadingOrderTest(unittest.TestCase):
+    """OCR-02: columns sharing baselines must not interleave line by line."""
+
+    def assert_column_order(self, md):
+        left = [md.index(s) for s in (
+            "Alpha riga uno", "Alpha riga due", "Alpha riga tre")]
+        right = [md.index(s) for s in (
+            "Beta riga uno", "Beta riga due", "Beta riga tre")]
+        self.assertEqual(left, sorted(left))
+        self.assertLess(max(left), min(right), md)
+
+    def test_born_digital_two_column(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "out.md"
+            convert.pdf_to_markdown(ROOT / "fixtures" / "two-column-born-digital.pdf", out)
+            self.assert_column_order(out.read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(shutil.which("tesseract"), "tesseract required")
+    def test_scanned_two_column_without_docling(self):
+        # The archive image ships no Docling: the Tesseract fallback path
+        # is the production OCR path and must order columns itself.
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "out.md"
+            with mock.patch.object(convert, "_docling_markdown", return_value=None):
+                convert.pdf_to_markdown(ROOT / "fixtures" / "two-column-scanned.pdf", out)
+            self.assert_column_order(out.read_text(encoding="utf-8"))
+
+    def test_single_column_table_still_a_table(self):
+        src = ROOT / "fixtures" / "born-digital.pdf"
+        if not src.exists():
+            self.skipTest("born-digital fixture missing")
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "out.md"
+            convert.pdf_to_markdown(src, out)
+            md = out.read_text(encoding="utf-8")
+            self.assertIn("| Alpha | 100 |", md)
+            self.assertIn("| Beta | 250 |", md)
+
+    def test_fingerprint_changes_with_config(self):
+        fp = convert.conversion_fingerprint("a" * 64)
+        self.assertEqual(fp, convert.conversion_fingerprint("a" * 64))
+        self.assertNotEqual(fp, convert.conversion_fingerprint("b" * 64))
+
+    def test_fingerprint_captures_environment_and_config(self):
+        comp = convert._fingerprint_components("a" * 64)
+        for key in ("pymupdf", "tesseract", "tessdata", "ocr_lang", "ocr_dpi",
+                    "ocr_psm", "ocr_preprocess", "docling", "docling_models",
+                    "converter", "schema", "source_sha256"):
+            self.assertIn(key, comp)
+        self.assertEqual(set(comp["tessdata"]), {"ita", "eng"})
+        fp_psm3 = convert.conversion_fingerprint("a" * 64)
+        with mock.patch.object(convert, "OCR_PSM", "6"):
+            self.assertNotEqual(fp_psm3, convert.conversion_fingerprint("a" * 64))
+
+    @unittest.skipUnless(shutil.which("tesseract"), "tesseract required")
+    def test_unequal_columns_scanned(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "out.md"
+            with mock.patch.object(convert, "_docling_markdown", return_value=None):
+                convert.pdf_to_markdown(ROOT / "fixtures" / "two-column-unequal-scanned.pdf", out)
+            md = out.read_text(encoding="utf-8")
+        self.assertLess(md.index("Capitolo U00060"), md.index("La colonna destra"))
+        self.assertIn("5.000,00", md)
+        self.assertIn("PAP=00245-2026", md)
+
+    def test_three_columns_born_digital(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "out.md"
+            convert.pdf_to_markdown(ROOT / "fixtures" / "three-column-born-digital.pdf", out)
+            md = out.read_text(encoding="utf-8")
+        self.assertLess(md.index("Uno terza"), md.index("Due prima"))
+        self.assertLess(md.index("Due terza"), md.index("Tre prima"))
+
+    def test_mixed_pages_and_mid_heading(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "out.md"
+            convert.pdf_to_markdown(ROOT / "fixtures" / "mixed-pages-born-digital.pdf", out)
+            md = out.read_text(encoding="utf-8")
+        page2 = md.split("## Pagina 2")[1]
+        self.assertLess(page2.index("Alpha riga due"), page2.index("Beta riga uno"))
+        self.assertLess(page2.index("Beta riga due"), page2.index("Titolo intermedio"))
+        self.assertLess(page2.index("Titolo intermedio"), page2.index("Alpha riga tre"))
+
+    @unittest.skipUnless(shutil.which("tesseract"), "tesseract required")
+    def test_watermark_only_text_layer_still_ocrs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "out.md"
+            with mock.patch.object(convert, "_docling_markdown", return_value=None):
+                convert.pdf_to_markdown(ROOT / "fixtures" / "watermark-scanned.pdf", out)
+            md = out.read_text(encoding="utf-8")
+        self.assertIn("Relazione di prova", md)
+
+    @unittest.skipUnless(shutil.which("tesseract"), "tesseract required")
+    def test_rotated_scan_emits_layout_warning(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "out.md"
+            with mock.patch.object(convert, "_docling_markdown", return_value=None):
+                info = convert.pdf_to_markdown(ROOT / "fixtures" / "rotated-scanned.pdf", out)
+            md = out.read_text(encoding="utf-8")
+        self.assertTrue(info["layout_warnings"], md)
+        self.assertIn("layout_warnings", md)
+
+    @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
+    def test_prose_heavy_borderless_table_stays_table(self):
+        fitz = __import__("fitz")
+        with tempfile.TemporaryDirectory() as directory:
+            src = Path(directory) / "table.pdf"
+            doc = fitz.open(); page = doc.new_page(width=595, height=842)
+            rows = [
+                ("Impegno di spesa per la missione istituzionale del personale dipendente", "5.000,00"),
+                ("Impegno di spesa per il Direttore Generale dell'agenzia regionale", "3.000,00"),
+                ("Impegno di spesa per il collegio dei revisori dei conti esterni", "30.000,00"),
+            ]
+            y = 100
+            for left, right in rows:
+                page.insert_text((40, y), left, fontsize=9, fontname="helv")
+                page.insert_text((430, y), right, fontsize=9, fontname="helv")
+                y += 24
+            doc.save(src); doc.close()
+            out = Path(directory) / "out.md"
+            convert.pdf_to_markdown(src, out)
+            md = out.read_text(encoding="utf-8")
+        self.assertIn("| Impegno di spesa per la missione istituzionale del personale dipendente | 5.000,00 |", md)
+        self.assertIn("| 30.000,00 |", md)
+
+
+@unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
 class Pdf2MdTest(unittest.TestCase):
     def test_attachment_pdf_under_input_becomes_markdown(self):
         with tempfile.TemporaryDirectory() as directory:
