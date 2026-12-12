@@ -1,0 +1,90 @@
+name: Archive backfill (cloud, dry-run default)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Report what would be copied without any transfer (default true)
+        type: boolean
+        default: true
+      notice_id:
+        description: Limit to a single notice id (optional)
+        type: string
+        required: false
+      confirm_live:
+        description: For a live run enter RUN_CLOUD_BACKFILL
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+# Shared with the hourly publisher (update-index.yml): never two publishers
+# at once. This queues behind a publish run instead of racing it.
+concurrency:
+  group: publish-acts
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-24.04
+    environment: cloud-archive
+    env:
+      TZ: Europe/Rome
+      DRY_RUN: ${{ inputs.dry_run }}
+      NOTICE_ID: ${{ inputs.notice_id }}
+      RCLONE_CONFIG_DROPBOX_ARCHIVE_TYPE: ${{ secrets.APT_RCLONE_DROPBOX_TYPE }}
+      RCLONE_CONFIG_DROPBOX_ARCHIVE_TOKEN: ${{ secrets.APT_RCLONE_DROPBOX_TOKEN }}
+      RCLONE_CONFIG_DRIVE_ARCHIVE_TYPE: ${{ secrets.APT_RCLONE_DRIVE_TYPE }}
+      RCLONE_CONFIG_DRIVE_ARCHIVE_CLIENT_ID: ${{ secrets.APT_RCLONE_DRIVE_CLIENT_ID }}
+      RCLONE_CONFIG_DRIVE_ARCHIVE_CLIENT_SECRET: ${{ secrets.APT_RCLONE_DRIVE_CLIENT_SECRET }}
+      RCLONE_CONFIG_DRIVE_ARCHIVE_TOKEN: ${{ secrets.APT_RCLONE_DRIVE_TOKEN }}
+      RCLONE_CONFIG_DRIVE_ARCHIVE_SCOPE: ${{ secrets.APT_RCLONE_DRIVE_SCOPE }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install conversion tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq pandoc tesseract-ocr tesseract-ocr-ita rclone
+          pip install -r requirements-convert.txt
+
+      - name: Live-run gate
+        if: ${{ !inputs.dry_run }}
+        env:
+          CONFIRM_LIVE: ${{ inputs.confirm_live }}
+        run: |
+          if [ "$CONFIRM_LIVE" != "RUN_CLOUD_BACKFILL" ]; then
+            echo "::error::Live backfill requires confirm_live=RUN_CLOUD_BACKFILL"
+            exit 1
+          fi
+          if [ -z "$RCLONE_CONFIG_DROPBOX_ARCHIVE_TOKEN" ] || [ -z "$RCLONE_CONFIG_DRIVE_ARCHIVE_TOKEN" ]; then
+            echo "::error::Missing APT_RCLONE_* repository secrets (cloud-archive environment)"
+            exit 1
+          fi
+
+      - name: Run cloud backfill (dry-run unless confirmed live)
+        run: |
+          args="--archive-private"
+          if [ "$DRY_RUN" = "true" ]; then
+            args="--archive-private-dry-run"
+          fi
+          if [ -n "$NOTICE_ID" ]; then
+            args="$args --archive-only-notice $NOTICE_ID"
+          fi
+          python3 apt_cron.py $args > "$RUNNER_TEMP/archive-stats.json"
+          cat "$RUNNER_TEMP/archive-stats.json" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload sanitized stats
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: archive-backfill-stats-${{ github.run_id }}
+          path: ${{ runner.temp }}/archive-stats.json
+          if-no-files-found: ignore
