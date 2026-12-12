@@ -32,10 +32,9 @@ python3 tools/convert.py --input fixtures --output /tmp/out --direction md2pdf
 
 - Recursive walk of `--input`; relative paths mirrored under
   `--output/pdf/` (Markdown -> PDF) and `--output/markdown/` (PDF -> Markdown).
-- `README.md` at the input root is converted like any other `.md`.
+- Repo-root `README.md` (outside `input/`) is converted to `output/pdf/README.pdf` by default when `--input` is the default `input` layout; `fixtures/` only on explicit `--input fixtures`.
 - Output name = source name with new extension (subfolders preserved).
-- Idempotent: a file is (re)converted only when its output is missing or older
-  than the source; unchanged inputs produce no writes and no duplicate files.
+- Idempotent via SHA-256 sidecar (`<output>.sha256`): reconverts when output/sidecar missing or hash differs; mtime is never used (fresh CI checkout timestamps would skip a changed README forever).
 - PDF -> Markdown frontmatter: `source_file`, `pages_total`, `ocr_pages`
   (list), `generated_with`. Each page starts with `## Pagina N`.
   Headings rebuilt from font size/name (largest bold/large runs -> `#` .. `######`),
@@ -84,7 +83,7 @@ python3 tools/convert.py --input fixtures --output /tmp/out --direction md2pdf
   pages; OCR pages fall back to space-separated lines, promoted to a Markdown
   table only when rows share a consistent column split.
 - OCR threshold: page text < 20 chars (or < 3 words) => OCR.
-- Idempotency by mtime comparison (output older than source => reconvert);
+- Idempotency by SHA-256 sidecar (mtime rejected: fresh checkouts stamp all files at checkout time);
   workflow-level no-empty-commit guard via `git status --porcelain`.
 
 ## Outcome (2026-12-11)
@@ -93,7 +92,7 @@ python3 tools/convert.py --input fixtures --output /tmp/out --direction md2pdf
   (born-digital: ocr_pages [], headings + table; scanned: ocr_pages [1]).
 - Second run: md2pdf=0 pdf2md=0 skipped_unchanged=3 (no duplicates/writes).
 - Workflow YAML parsed with PyYAML: triggers workflow_dispatch +
-  push(input/**) + daily cron; contents:read top-level, contents:write only
+  push(input/**, README.md, tools/convert.py) + daily cron; contents:read top-level, contents:write only
   on the committing job; artifact upload; [skip ci] commit-only-on-change.
 - actionlint not installed locally; YAML/trigger/permission checks done with
   PyYAML instead.

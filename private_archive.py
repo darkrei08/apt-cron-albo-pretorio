@@ -180,12 +180,6 @@ def build_manifest(notice, fingerprint, documents):
         )
         contents[path] = content
 
-    inventory = json.dumps(
-        [[file["path"], file["sha256"], file["size"]] for file in files],
-        sort_keys=True,
-        separators=(",", ":"),
-    )
-    digest = _sha256(inventory.encode("utf-8"))
     day = _notice_day(notice)
     year = _notice_year(notice, day)
     number = _notice_number(notice.get("number"))
@@ -197,8 +191,20 @@ def build_manifest(notice, fingerprint, documents):
             act_folder,
         ]
     )
+    readme_text = build_readme(notice, {
+        "act_date": day, "act_year": year, "act_number": number, "files": files,
+        "package_path": package_path,
+    })
+    conversion = _convert_act(readme_text, contents)
+    files = files + conversion["files"]
+    contents.update(conversion["contents"])
+    inventory = json.dumps(
+        [[file["path"], file["sha256"], file["size"]] for file in files],
+        sort_keys=True, separators=(",", ":"),
+    )
     return {
-        "manifest_digest": digest,
+        "manifest_digest": _sha256(inventory.encode()),
+        "readme_pdf_sha256": _sha256(conversion["contents"]["README.pdf"]) if "README.pdf" in conversion["contents"] else None,
         "package_path": package_path,
         "act_date": day,
         "act_year": year,
@@ -207,10 +213,9 @@ def build_manifest(notice, fingerprint, documents):
         "notice_fingerprint": fingerprint,
         "files": files,
         "contents": contents,
-        "readme": build_readme(notice, {
-            "act_date": day, "act_year": year, "act_number": number, "files": files,
-            "package_path": package_path,
-        }),
+        "readme": readme_text,
+        "conversion_notes": conversion["notes"],
+        "conversion_contents": conversion["contents"],
     }
 
 
@@ -348,6 +353,69 @@ def _text(value):
 def _absent(stderr):
     lowered = stderr.lower()
     return "not found" in lowered or "does not exist" in lowered
+
+
+def _load_convert():
+    """tools/convert.py without a package import; None when unavailable."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "_apt_convert", Path(__file__).with_name("tools") / "convert.py")
+    if spec is None or spec.loader is None:
+        return None
+    module = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(module)
+    except Exception:
+        return None
+    return module
+
+
+def _convert_act(readme_text, contents):
+    """README.pdf + `<stem>.md` per PDF attachment, all in memory.
+
+    Only real `%PDF` bytes convert; anything else is skipped (raw bytes are
+    still archived by the caller). This is best-effort side output: on ANY
+    failure the raw package is unchanged and conversion issues are listed
+    under ``notes`` for the manifest, never raised.
+    """
+    files, out, notes = [], {}, []
+    convert = _load_convert()
+    if convert is None:
+        return {"files": files, "contents": out, "notes": ["convert-unavailable"]}
+    with tempfile.TemporaryDirectory() as directory:
+        base = Path(directory)
+        md = base / "README.md"
+        md.write_text(readme_text, encoding="utf-8")
+        pdf = base / "README.pdf"
+        try:
+            convert.md_to_pdf(md, pdf)
+            body = pdf.read_bytes()
+            if body[:4] == b"%PDF":
+                out["README.pdf"] = body
+            else:
+                notes.append("README.pdf:bad-header")
+        except Exception as error:  # noqa: BLE001 - best-effort side output
+            notes.append(f"README.pdf:{error}")
+        for path, content in list(contents.items()):
+            if not path.lower().endswith(".pdf") or content[:4] != b"%PDF":
+                continue
+            if Path(path).stem == "README" or (Path(path).stem + ".md") in out:
+                notes.append(f"{path}.md:collision")
+                continue
+            src = base / path
+            dst = base / (Path(path).stem + ".md")
+            try:
+                src.write_bytes(content)
+                convert.pdf_to_markdown(src, dst)
+                body = dst.read_bytes()
+                out[Path(path).stem + ".md"] = body
+            except Exception as error:  # noqa: BLE001
+                notes.append(f"{path}.md:{error}")
+    for path in sorted(out):
+        body = out[path]
+        files.append({"path": path, "source_url": None,
+                      "sha256": _sha256(body), "size": len(body)})
+    return {"files": files, "contents": out, "notes": notes}
 
 
 class PrivateArchive:

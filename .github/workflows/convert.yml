@@ -5,6 +5,9 @@ on:
   push:
     paths:
       - 'input/**'
+      - 'README.md'
+      - 'tools/convert.py'
+      - '.github/workflows/convert.yml'
   schedule:
     # Daily at 03:17 UTC: sweep input/ for new files.
     - cron: '17 3 * * *'

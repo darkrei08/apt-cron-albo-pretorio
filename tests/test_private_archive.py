@@ -66,7 +66,7 @@ class PrivateArchiveTest(unittest.TestCase):
         markers = [t for t in fake.rcat_targets() if t.endswith(".archive-complete.json")]
         # Two documents plus README, marker, index and manifest per destination.
         self.assertTrue(all("/_tecnico/" in t for t in markers))
-        self.assertEqual(len(fake.rcat_targets()), 12)  # +README.md per destination
+        self.assertEqual(len(fake.rcat_targets()), 14)  # +README.md +README.pdf per destination
         self.assertEqual(len(markers), 2)
         for name in ("dropbox", "drive"):
             self.assertTrue(any(name in marker for marker in markers))
@@ -85,7 +85,7 @@ class PrivateArchiveTest(unittest.TestCase):
         self.assertEqual(first["package_path"], "Albo_Pretorio/2026/2026-11-25_244__Atto_di_prova")  # title excerpt; no responsible in fixture
         self.assertEqual(
             [file["path"] for file in first["files"]],
-            ["atto.pdf", "allegato.pdf"],
+            ["atto.pdf", "allegato.pdf", "README.pdf"],  # + converted sheet, in-memory
         )
         self.assertEqual(first["files"][0]["path"], "atto.pdf")
         self.assertEqual(first["act_date"], "2026-11-25")
@@ -283,6 +283,39 @@ class PrivateArchiveTest(unittest.TestCase):
         self.assertIn("## Documenti salvati", body)
         self.assertIn("atto.pdf", body)
 
+    def test_stage_writes_readme_pdf_and_attachment_markdown(self):
+        fitz = __import__("fitz")
+        doc = fitz.open()
+        page = doc.new_page()
+        page.insert_text((72, 72), "Testo allegato atto di prova abbastanza lungo")
+        real_pdf = doc.tobytes()
+        doc.close()
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            archive = self.make_archive(directory, fake)
+            docs = [{"source_url": "https://example.test/allegato.pdf",
+                     "filename": "allegato.pdf", "content": real_pdf}]
+            result = archive.stage_notice(notice(), "fp", docs)
+        self.assertTrue(result["ok"], result)
+        readme_pdfs = [v for k, v in fake.objects.items() if k.endswith("/README.pdf")]
+        self.assertEqual(len(readme_pdfs), 2)
+        for body in readme_pdfs:
+            self.assertEqual(body[:4], b"%PDF")
+        mds = [v.decode() for k, v in fake.objects.items() if k.endswith("/allegato.md")]
+        self.assertEqual(len(mds), 2)
+        for body in mds:
+            self.assertIn("source_file: allegato.pdf", body)
+            self.assertIn("## Pagina 1", body)
+
+    def test_non_pdf_attachment_is_archived_without_markdown(self):
+        manifest = private_archive.build_manifest(
+            notice(), "fp",
+            [{"source_url": "https://example.test/nota.txt", "filename": "nota.txt", "content": b"testo"}],
+        )
+        paths = [f["path"] for f in manifest["files"]]
+        self.assertIn("nota.txt", paths)
+        self.assertNotIn("nota.md", paths)
+
     def test_readme_without_expiry_says_scadenza_non_nota(self):
         body = private_archive.build_readme(notice(), {"act_number": "244", "act_year": "2026", "files": [], "package_path": "x"})
         self.assertIn("Scadenza: non nota", body)
@@ -295,7 +328,8 @@ class PrivateArchiveTest(unittest.TestCase):
         self.assertTrue(result["ok"], result)
         readmes = [t for t in fake.objects if t.endswith("/README.md")]
         self.assertEqual(len(readmes), 2)
-        self.assertFalse(any(t.endswith(".pdf") for t in fake.objects))
+        pdfs = [t for t in fake.objects if t.endswith(".pdf")]
+        self.assertTrue(all(t.endswith("/README.pdf") for t in pdfs), pdfs)  # sheet PDF, no source docs
         for target in readmes:
             body = fake.objects[target].decode()
             self.assertIn("senza documenti", body.lower())

@@ -15,6 +15,7 @@ not reconverted. See docs/plan.md.
 """
 
 import argparse
+import hashlib
 import re
 import shutil
 import subprocess
@@ -30,8 +31,28 @@ OCR_DPI = 300
 # ---------------------------------------------------------------------------
 
 
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _sidecar(target: Path) -> Path:
+    return target.with_suffix(target.suffix + ".sha256")
+
+
 def needs_convert(source: Path, target: Path) -> bool:
-    return not target.exists() or target.stat().st_mtime < source.stat().st_mtime
+    # NOTE: sha256 sidecar, not mtime. A fresh CI checkout stamps every file
+    # with the checkout time, so mtime >= target would skip a changed README
+    # forever. A missing output/sidecar or a hash mismatch always converts.
+    if not target.exists():
+        return True
+    sidecar = _sidecar(target)
+    if not sidecar.exists():
+        return True
+    return sidecar.read_text(encoding="utf-8").strip() != _sha256(source)
+
+
+def _stamp(source: Path, target: Path) -> None:
+    _sidecar(target).write_text(_sha256(source) + "\n", encoding="utf-8")
 
 
 # ---------------------------------------------------------------------------
@@ -51,11 +72,13 @@ def _pdf_engine() -> str:
     raise RuntimeError("no PDF engine found: install weasyprint, pandoc-pdf, or wkhtmltopdf")
 
 
-def md_to_pdf(source: Path, target: Path) -> str:
+def md_to_pdf(source: Path, target: Path, resource_paths=()) -> str:
     engine = _pdf_engine()
     target.parent.mkdir(parents=True, exist_ok=True)
     cmd = ["pandoc", str(source), "-o", str(target), "--standalone",
            f"--pdf-engine={engine}"]
+    if resource_paths:
+        cmd += ["--resource-path=" + ":".join(str(p) for p in resource_paths)]
     result = subprocess.run(cmd, capture_output=True, text=True)
     if result.returncode != 0:
         raise RuntimeError(f"pandoc failed for {source}: {result.stderr.strip()[:500]}")
@@ -287,13 +310,13 @@ def pdf_to_markdown(source: Path, target: Path) -> dict:
     #   OCR beats raw Tesseract lines), else Tesseract fallback.
     # One output shape either way: frontmatter + `## Pagina N` markers.
     engine = "pymupdf+docling-ocr" if ocr_pages else "pymupdf"
-    docling_text = _docling_markdown(source) if ocr_pages else None
+    docling_pages = _split_docling_pages(_docling_markdown(source) or "", pages_total) if ocr_pages else []
     chunks = []
     for index, page in enumerate(doc, start=1):
         rendered = _page_markdown(page, index)
         if rendered is None:
-            if docling_text:
-                body = docling_text.strip()
+            body = docling_pages[index - 1].strip() if index - 1 < len(docling_pages) else ""
+            if body:
                 rendered = f"## Pagina {index}\n\n{body}\n"
             else:
                 engine = "pymupdf+tesseract"
@@ -317,19 +340,50 @@ def pdf_to_markdown(source: Path, target: Path) -> dict:
 # ---------------------------------------------------------------------------
 
 
+def _md_sources(input_dir: Path):
+    """Markdown sources for md2pdf, in stable order.
+
+    Everything under --input, plus the repository-root README.md when the
+    default layout is used (input dir is a direct child named ``input`` of
+    the cwd and README.md sits next to it): the root README lives outside
+    ``input/`` so a plain rglob of ``input/`` silently produced 0 files and
+    no ``output/pdf/README.pdf``. Deduped; ``fixtures/`` is never pulled in
+    unless it is itself the --input dir.
+    """
+    sources = [p for p in sorted(input_dir.rglob("*.md"))
+               if "_pdf" not in p.parts and p != input_dir / "output"]
+    root_readme = input_dir.parent / "README.md" if input_dir.parent != input_dir else None
+    if root_readme is not None and root_readme.is_file() and root_readme not in sources:
+        if input_dir.name == "input" and root_readme.parent == input_dir.parent:
+            sources.append(root_readme)
+    return sources
+
+
+def _resource_paths(input_dir: Path, source: Path):
+    paths = [input_dir, source.parent, input_dir.parent]
+    seen, out = set(), []
+    for p in paths:
+        if p not in seen:
+            seen.add(p)
+            out.append(p)
+    return out
+
+
 def convert_tree(input_dir: Path, output_dir: Path, direction: str) -> dict:
     stats = {"md2pdf": 0, "pdf2md": 0, "skipped": 0, "errors": []}
     if direction in ("both", "md2pdf"):
-        for source in sorted(input_dir.rglob("*.md")):
-            if "_pdf" in source.parts or source == input_dir / "output":
-                continue
-            rel = source.relative_to(input_dir).with_suffix(".pdf")
+        for source in _md_sources(input_dir):
+            try:
+                rel = source.relative_to(input_dir).with_suffix(".pdf")
+            except ValueError:  # root README.md: lives next to input/, not inside it
+                rel = Path(source.name).with_suffix(".pdf")
             target = output_dir / "pdf" / rel
             if not needs_convert(source, target):
                 stats["skipped"] += 1
                 continue
             try:
-                md_to_pdf(source, target)
+                md_to_pdf(source, target, _resource_paths(input_dir, source))
+                _stamp(source, target)
                 stats["md2pdf"] += 1
             except Exception as error:  # noqa: BLE001 - report, keep going
                 stats["errors"].append(f"{source}: {error}")
@@ -342,6 +396,7 @@ def convert_tree(input_dir: Path, output_dir: Path, direction: str) -> dict:
                 continue
             try:
                 pdf_to_markdown(source, target)
+                _stamp(source, target)
                 stats["pdf2md"] += 1
             except Exception as error:  # noqa: BLE001
                 stats["errors"].append(f"{source}: {error}")

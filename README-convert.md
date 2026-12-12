@@ -8,8 +8,8 @@ live archive runner (Dropbox/Drive/Ced) is not involved.
 
 | Direction | Input | Output | Engine |
 |---|---|---|---|
-| Markdown -> PDF | every `.md` under `input/` (including `README.md`) | `output/pdf/<same relative path>.pdf` | Pandoc + WeasyPrint (fallback: pdflatex/xelatex/wkhtmltopdf) |
-| PDF -> Markdown | every `.pdf` under `input/` | `output/markdown/<same relative path>.md` | PyMuPDF text layer first; Tesseract OCR (`ita+eng`, 300 dpi) only on pages without usable text |
+| Markdown -> PDF | every `.md` under `input/`, plus the repo-root `README.md` (default layout) | `output/pdf/<same relative path>.pdf` (`README.pdf` for the root README) | Pandoc + WeasyPrint (fallback: pdflatex/xelatex/wkhtmltopdf) |
+| PDF -> Markdown | every `.pdf` under `input/` (attachment PDFs included, subfolders preserved) | `output/markdown/<same relative path>.md` | PyMuPDF text layer first; Tesseract OCR (`ita+eng`, 300 dpi) only on pages without usable text |
 
 PDF -> Markdown details:
 
@@ -45,13 +45,23 @@ python3 tools/convert.py --input fixtures --output /tmp/out --direction pdf2md
 ```
 
 Processing is recursive; output names derive from source names; re-running
-over unchanged inputs rewrites nothing (mtime check) and creates no
-duplicates.
+over unchanged inputs rewrites nothing and creates no duplicates.
+Idempotency is a SHA-256 sidecar (`<output>.sha256`) next to each result,
+never mtime: a fresh CI checkout stamps every file with checkout time, so
+an mtime check would skip a changed README forever.
+
+The repo-root `README.md` lives outside `input/`, so with the default
+layout (`--input input`) it is converted explicitly to
+`output/pdf/README.pdf`. Images/attachments it references (e.g.
+`docs/architecture.svg`) resolve via Pandoc `--resource-path`
+(input dir + source dir + repo root). `fixtures/` is converted only when
+passed explicitly with `--input fixtures`.
 
 ## Folder structure
 
 ```
-input/                 real inputs (recursive; README.md included)
+input/                 real inputs (recursive; attachment PDFs included)
+README.md              repo root; converted to output/pdf/README.pdf by default
 output/pdf/            Markdown -> PDF results
 output/markdown/       PDF -> Markdown results
 fixtures/              example inputs + generator (separate from input/)
@@ -78,7 +88,8 @@ python3 tools/convert.py --input fixtures --output /tmp/out
 `.github/workflows/convert.yml`:
 
 - `workflow_dispatch` — manual run.
-- `push` limited to `input/**` — new/changed inputs convert automatically.
+- `push` limited to `input/**`, `README.md`, `tools/convert.py` and the
+  workflow itself — new/changed inputs convert automatically.
 - Daily `schedule` cron (`17 3 * * *`) — sweeps for anything missed.
 - Top-level `permissions: contents: read`; only the job that commits output
   gets `contents: write`.
