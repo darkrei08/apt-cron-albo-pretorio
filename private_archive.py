@@ -395,7 +395,10 @@ def _load_convert():
 
 
 def _convert_act(readme_text, contents):
-    """README.pdf + `<stem>.md` per PDF attachment, all in memory.
+    """README.pdf + `<stem>.md` per PDF attachment.
+
+    Conversion itself uses a TemporaryDirectory scratch (deleted on return,
+    see ADR 0018 conversion amendment); the transfer path stays in-memory.
 
     Only real `%PDF` bytes convert; anything else is skipped (raw bytes are
     still archived by the caller). This is best-effort side output: on ANY
@@ -406,6 +409,7 @@ def _convert_act(readme_text, contents):
     convert = _load_convert()
     if convert is None:
         return {"files": files, "contents": out, "notes": ["convert-unavailable"]}
+    os.environ.setdefault("SOURCE_DATE_EPOCH", "0")
     source_paths = set(contents)
     source_lower = {p.lower() for p in source_paths}
     with tempfile.TemporaryDirectory() as directory:
@@ -421,7 +425,7 @@ def _convert_act(readme_text, contents):
                 convert.md_to_pdf(md, pdf)
                 body = pdf.read_bytes()
                 if body[:4] == b"%PDF":
-                    out["README.pdf"] = body
+                    out["README.pdf"] = _deterministic_pdf(body)
                 else:
                     notes.append("README.pdf:bad-header")
             except Exception as error:  # noqa: BLE001 - best-effort side output
@@ -450,11 +454,20 @@ def _convert_act(readme_text, contents):
     return {"files": files, "contents": out, "notes": notes}
 
 
+def _deterministic_pdf(body):
+    """Strip volatile PDF metadata dates so converted bytes are reproducible."""
+    import re as _re
+    body = _re.sub(rb"/CreationDate\s*\([^)]*\)", b"/CreationDate (D:19700101000000Z)", body)
+    body = _re.sub(rb"/ModDate\s*\([^)]*\)", b"/ModDate (D:19700101000000Z)", body)
+    return body
+
+
 def _render_readme_pdf(readme_text):
-    """README sheet text -> PDF bytes, or None on any failure."""
+    """README sheet text -> deterministic PDF bytes, or None on any failure."""
     convert = _load_convert()
     if convert is None:
         return None
+    os.environ.setdefault("SOURCE_DATE_EPOCH", "0")
     with tempfile.TemporaryDirectory() as directory:
         base = Path(directory)
         md = base / "README.md"
@@ -465,7 +478,7 @@ def _render_readme_pdf(readme_text):
         except Exception:  # noqa: BLE001 - best-effort side output
             return None
         body = pdf.read_bytes() if pdf.exists() else b""
-        return body if body[:4] == b"%PDF" else None
+        return _deterministic_pdf(body) if body[:4] == b"%PDF" else None
 
 
 class PrivateArchive:
@@ -498,9 +511,14 @@ class PrivateArchive:
         return entries[0].get("Size", 0)
 
     def _cat(self, target):
+        """Remote bytes. Raises FileNotFoundError when rclone confirms the
+        object is absent; AccessError when the remote state is unknown."""
         result = self.runner(["rclone", "cat", target], timeout=RCLONE_TIMEOUT)
         if result.returncode != 0:
-            raise AccessError(f"rclone cat failed for {target}: {_text(result.stderr).strip()}")
+            stderr = _text(result.stderr)
+            if _absent(stderr):
+                raise FileNotFoundError(f"object not found: {target}")
+            raise AccessError(f"rclone cat failed for {target}: {stderr.strip()}")
         stdout = result.stdout
         return stdout.encode() if isinstance(stdout, str) else stdout
 
@@ -517,10 +535,8 @@ class PrivateArchive:
         native = self._verify_file_native(destination, target, file, content)
         if native is not None:
             return native
-        kind = _NATIVE_HASH.get(str(destination.get("name") or "").lower())
-        if kind:
-            # Native hash unavailable: do not trust size alone.
-            return False
+        # Native hash unavailable (or no native kind): read back and compare
+        # bytes; never trust size alone, and let AccessError fail closed.
         remote = self._cat(target)
         return len(remote) == file["size"] and _sha256(remote) == file["sha256"]
 
@@ -536,9 +552,23 @@ class PrivateArchive:
                 record["files"][path] = {"status": "conflict", "remote_id": None}
                 record["last_error"] = f"existing object differs for {path}"
                 return
-            if existing is not None and self._existing_matches(destination, target, file):
-                record["files"][path] = {"status": "uploaded", "remote_id": None}
-                continue
+            if existing is not None:
+                if self._existing_matches(destination, target, file):
+                    record["files"][path] = {"status": "uploaded", "remote_id": None}
+                    continue
+                # Same size, different bytes. Overwrite only when this notice's
+                # fingerprint changed since the last verified run in the
+                # registry (source republication, live act 799164). A remote
+                # object we never verified with a different fingerprint is a
+                # conflict: abort this destination without overwriting.
+                registry = self.load_registry()
+                entry = registry.get("notices", {}).get(str(manifest.get("notice_id") or ""), {})
+                previous = (entry.get("destinations", {}).get(destination.get("name"), {}) or {})
+                if previous.get("status") != "verified" or previous.get("manifest_digest") == manifest["manifest_digest"]:
+                    record["status"] = "conflict"
+                    record["files"][path] = {"status": "conflict", "remote_id": None}
+                    record["last_error"] = f"existing object differs for {path}"
+                    return
             try:
                 self._rcat(target, manifest["contents"][path])
             except UploadError as error:
@@ -636,12 +666,19 @@ class PrivateArchive:
         for relative, body in bodies.items():
             target = self.target_for(destination, f"{manifest['package_path']}/{relative}")
             try:
-                if self._cat(target) == body:
-                    continue
-            except AccessError:
-                pass
+                current = self._cat(target)
+            except FileNotFoundError:
+                current = None  # confirmed absent: safe to write
+            except AccessError as error:
+                raise UploadError(f"technical file state unknown at {target}: {error}")
+            if current == body:
+                continue
             self._rcat(target, body)
-            if self._cat(target) != body:
+            try:
+                roundtrip = self._cat(target)
+            except (AccessError, FileNotFoundError) as error:
+                raise UploadError(f"technical file did not round-trip at {target}: {error}")
+            if roundtrip != body:
                 raise UploadError(f"technical file did not round-trip at {target}")
 
     def _write_marker(self, destination, manifest, record):

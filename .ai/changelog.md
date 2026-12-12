@@ -4,6 +4,43 @@
 > changelog: capture *why* and *what to know next time*, not every commit.
 > `aimem save "<title>" "<body>"` appends here.
 
+## 2026-12-12 — Deterministic converted PDF bytes (green GitHub CI)
+
+CI on ef63b45 still failed 3 archive tests: `test_digest_path...`,
+`test_failed_upload...`, `test_same_size_changed...`. Root cause was not
+the guards — it was that converted `README.pdf` bytes embed volatile PDF
+metadata dates (WeasyPrint/Pandoc stamp CreationDate/ModDate), so two
+`build_manifest` calls in the same run produced different digests/sizes
+and a re-stage saw "existing object differs". Local runs passed only by
+timing luck (same-second renders). Fix: pin `SOURCE_DATE_EPOCH=0` for the
+conversion subprocess and normalize CreationDate/ModDate in the produced
+bytes (`_deterministic_pdf`), so converted outputs are byte-reproducible.
+Verified: repeated `build_manifest` digests and `README.pdf` bytes
+identical; full suite green in the full venv and in a bare venv
+(simulation of a fitz-less runner: conversion tests skip instead of error).
+
+## 2026-12-12 — Deterministic converted PDFs; fail-closed archive reads (ADR 0018)
+
+Two rounds of gate/CI findings on ef63b45, all fixed:
+
+1. Converted `README.pdf` bytes embedded volatile CreationDate/ModDate, so
+   repeated `build_manifest` calls produced different digests/sizes and a
+   re-stage hit "existing object differs" (3 CI failures, masked locally
+   by same-second timing). Fixed by pinning `SOURCE_DATE_EPOCH=0` and
+   normalizing both dates in the produced bytes.
+2. ADR 0018 pre-write check: when no native hash was available,
+   `_existing_matches` returned False and upload overwrote a same-size
+   object unchecked. It now falls back to a `cat` readback comparison.
+3. `_write_meta` caught every access error from `_cat` and uploaded anyway.
+   `_cat` now distinguishes confirmed absence (`FileNotFoundError`) from
+   unknown state (`AccessError`); unknown state fails closed with
+   `UploadError` and nothing is written.
+4. ADR 0018 conversion amendment recorded; stale "proposed / Block 3 open"
+   wording aligned with the implemented state.
+
+Verified: 216 tests OK in the full venv and in a bare fitz-less venv
+(6 skipped, no errors); repeated `build_manifest` digests identical.
+
 ## 2026-12-12 — Never overwrite source README.md; case-insensitive collisions; green CI
 
 Review round 3, three blocking findings on 0bb8701:
@@ -47,8 +84,8 @@ no live Ced/Dropbox/Drive write was performed.
 
 ## 2026-12-12 — Per-act conversion inside the private archive
 
-`private_archive.build_manifest` now also produces, in memory only
-(no disk staging, ADR 0018 holds): `README.pdf` (Pandoc+WeasyPrint engine
+`private_archive.build_manifest` now also produces (conversion scratch
+in a deleted TemporaryDirectory, ADR 0018 conversion amendment): `README.pdf` (Pandoc+WeasyPrint engine
 via `tools/convert.py`) and `<stem>.md` for every real `%PDF` attachment
 (PyMuPDF text layer, Docling/Tesseract OCR path when available). Both join
 `files`/`contents`, so `_upload_missing` uploads them and `_verify`

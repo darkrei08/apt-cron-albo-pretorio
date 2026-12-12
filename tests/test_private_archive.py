@@ -115,6 +115,26 @@ class PrivateArchiveTest(unittest.TestCase):
         # The unaffected destination still completes.
         self.assertEqual(result["destinations"]["drive"]["status"], "verified")
 
+    def test_same_size_unknown_object_is_conflict_not_overwritten(self):
+        # ADR 0018 pre-write check: an existing same-size object with different
+        # bytes that this notice never verified must abort as conflict, even
+        # when it differs only in content (no size mismatch to catch it).
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            archive = self.make_archive(directory, fake)
+            manifest = private_archive.build_manifest(notice(), "fp", self.documents())
+            target = self.package_target(
+                archive, self.DESTINATIONS[0], manifest, manifest["files"][0]["path"]
+            )
+            fake.objects[target] = b"XXXX"  # same size as b"atto", never verified by us
+
+            result = archive.stage_notice(notice(), "notice-fingerprint", self.documents())
+
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["destinations"]["dropbox"]["status"], "conflict")
+        self.assertNotIn(target, fake.rcat_targets())
+        self.assertEqual(fake.objects[target], b"XXXX")
+
     def test_failed_upload_is_partial_and_retry_completes_without_reupload(self):
         fake = FakeRclone()
         with tempfile.TemporaryDirectory() as directory:

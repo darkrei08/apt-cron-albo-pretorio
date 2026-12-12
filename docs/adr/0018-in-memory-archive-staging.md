@@ -18,9 +18,20 @@ size and SHA-256 comparison, no write at all on an already-verified rerun, and a
 conflicting pre-existing object aborting that destination without overwrite.
 Dropbox and Google Workspace remain unverified until OAuth tokens exist.
 
+## Conversion amendment (2026-12-12)
+
+Per-act side outputs (`README.pdf`, `<stem>.md` for PDF attachments) are
+produced by `tools/convert.py` inside `private_archive._convert_act`. That
+converter is file-based (Pandoc/PyMuPDF), so conversion uses a
+`TemporaryDirectory` scratch area, deleted before returning. This does not
+change the transfer contract above: document bytes are still fed to
+`rclone rcat` from stdin, no staged package directory is kept on disk, and
+the scratch files never outlive the conversion call. The exception is
+scoped to conversion scratch only.
+
 ## Context
 
-ADR 0010 fetches PDFs and attachments into memory and posts them via multipart; no bytes are written to disk. The private archive (ADR 0017) must move the same bytes to a remote (Dropbox/Google Drive) without violating that rule and without staging on the runner temp directory (which GitHub Actions deletes). This is a proposed operator-side transport design; no rclone integration exists in the repository yet.
+ADR 0010 fetches PDFs and attachments into memory and posts them via multipart; no bytes are written to disk. The private archive (ADR 0017) must move the same bytes to a remote (Dropbox/Google Drive) without violating that rule and without staging on the runner temp directory (which GitHub Actions deletes). This ADR records the implemented in-memory `rcat` transport (the implementation was verified locally; see the implementation note above).
 
 ## Decision
 
@@ -67,6 +78,12 @@ an Infisical-exported temporary config file.
 - `rclone rcat` overwrites an existing remote file and does not provide a
   cross-client lock. No atomic-create or WORM semantics are claimed.
 
+Replacement exception (2026-12-12): when a notice is re-staged with a new
+fingerprint and the previous destination record is `verified`, a same-size
+object with different bytes is the source republication case (live act
+799164) and is replaced. Without that registry proof the pre-write check
+still aborts as `conflict` and never overwrites.
+
 ## Error handling
 
 - A failed `rcat` leaves the file `pending`; the next run retries it.
@@ -75,11 +92,9 @@ an Infisical-exported temporary config file.
 
 ## Consequences
 
-- Block 3 (single-writer, conflict and retry tests) remains open and must be
-  implemented before `ready-for-agent`.
-- rclone must be installed on the operator's host; the exact version and
-  supported `rcat`/hash flags must be pinned and verified before implementation.
-  Dropbox and Drive behavior remains unverified until isolated integration tests
-  run.
+- Block 3 (single-writer, conflict and retry tests) is implemented; the suite covers it.
+- rclone 1.76.0 is pinned in `Dockerfile.archive` and was verified against
+  `:local:` backends (see implementation note). Dropbox and Drive behavior
+  remains unverified until isolated integration tests run with real OAuth tokens.
 - The procedure is not a WORM or legal-retention system. Provider-side versioning
   or retention must be configured separately if that guarantee is required.
