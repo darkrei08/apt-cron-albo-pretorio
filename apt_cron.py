@@ -865,6 +865,12 @@ def run_private_archive(transport, config, dry_run=False):
                 fetch_failed = True
                 progress(f"[archive] ricontrollo sorgente atto {key} fallito: {error}")
                 continue
+            # An HTML error page from the download endpoint is inconclusive,
+            # not a changed source: never alert on a non-PDF body for a PDF row.
+            if str(row.get("path", "")).lower().endswith(".pdf") and body[:4] != b"%PDF":
+                fetch_failed = True
+                progress(f"[archive] ricontrollo sorgente atto {key} non conclusivo per {url}")
+                continue
             actual = hashlib.sha256(body).hexdigest()
             if actual != row.get("sha256") or len(body) != row.get("size"):
                 changed.append({"source_url": url, "expected_sha256": row.get("sha256"),
