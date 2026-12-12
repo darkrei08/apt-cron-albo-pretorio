@@ -890,6 +890,23 @@ def run_private_archive(transport, config, dry_run=False):
                     changed.append({"source_url": url, "expected_sha256": row.get("sha256"),
                                     "actual_sha256": actual, "text_changed": True})
                 continue
+            if not row.get("text_sha256") and str(row.get("path", "")).lower().endswith(".pdf") and archive.destinations:
+                # Legacy row without a text fingerprint: compare extracted
+                # text against the verified Ced original once, then store
+                # the fingerprint so later runs never byte-alert.
+                _name = Path(row["path"]).name
+                try:
+                    _orig = archive._fetch_verified_bytes(archive.destinations[0], entry.get("package_path", ""), [{"path": _name, "sha256": row.get("sha256"), "size": row.get("size", 0)}]).get(_name, b"")
+                except Exception:  # noqa: BLE001 - fall through to byte compare
+                    _orig = b""
+                _orig_th = private_archive.pdf_text_fingerprint(_orig) if _orig else None
+                _new_th = private_archive.pdf_text_fingerprint(body)
+                if _orig_th and _new_th:
+                    row["text_sha256"] = _orig_th
+                    if _new_th != _orig_th:
+                        changed.append({"source_url": url, "expected_sha256": row.get("sha256"),
+                                        "actual_sha256": actual, "text_changed": True})
+                    continue
             if actual != row.get("sha256") or len(body) != row.get("size"):
                 changed.append({"source_url": url, "expected_sha256": row.get("sha256"),
                                 "actual_sha256": actual})
