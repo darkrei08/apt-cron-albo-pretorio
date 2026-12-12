@@ -1616,6 +1616,16 @@ def main(argv=None):
         action="store_true",
         help="report what the private archive would copy, without any transfer",
     )
+    mode.add_argument(
+        "--archive-ledger",
+        action="store_true",
+        help="print the unified per-notice delivery ledger (registry + telegram index) as JSON; local/private only",
+    )
+    mode.add_argument(
+        "--archive-status",
+        action="store_true",
+        help="print sanitized aggregate delivery counts as JSON",
+    )
     parser.add_argument(
         "--source-url",
         default=os.environ.get("APT_SOURCE_URL", "https://siopi.publisys.it/kapi-aptbasilicata/api/pap/filter"),
@@ -1647,7 +1657,8 @@ def main(argv=None):
     token_name, chat_name = TELEGRAM_PROFILES[profile]
     token, chat_id = telegram_credentials(profile)
     archive_private = args.archive_private or args.archive_private_dry_run
-    if not (args.dry_run or args.refresh_index or archive_private) and (not token or not chat_id):
+    archive_report = args.archive_ledger or args.archive_status
+    if not (args.dry_run or args.refresh_index or archive_private or archive_report) and (not token or not chat_id):
         parser.error(
             f"{token_name} and {chat_name} are required when APT_TELEGRAM_PROFILE={profile}, "
             "unless --dry-run or --refresh-index is used"
@@ -1685,7 +1696,15 @@ def main(argv=None):
         },
     }
     try:
-        if args.refresh_index:
+        if archive_report:
+            import private_archive as _pa
+            _reg_path = Path(config["archive_registry_path"])
+            _registry = json.loads(_reg_path.read_text(encoding="utf-8")) if _reg_path.exists() else {"notices": {}}
+            _tg_path = Path(config["index_dir"]) / "telegram-index.json"
+            _tg_index = json.loads(_tg_path.read_text(encoding="utf-8")) if _tg_path.exists() else {"notices": {}}
+            _ledger = _pa.build_delivery_ledger(_registry, _tg_index)
+            stats = _ledger if args.archive_ledger else _pa.delivery_status_counts(_ledger)
+        elif args.refresh_index:
             stats = refresh_index(UrllibTransport(), config)
         elif archive_private:
             stats = run_private_archive(

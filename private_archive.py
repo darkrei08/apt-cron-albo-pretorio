@@ -1272,3 +1272,87 @@ def render_index_markdown(rows, heading):
         for url in row.get("attachment_urls") or []:
             lines.append(f"  - [Allegato]({url})")
     return "\n".join(lines) + "\n"
+
+
+def build_delivery_ledger(registry, telegram_index):
+    """Unified per-notice delivery view (derived, never a new source of truth).
+
+    Merges the private archive registry with the public telegram index
+    (publication_state.py shape). Telegram counts as delivered only when a
+    publication fingerprint matches the registry fingerprint exactly;
+    mere id membership is ambiguous (never infer delivery from the index).
+    Sanitized: document entries keep only message/file identifiers.
+    """
+    notices = (registry or {}).get("notices", {}) or {}
+    tg_notices = (telegram_index or {}).get("notices", {}) or {}
+    ledger = {}
+    for notice_id in sorted(set(notices) | set(tg_notices)):
+        entry = notices.get(notice_id, {}) or {}
+        fingerprint = entry.get("fingerprint")
+        publications = []
+        for pub in tg_notices.get(notice_id, []) or []:
+            if not isinstance(pub, dict):
+                continue
+            docs = []
+            for doc in pub.get("documents", []) or []:
+                if isinstance(doc, dict):
+                    docs.append({k: doc[k] for k in ("message_id", "file_id", "id") if k in doc})
+                else:
+                    docs.append({"message_id": doc})
+            publications.append({
+                "fingerprint": pub.get("fingerprint"),
+                "text_message_id": pub.get("text_message_id"),
+                "documents": docs,
+            })
+        if publications and any(p["fingerprint"] == fingerprint and fingerprint for p in publications):
+            tg_status = "delivered"
+        elif publications:
+            tg_status = "ambiguous"
+        else:
+            tg_status = "missing"
+        destinations = {}
+        for name, record in sorted((entry.get("destinations") or {}).items()):
+            if isinstance(record, dict):
+                destinations[name] = {
+                    k: record.get(k)
+                    for k in ("status", "manifest_digest", "last_attempt", "last_error", "verify_method")
+                }
+        ledger[notice_id] = {
+            "notice_id": notice_id,
+            "fingerprint": fingerprint,
+            "telegram": {"status": tg_status, "publications": publications},
+            "destinations": destinations,
+            "conversions": {
+                "fingerprint": entry.get("conversion_fingerprint"),
+                "notes": entry.get("conversion_notes", []),
+            },
+            "revisions": entry.get("revisions", []),
+            "source_revision_alert": bool(entry.get("source_revision_alert")),
+            "content_checked_at": entry.get("content_checked_at"),
+        }
+    return ledger
+
+
+def delivery_status_counts(ledger):
+    """Sanitized aggregate counts over a delivery ledger (public-safe)."""
+    counts = {
+        "discovered": len(ledger),
+        "telegram_delivered": 0, "telegram_ambiguous": 0, "telegram_missing": 0,
+        "revision_detected": 0, "conversion_cached": 0, "conversion_pending": 0,
+    }
+    destinations = {}
+    for record in ledger.values():
+        tg = str((record.get("telegram") or {}).get("status"))
+        counts[f"telegram_{tg}"] = counts.get(f"telegram_{tg}", 0) + 1
+        for name, dest in (record.get("destinations") or {}).items():
+            bucket = destinations.setdefault(name, {})
+            status = str(dest.get("status") or "pending")
+            bucket[status] = bucket.get(status, 0) + 1
+        if record.get("revisions"):
+            counts["revision_detected"] += 1
+        if (record.get("conversions") or {}).get("fingerprint"):
+            counts["conversion_cached"] += 1
+        else:
+            counts["conversion_pending"] += 1
+    counts["destinations"] = destinations
+    return counts
