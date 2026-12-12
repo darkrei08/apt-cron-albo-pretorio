@@ -190,6 +190,39 @@ class TwoColumnReadingOrderTest(unittest.TestCase):
             md = out.read_text(encoding="utf-8")
         self.assertIn("Relazione di prova", md)
 
+    def test_split_docling_pages_requires_exact_positional_split(self):
+        self.assertEqual(convert._split_docling_pages("whole text", 3), [])
+        self.assertEqual(convert._split_docling_pages("a\x0cb", 3), [])
+        self.assertEqual(convert._split_docling_pages("a\x0c\x0cc", 3),
+                         ["a\n", "", "c\n"])
+        self.assertEqual(convert._split_docling_pages("only", 1), ["only\n"])
+
+    @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
+    @unittest.skipUnless(shutil.which("tesseract"), "tesseract required")
+    def test_docling_without_page_breaks_falls_back_per_page(self):
+        # Regression: unattributed whole-document Docling text was assigned
+        # to the first OCR page (and duplicated native content). It must
+        # never appear in the output; OCR pages fall back per page.
+        fitz = __import__("fitz")
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "mixed.pdf"
+            doc = fitz.open()
+            page1 = doc.new_page()
+            page1.insert_text((72, 72), "Testo nativo pagina uno")
+            page2 = doc.new_page()
+            shape = page2.new_shape()
+            shape.draw_rect(fitz.Rect(100, 100, 220, 160))
+            shape.finish(fill=(0.2, 0.2, 0.8)); shape.commit()
+            doc.save(source); doc.close()
+            out = Path(directory) / "out.md"
+            with mock.patch.object(convert, "_docling_markdown", return_value="ZZZWHOLEDOCTEXT"):
+                info = convert.pdf_to_markdown(source, out)
+            md = out.read_text(encoding="utf-8")
+        self.assertNotIn("ZZZWHOLEDOCTEXT", md)
+        self.assertEqual(info["engine"], "pymupdf+tesseract")
+        self.assertIn("Testo nativo pagina uno", md)
+        self.assertEqual(md.count("Testo nativo pagina uno"), 1)
+
     @unittest.skipUnless(shutil.which("tesseract"), "tesseract required")
     def test_rotated_scan_emits_layout_warning(self):
         with tempfile.TemporaryDirectory() as directory:

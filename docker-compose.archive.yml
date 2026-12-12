@@ -90,9 +90,10 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.archive
-    restart: "no"
+    restart: unless-stopped
     command: ["--archive-private"]
     environment:
+      APT_ARCHIVE_LOOP: "1"
       APT_ARCHIVE_REGISTRY_PATH: /state/archive-registry.json
       APT_ARCHIVE_DROPBOX_REMOTE: ${APT_ARCHIVE_DROPBOX_REMOTE:-dropbox_archive}
       APT_ARCHIVE_DROPBOX_ROOT: ${APT_ARCHIVE_DROPBOX_ROOT:-/Ced}

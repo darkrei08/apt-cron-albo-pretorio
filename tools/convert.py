@@ -598,13 +598,22 @@ def _docling_markdown(source: Path):
 
 
 def _split_docling_pages(text, pages_total):
-    """Best-effort per-page split of Docling output on form-feed/page breaks."""
+    """Per-page split of Docling output on form-feed page breaks.
+
+    Attribution is all-or-nothing: only an exact positional split (one
+    part per page, blanks preserved) is trusted. Any mismatch returns []
+    so the caller falls back to per-page Tesseract instead of assigning
+    the whole-document text to the first OCR page (which also duplicated
+    born-digital page content). Docling's markdown export normally emits
+    no page breaks, so the fallback is the common path until Docling is
+    run per page with real provenance.
+    """
     if pages_total <= 1:
         return [text.strip() + "\n"] if text.strip() else []
-    parts = [p.strip() for p in text.split("\x0c") if p.strip()]
-    if len(parts) == pages_total:
-        return [p + "\n" for p in parts]
-    return [text.strip() + "\n"] if text.strip() else []
+    parts = text.split("\x0c")
+    if len(parts) != pages_total:
+        return []
+    return [p.strip() + "\n" if p.strip() else "" for p in parts]
 
 
 def pdf_to_markdown(source: Path, target: Path) -> dict:

@@ -684,17 +684,31 @@ class RunPrivateArchiveTest(unittest.TestCase):
                 self.assertEqual(first["staged"], 1)
                 remote_v1 = {k: v for k, v in fake.objects.items() if k.endswith("/allegato.pdf")}
                 self.assertEqual(len(remote_v1), 2)
-                transport.documents["https://example.test/allegato.pdf"] = real_pdf(
-                    "Testo allegato versione due completamente diverso. ")
+                v2 = real_pdf("Testo allegato versione due completamente diverso. ")
+                transport.documents["https://example.test/allegato.pdf"] = v2
                 second = apt_cron.run_private_archive(transport, config, dry_run=False)
                 reg = json.loads((Path(directory) / "registry.json").read_text())
                 entry = reg["notices"]["791962"]
                 remote_now = {k: v for k, v in fake.objects.items() if k.endswith("/allegato.pdf")}
+                # Idempotent: same detected change must not duplicate revision.
+                apt_cron.run_private_archive(transport, config, dry_run=False)
+                reg3 = json.loads((Path(directory) / "registry.json").read_text())
+                revisions3 = reg3["notices"]["791962"].get("revisions", [])
         self.assertEqual(second.get("source_changed"), 1)
         self.assertEqual(second.get("staged", 0), 0)
-        alert = entry.get("source_revision_alert") or {}
-        self.assertEqual(len(alert.get("changes", [])), 1)
-        self.assertEqual(remote_now, remote_v1)
+        # Original preserved byte-for-byte at the original paths.
+        originals_now = {k: v for k, v in remote_now.items() if "revision-" not in k}
+        self.assertEqual(originals_now, remote_v1)
+        # Revision stored separately, verified on both destinations, no alert.
+        self.assertNotIn("source_revision_alert", entry)
+        revisions = entry.get("revisions", [])
+        self.assertEqual(len(revisions), 1)
+        self.assertTrue(revisions[0]["package_path"].endswith("/revision-1"))
+        self.assertTrue(all(r.get("status") == "verified" for r in revisions[0]["destinations"].values()))
+        rev_objects = [v for k, v in remote_now.items() if "/revision-1/" in k]
+        self.assertEqual(len(rev_objects), 2)
+        self.assertTrue(all(v == v2 for v in rev_objects))
+        self.assertEqual(len(revisions3), 1)
 
     @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
     def test_unchanged_source_revalidation_marks_checked_without_writes(self):
@@ -788,6 +802,50 @@ class RunPrivateArchiveTest(unittest.TestCase):
         self.assertNotEqual(entry2.get("manifest_digest"), "0" * 64)
         self.assertTrue(all(v.get("status") == "verified" and v.get("manifest_digest") == entry2["manifest_digest"]
                             for v in entry2["destinations"].values()))
+
+    def test_registry_save_interrupted_write_keeps_previous_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            reg_path = Path(directory) / "registry.json"
+            archive = private_archive.PrivateArchive(reg_path, Path(directory) / "lock", [])
+            archive.save_registry({"version": 1, "notices": {"1": {"v": 1}}})
+            backup = reg_path.read_bytes()
+            with mock.patch.object(private_archive.os, "replace", side_effect=OSError("crash")):
+                with self.assertRaises(OSError):
+                    archive.save_registry({"version": 1, "notices": {"1": {"v": 2}}})
+            self.assertEqual(reg_path.read_bytes(), backup)
+            self.assertEqual(archive.load_registry()["notices"]["1"]["v"], 1)
+            leftovers = [p.name for p in Path(directory).iterdir() if p.name != "registry.json"]
+            self.assertEqual(leftovers, [])
+
+    def test_delivery_ledger_merges_registry_and_telegram_by_fingerprint(self):
+        registry = {"notices": {
+            "1": {"fingerprint": "fp1", "conversion_fingerprint": "cfp",
+                  "destinations": {"drive": {"status": "verified", "manifest_digest": "d1", "last_attempt": "t", "last_error": None, "verify_method": "native-hash", "secret": "drop-me"}},
+                  "revisions": [{"revision": 1, "destinations": {}}]},
+            "2": {"fingerprint": "fp2", "destinations": {}},
+            "3": {"fingerprint": "fp3", "destinations": {}},
+        }}
+        index = {"notices": {
+            "1": [{"fingerprint": "fp1", "text_message_id": 10, "documents": [{"message_id": 11, "url": "https://secret.example/x"}]}],
+            "2": [{"fingerprint": "stale-fp", "text_message_id": 20, "documents": []}],
+            "4": [{"fingerprint": "fp4", "text_message_id": 40, "documents": []}],
+        }}
+        ledger = private_archive.build_delivery_ledger(registry, index)
+        self.assertEqual(ledger["1"]["telegram"]["status"], "delivered")
+        self.assertEqual(ledger["2"]["telegram"]["status"], "ambiguous")
+        self.assertEqual(ledger["3"]["telegram"]["status"], "missing")
+        self.assertEqual(ledger["4"]["telegram"]["status"], "ambiguous")
+        # Sanitized: no url/secret keys survive.
+        self.assertEqual(ledger["1"]["telegram"]["publications"][0]["documents"], [{"message_id": 11}])
+        self.assertNotIn("secret", ledger["1"]["destinations"]["drive"])
+        counts = private_archive.delivery_status_counts(ledger)
+        self.assertEqual(counts["discovered"], 4)
+        self.assertEqual(counts["telegram_delivered"], 1)
+        self.assertEqual(counts["telegram_ambiguous"], 2)
+        self.assertEqual(counts["telegram_missing"], 1)
+        self.assertEqual(counts["destinations"]["drive"], {"verified": 1})
+        self.assertEqual(counts["revision_detected"], 1)
+        self.assertEqual(counts["conversion_cached"], 1)
 
     def test_single_writer_is_reentrant_in_one_process(self):
         import tempfile as _tf
@@ -918,8 +976,12 @@ class RunPrivateArchiveTest(unittest.TestCase):
                 reg = json.loads((Path(directory) / "registry.json").read_text())
                 entry = reg["notices"]["791962"]
         self.assertEqual(second.get("source_changed"), 1)
-        alert = entry["source_revision_alert"]
-        self.assertEqual(alert["changes"][0]["expected_sha256"], __import__("hashlib").sha256(original).hexdigest())
+        # Rotated URL + changed content: revision archived separately with
+        # the predecessor hint; original path untouched.
+        self.assertNotIn("source_revision_alert", entry)
+        revisions = entry.get("revisions", [])
+        self.assertEqual(len(revisions), 1)
+        self.assertEqual(revisions[0]["changes"][0]["expected_sha256"], __import__("hashlib").sha256(original).hexdigest())
 
     @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
     def _image_pdf(self, stamp_x, extra_page=False):
@@ -1010,7 +1072,9 @@ class RunPrivateArchiveTest(unittest.TestCase):
                 reg = json.loads((Path(directory) / "registry.json").read_text())
                 entry = reg["notices"]["791962"]
         self.assertEqual(second.get("source_changed"), 1)
-        kinds = [c.get("kind") for c in entry["source_revision_alert"]["changes"]]
+        revisions = entry.get("revisions", [])
+        self.assertEqual(len(revisions), 1)
+        kinds = [c.get("kind") for c in revisions[0]["changes"]]
         self.assertIn("inventory_missing", kinds)
 
     @unittest.skipUnless(HAS_FITZ, "PyMuPDF required")
