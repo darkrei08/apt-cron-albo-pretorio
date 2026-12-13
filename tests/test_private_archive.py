@@ -593,6 +593,7 @@ class RunPrivateArchiveTest(unittest.TestCase):
             ({"pending": 1, "staged": 0, "attachment_blocked": 1}, "PARTIAL"),
             ({"pending": 1, "staged": 0, "archive_errors": 2}, "FAILED"),
             ({"pending": 2, "staged": 1, "archive_errors": 1}, "PARTIAL"),
+            ({"pending": 0, "staged": 1, "unresolved_revisions": 1}, "PARTIAL"),
         ]
         for result, expected in cases:
             self.assertEqual(apt_cron.archive_outcome(result), expected, result)
@@ -617,6 +618,22 @@ class RunPrivateArchiveTest(unittest.TestCase):
             with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
                 result = apt_cron.run_private_archive(transport, config, dry_run=False)
             self.assertEqual(result["staged"], 1)
+            self.assertTrue(result["bounded_stop"])
+            self.assertEqual(result["outcome"], "PARTIAL")
+
+    def test_bounded_runtime_stops_before_actions(self):
+        import itertools
+
+        fake = FakeRclone()
+        clock = itertools.count(0, 100)
+        with tempfile.TemporaryDirectory() as directory:
+            transport = StubTransport(self.SOURCE, self.ATTACHMENTS, self.DOCUMENTS)
+            config = self.config(directory)
+            config["archive_max_runtime_seconds"] = 50
+            with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
+                with mock.patch.object(apt_cron.time, "monotonic", lambda: next(clock)):
+                    result = apt_cron.run_private_archive(transport, config, dry_run=False)
+            self.assertEqual(result["staged"], 0)
             self.assertTrue(result["bounded_stop"])
             self.assertEqual(result["outcome"], "PARTIAL")
 
@@ -726,6 +743,7 @@ class RunPrivateArchiveTest(unittest.TestCase):
                 reg_path = Path(directory) / "registry.json"
                 reg = json.loads(reg_path.read_text())
                 reg["notices"]["791962"]["readme_sha256"] = "stale"
+                reg["digest"] = private_archive._registry_digest(reg)
                 reg_path.write_text(json.dumps(reg))
                 fetched_after_first = len(transport.fetched)
                 second = apt_cron.run_private_archive(transport, self.config(directory), dry_run=False)
@@ -898,6 +916,7 @@ class RunPrivateArchiveTest(unittest.TestCase):
                 reg = json.loads(reg_path.read_text())
                 entry = reg["notices"]["791962"]
                 entry["manifest_digest"] = "0" * 64  # simulate post-crash save
+                reg["digest"] = private_archive._registry_digest(reg)
                 reg_path.write_text(json.dumps(reg))
                 second = apt_cron.run_private_archive(transport, self.config(directory), dry_run=False)
                 reg2 = json.loads(reg_path.read_text())
@@ -1042,6 +1061,7 @@ class RunPrivateArchiveTest(unittest.TestCase):
                     f.pop("text_sha256", None)
                     f.pop("page_sha256s", None)
                 reg["notices"]["791962"].pop("content_checked_at", None)
+                reg["digest"] = private_archive._registry_digest(reg)
                 reg_path.write_text(json.dumps(reg))
                 transport.documents["https://example.test/allegato.pdf"] = regenerated
                 second = apt_cron.run_private_archive(transport, config, dry_run=False)
@@ -1316,6 +1336,7 @@ class RunPrivateArchiveTest(unittest.TestCase):
                 ]
                 entry.pop("conversion_notes", None)
                 entry.pop("readme_pdf_sha256", None)
+                reg["digest"] = private_archive._registry_digest(reg)
                 reg_path.write_text(json.dumps(reg))
                 # Remote forgets the converted objects too (old archive state).
                 for key in [k for k in list(fake.objects) if k.lower().endswith(("/readme.pdf", "/allegato.md"))]:
@@ -1400,6 +1421,173 @@ class RunPrivateArchiveTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class FakeDropboxHTTP:
+    """In-memory Dropbox API fake with rev/strict-conflict semantics."""
+
+    def __init__(self):
+        self.objects = {}
+        self.counter = 0
+        self.fail_after_commit = False
+
+    def __call__(self, method, url, headers, body):
+        if url.endswith("/oauth2/token"):
+            return 200, json.dumps({"access_token": "new-access", "expires_in": 14400}).encode()
+        arg = json.loads(headers.get("Dropbox-API-Arg") or "{}")
+        if url.endswith("/files/get_metadata"):
+            path = json.loads(body.decode())["path"]
+            obj = self.objects.get(path)
+            if obj is None:
+                return 409, b'{"error_summary": "path/not_found/."}'
+            return 200, json.dumps({"id": "id:" + path, "rev": obj["rev"]}).encode()
+        if url.endswith("/files/download"):
+            obj = self.objects.get(arg["path"])
+            if obj is None:
+                return 409, b'{"error_summary": "path/not_found/."}'
+            return 200, obj["bytes"]
+        if url.endswith("/files/upload"):
+            path = arg["path"]
+            mode = arg["mode"]
+            obj = self.objects.get(path)
+            if mode[".tag"] == "add" and obj is not None:
+                return 409, b'{"error_summary": "path/conflict/file"}'
+            if mode[".tag"] == "update" and (obj is None or obj["rev"] != mode["update"]):
+                return 409, b'{"error_summary": "path/conflict/file"}'
+            self.counter += 1
+            rev = f"rev-{self.counter}"
+            self.objects[path] = {"bytes": body, "rev": rev}
+            if self.fail_after_commit:
+                self.fail_after_commit = False
+                raise ConnectionError("simulated ambiguous upload failure")
+            return 200, json.dumps({"id": "id:" + path, "rev": rev}).encode()
+        return 404, b"not found"
+
+
+class RegistryBackendTest(unittest.TestCase):
+    STATE_PATH = "/.apt-state/archive-registry.json"
+    TOKEN = json.dumps(
+        {
+            "access_token": "access",
+            "refresh_token": "refresh",
+            "expiry": "2999-01-01T00:00:00Z",
+        }
+    )
+
+    def make_backend(self, fake):
+        return private_archive.DropboxRegistryBackend(
+            self.STATE_PATH, token=self.TOKEN, http=fake
+        )
+
+    def test_dropbox_roundtrip_conditional_save_and_backup(self):
+        fake = FakeDropboxHTTP()
+        backend = self.make_backend(fake)
+        registry = {"notices": {"1": {"notice_id": "1"}}}
+        self.assertEqual(backend.initialize(registry), 1)
+        self.assertTrue(registry["digest"])
+        loaded, _rev = backend.load()
+        loaded["notices"]["2"] = {"notice_id": "2"}
+        self.assertEqual(backend.save(loaded), 2)
+        self.assertIn(self.STATE_PATH + ".bak-1", fake.objects)
+        again, _rev = self.make_backend(fake).load()
+        self.assertEqual(again["generation"], 2)
+        self.assertEqual(set(again["notices"]), {"1", "2"})
+
+    def test_dropbox_stale_writer_conflict_never_overwrites(self):
+        fake = FakeDropboxHTTP()
+        first = self.make_backend(fake)
+        first.initialize({"notices": {"1": {"notice_id": "1"}}})
+        second = self.make_backend(fake)
+        first_reg, _ = first.load()
+        second_reg, _ = second.load()
+        first_reg["notices"]["2"] = {"notice_id": "2"}
+        first.save(first_reg)
+        second_reg["notices"]["3"] = {"notice_id": "3"}
+        with self.assertRaises(private_archive.RegistryConflictError):
+            second.save(second_reg)
+        remote, _ = self.make_backend(fake).load()
+        self.assertEqual(set(remote["notices"]), {"1", "2"})
+
+    def test_dropbox_ambiguous_upload_is_confirmed_by_readback(self):
+        fake = FakeDropboxHTTP()
+        backend = self.make_backend(fake)
+        backend.initialize({"notices": {"1": {"notice_id": "1"}}})
+        registry, _ = backend.load()
+        registry["notices"]["2"] = {"notice_id": "2"}
+        fake.fail_after_commit = True
+        self.assertEqual(backend.save(registry), 2)
+        remote, _ = self.make_backend(fake).load()
+        self.assertEqual(remote["digest"], registry["digest"])
+
+    def test_dropbox_missing_and_corrupt_registry_fail_closed(self):
+        fake = FakeDropboxHTTP()
+        backend = self.make_backend(fake)
+        with self.assertRaises(private_archive.RegistryMissingError):
+            backend.load()
+        backend.initialize({"notices": {"1": {"notice_id": "1"}}})
+        fake.objects[self.STATE_PATH]["bytes"] = json.dumps(
+            {"version": 1, "generation": 1, "notices": {}, "digest": "bad"}
+        ).encode()
+        with self.assertRaises(private_archive.RegistryStateError):
+            self.make_backend(fake).load()
+
+    def test_local_backend_legacy_file_then_generation_digest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "registry.json"
+            path.write_text(json.dumps({"version": 1, "notices": {"9": {}}}))
+            backend = private_archive.LocalRegistryBackend(path)
+            registry, rev = backend.load()
+            self.assertEqual(rev, 0)
+            self.assertEqual(backend.save(registry), 1)
+            saved = json.loads(path.read_text())
+            self.assertEqual(saved["generation"], 1)
+            self.assertEqual(saved["digest"], private_archive._registry_digest(saved))
+            reloaded, _ = private_archive.LocalRegistryBackend(path).load()
+            self.assertEqual(set(reloaded["notices"]), {"9"})
+
+    def test_require_remote_state_rejects_local_backend(self):
+        with mock.patch.dict(
+            os.environ,
+            {"APT_REQUIRE_REMOTE_STATE": "1", "APT_ARCHIVE_STATE_BACKEND": "local"},
+        ):
+            with self.assertRaises(private_archive.RegistryStateError):
+                private_archive.PrivateArchive(
+                    Path("registry.json"),
+                    Path("registry.lock"),
+                    destinations=[],
+                    runner=FakeRclone(),
+                )
+
+    def test_verify_notice_ok_then_missing_manifest(self):
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            archive = private_archive.PrivateArchive(
+                Path(directory) / "registry.json",
+                Path(directory) / "registry.lock",
+                [
+                    {"name": "dropbox", "remote": "dropbox_archive", "root": "APT-Basilicata"},
+                    {"name": "drive", "remote": "drive_archive", "root": "APT-Basilicata"},
+                ],
+                runner=fake,
+            )
+            documents = [
+                {"source_url": "https://example.test/atto.pdf", "filename": "atto.pdf", "content": b"atto"},
+                {"source_url": "https://example.test/allegato.pdf", "filename": "allegato.pdf", "content": b"allegato"},
+            ]
+            result = archive.stage_notice(notice(), "notice-fingerprint", documents)
+            self.assertTrue(result["ok"])
+            report = archive.verify_notice("791962")
+            self.assertEqual(report["status"], "ok")
+            self.assertEqual(
+                {v["status"] for v in report["destinations"].values()}, {"ok"}
+            )
+            manifest_target = archive.target_for(
+                archive.destinations[0], f"{report['package_path']}/_tecnico/manifest.json"
+            )
+            del fake.objects[manifest_target]
+            report = archive.verify_notice("791962")
+            self.assertEqual(report["status"], "findings")
+            self.assertEqual(report["destinations"]["dropbox"]["status"], "missing-manifest")
+
 
 class FakeRclone:
     """In-memory stand-in for the real rclone runner (bytes in, bytes out)."""

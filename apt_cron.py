@@ -683,7 +683,12 @@ def archive_outcome(result):
     """
     if result.get("archive_errors") and not result.get("staged"):
         return "FAILED"
-    if result.get("archive_errors") or result.get("attachment_blocked") or result.get("bounded_stop"):
+    if (
+        result.get("archive_errors")
+        or result.get("attachment_blocked")
+        or result.get("bounded_stop")
+        or result.get("unresolved_revisions")
+    ):
         return "PARTIAL"
     if not result.get("pending") and not result.get("staged") and not result.get("readme_refreshed"):
         return "NO_CHANGES"
@@ -729,6 +734,20 @@ def run_archive_doctor(config, runner=None):
         checks["registry"] = {"ok": True, "detail": f"{len(reg.get('notices', {}))} notices"}
     except Exception as error:  # noqa: BLE001
         checks["registry"] = {"ok": False, "detail": _clean(error)}
+    try:
+        import private_archive as _pa
+
+        _backend = _pa.make_registry_backend(reg_path or "state/archive-registry.json")
+        _health = _backend.health()
+        checks["state_backend"] = {
+            "ok": True,
+            "detail": (
+                f"{_health['backend']} generation={_health.get('generation')} "
+                f"notices={_health.get('notices')}"
+            ),
+        }
+    except Exception as error:  # noqa: BLE001
+        checks["state_backend"] = {"ok": False, "detail": _clean(error)}
     for dest in private_archive_destinations():
         target = f"{dest.get('remote', '')}:{dest.get('root', '')}"
         rc, _out, err = _probe(["rclone", "lsd", target])
@@ -838,13 +857,37 @@ def _run_private_archive_locked(transport, config, dry_run=False):
                                       os.environ.get("APT_ARCHIVE_MAX_ACTIONS", "0") or 0))
     except (TypeError, ValueError):
         _max_actions = 0
+    try:
+        _max_runtime_seconds = int(
+            config.get(
+                "archive_max_runtime_seconds",
+                os.environ.get("APT_ARCHIVE_MAX_RUNTIME_SECONDS", "0") or 0,
+            )
+        )
+    except (TypeError, ValueError):
+        _max_runtime_seconds = 0
+    _run_started = time.monotonic()
     _actions_done = [0]
+
+    def _unresolved_revisions():
+        try:
+            fresh = archive.load_registry()
+        except Exception:
+            return 0
+        return sum(
+            1
+            for entry in (fresh.get("notices") or {}).values()
+            if isinstance(entry, dict) and entry.get("source_revision_alert")
+        )
 
     def _action_slot():
         # Bounded execution (CUT-07): stop cleanly at the action limit so a
         # hosted job exits PARTIAL with checkpoints saved instead of being
         # killed at the platform deadline.
         if result.get("bounded_stop"):
+            return False
+        if _max_runtime_seconds and time.monotonic() - _run_started > _max_runtime_seconds:
+            result["bounded_stop"] = True
             return False
         if _max_actions and _actions_done[0] >= _max_actions:
             result["bounded_stop"] = True
@@ -943,6 +986,7 @@ def _run_private_archive_locked(transport, config, dry_run=False):
         "revalidation_due": len(revalidation_due),
         "source_changed": 0,
         "bounded_stop": False,
+        "unresolved_revisions": 0,
     }
     if attachment_errors:
         result["attachment_errors"] = len(attachment_errors)
@@ -986,6 +1030,7 @@ def _run_private_archive_locked(transport, config, dry_run=False):
     if dry_run:
         progress("dry-run: nessun trasferimento")
         result["readme_pending"] = len(refresh)
+        result["unresolved_revisions"] = _unresolved_revisions()
         return result
 
     def _store_revision(notice, documents, changes):
@@ -1330,6 +1375,7 @@ def _run_private_archive_locked(transport, config, dry_run=False):
         progress(f"completato staged={result['staged']}/{total} byte={total_bytes}")
         if failures:
             result["archive_errors"] = len(failures)
+        result["unresolved_revisions"] = _unresolved_revisions()
         result["outcome"] = archive_outcome(result)
         return result
     try:
@@ -1369,6 +1415,7 @@ def _run_private_archive_locked(transport, config, dry_run=False):
 
     if failures:
         result["archive_errors"] = len(failures)
+    result["unresolved_revisions"] = _unresolved_revisions()
     result["outcome"] = archive_outcome(result)
     return result
 
@@ -1760,6 +1807,31 @@ def main(argv=None):
         action="store_true",
         help="read-only preflight: rclone, both remotes, conversion tools, registry (no transfers, no secrets printed)",
     )
+    mode.add_argument(
+        "--archive-state-status",
+        action="store_true",
+        help="print authoritative registry backend status as JSON",
+    )
+    mode.add_argument(
+        "--archive-state-init",
+        action="store_true",
+        help="initialize the authoritative remote registry from the local registry file (fails if remote exists)",
+    )
+    mode.add_argument(
+        "--archive-state-export",
+        metavar="PATH",
+        help="export the authoritative registry to a local PATH",
+    )
+    mode.add_argument(
+        "--archive-state-restore",
+        metavar="PATH",
+        help="restore the authoritative registry from a local PATH (conditional)",
+    )
+    mode.add_argument(
+        "--archive-verify",
+        metavar="IDS",
+        help="comma-separated notice ids to verify read-only against both destinations",
+    )
     parser.add_argument(
         "--source-url",
         default=os.environ.get("APT_SOURCE_URL", "https://siopi.publisys.it/kapi-aptbasilicata/api/pap/filter"),
@@ -1792,7 +1864,21 @@ def main(argv=None):
     token, chat_id = telegram_credentials(profile)
     archive_private = args.archive_private or args.archive_private_dry_run
     archive_report = args.archive_ledger or args.archive_status
-    if not (args.dry_run or args.refresh_index or archive_private or archive_report or args.archive_doctor) and (not token or not chat_id):
+    state_mode = bool(
+        args.archive_state_status
+        or args.archive_state_init
+        or args.archive_state_export
+        or args.archive_state_restore
+    )
+    if not (
+        args.dry_run
+        or args.refresh_index
+        or archive_private
+        or archive_report
+        or args.archive_doctor
+        or state_mode
+        or args.archive_verify
+    ) and (not token or not chat_id):
         parser.error(
             f"{token_name} and {chat_name} are required when APT_TELEGRAM_PROFILE={profile}, "
             "unless --dry-run or --refresh-index is used"
@@ -1830,7 +1916,34 @@ def main(argv=None):
         },
     }
     try:
-        if archive_report:
+        if state_mode:
+            import private_archive as _pa
+
+            _backend = _pa.make_registry_backend(Path(config["archive_registry_path"]))
+            if args.archive_state_status:
+                stats = _pa.state_status(_backend)
+            elif args.archive_state_init:
+                stats = _pa.state_init(_backend, Path(config["archive_registry_path"]))
+            elif args.archive_state_export:
+                stats = _pa.state_export(_backend, args.archive_state_export)
+            else:
+                stats = _pa.state_restore(_backend, args.archive_state_restore)
+        elif args.archive_verify:
+            import private_archive as _pa
+
+            _reg = Path(config["archive_registry_path"])
+            _arch = _pa.PrivateArchive(
+                _reg,
+                Path(config["archive_lock_path"] or f"{_reg}.lock"),
+                private_archive_destinations(),
+            )
+            _ids = [p.strip() for p in str(args.archive_verify).split(",") if p.strip()]
+            _reports = [_arch.verify_notice(i) for i in _ids]
+            stats = {
+                "verify": _reports,
+                "outcome": "PARTIAL" if any(r.get("status") != "ok" for r in _reports) else "SUCCESS",
+            }
+        elif archive_report:
             import private_archive as _pa
             _reg_path = Path(config["archive_registry_path"])
             _registry = json.loads(_reg_path.read_text(encoding="utf-8")) if _reg_path.exists() else {"notices": {}}

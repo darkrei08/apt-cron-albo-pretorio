@@ -636,12 +636,462 @@ def _render_readme_pdf(readme_text):
         return _deterministic_pdf(body) if body[:4] == b"%PDF" else None
 
 
+class RegistryStateError(RuntimeError):
+    """Authoritative registry state cannot be loaded/saved safely."""
+
+
+class RegistryMissingError(RegistryStateError):
+    """No authoritative registry exists where one is required."""
+
+
+class RegistryConflictError(RegistryStateError):
+    """Remote registry changed under us; refusing blind overwrite."""
+
+
+class RegistryAuthError(RegistryStateError):
+    """State backend credentials missing/expired without a refresh path."""
+
+
+def _registry_digest(registry):
+    # Digest covers version+generation+notices only: updated_at/run_id/
+    # digest itself are excluded, so the field is never self-referential.
+    payload = {
+        "version": registry.get("version", 1),
+        "generation": int(registry.get("generation", 0) or 0),
+        "notices": registry.get("notices", {}),
+    }
+    return _sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode())
+
+
+def _stamp_registry(registry, generation, run_id=None):
+    registry["version"] = registry.get("version", 1)
+    registry["generation"] = int(generation)
+    registry["updated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    if run_id:
+        registry["run_id"] = run_id
+    registry["digest"] = _registry_digest(registry)
+    return registry
+
+
+def _validate_registry(raw, source):
+    try:
+        registry = json.loads(raw.decode("utf-8") if isinstance(raw, (bytes, bytearray)) else raw)
+    except Exception as error:
+        raise RegistryStateError(f"malformed registry from {source}: {error}") from error
+    if not isinstance(registry, dict) or not isinstance(registry.get("notices"), dict):
+        raise RegistryStateError(f"malformed registry from {source}: missing notices")
+    registry.setdefault("version", 1)
+    registry.setdefault("generation", 0)
+    if registry.get("digest") and registry["digest"] != _registry_digest(registry):
+        raise RegistryStateError(f"registry digest mismatch from {source}")
+    return registry
+
+
+def _registry_bytes(registry):
+    return (json.dumps(registry, sort_keys=True, indent=2) + "\n").encode()
+
+
+class LocalRegistryBackend:
+    """Existing atomic local JSON file (tempfile+fsync+replace+dir fsync)."""
+
+    kind = "local"
+
+    def __init__(self, path):
+        self.path = Path(path)
+        self.rev = None
+
+    def load(self):
+        if not self.path.exists():
+            self.rev = 0
+            return {"version": 1, "notices": {}}, self.rev
+        registry = _validate_registry(self.path.read_bytes(), str(self.path))
+        self.rev = int(registry.get("generation", 0) or 0)
+        return registry, self.rev
+
+    def _disk_generation(self):
+        try:
+            current = json.loads(self.path.read_text(encoding="utf-8"))
+            return int(current.get("generation", 0) or 0)
+        except Exception:
+            return 0
+
+    def save(self, registry):
+        generation = max(int(registry.get("generation", 0) or 0), self._disk_generation()) + 1
+        _stamp_registry(registry, generation)
+        payload = _registry_bytes(registry)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        handle = tempfile.NamedTemporaryFile("wb", dir=self.path.parent, delete=False)
+        try:
+            with handle:
+                handle.write(payload)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(handle.name, self.path)
+            _dir_fd = os.open(self.path.parent, os.O_DIRECTORY)
+            try:
+                os.fsync(_dir_fd)
+            finally:
+                os.close(_dir_fd)
+        except Exception:
+            Path(handle.name).unlink(missing_ok=True)
+            raise
+        self.rev = generation
+        return generation
+
+    def health(self):
+        registry, rev = self.load()
+        return {
+            "backend": self.kind,
+            "generation": rev,
+            "digest": _registry_digest(registry),
+            "notices": len(registry.get("notices", {})),
+            "updated_at": registry.get("updated_at"),
+        }
+
+    def initialize(self, registry):
+        return self.save(registry)
+
+    def restore(self, raw):
+        registry = _validate_registry(raw, "restore source")
+        return self.save(registry)
+
+
+def _urllib_http(method, url, headers, body):
+    import urllib.error
+    import urllib.request
+
+    request = urllib.request.Request(url, data=body, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return response.status, response.read()
+    except urllib.error.HTTPError as error:
+        return error.code, error.read()
+
+
+class DropboxRegistryBackend:
+    """Authoritative registry on Dropbox with strict optimistic concurrency.
+
+    Conditional write = files/upload with mode update=<rev observed at
+    load>, strict_conflict=true, autorename=false (Dropbox API spec:
+    mismatched rev is always a conflict under strict mode). On conflict or
+    ambiguous transport failure the authoritative remote is read back and
+    the update is accepted only if its digest matches ours; otherwise
+    RegistryConflictError — never a blind overwrite retry. Before each
+    overwrite the previous remote bytes are copied to `<path>.bak-<gen>`
+    (mode add, best effort).
+    """
+
+    kind = "dropbox"
+
+    def __init__(self, path, token=None, http=None, client_id=None, client_secret=None):
+        raw_path = str(path or "/.apt-state/archive-registry.json")
+        self.path = raw_path if raw_path.startswith("/") else "/" + raw_path
+        if token is None:
+            token = (
+                os.environ.get("APT_ARCHIVE_STATE_DROPBOX_TOKEN")
+                or os.environ.get("RCLONE_CONFIG_DROPBOX_ARCHIVE_TOKEN", "")
+            )
+        self._access, self._refresh, self._expiry = self._parse_token(token)
+        self._client_id = client_id or os.environ.get("APT_ARCHIVE_STATE_DROPBOX_CLIENT_ID", "")
+        self._client_secret = client_secret or os.environ.get(
+            "APT_ARCHIVE_STATE_DROPBOX_CLIENT_SECRET", ""
+        )
+        self._http = http or _urllib_http
+        self.rev = None
+        self.generation = 0
+
+    @staticmethod
+    def _parse_token(token):
+        text = str(token or "").strip()
+        if not text:
+            return "", "", None
+        try:
+            parsed = json.loads(text)
+        except Exception:
+            return text, "", None
+        if isinstance(parsed, dict):
+            return (
+                str(parsed.get("access_token") or ""),
+                str(parsed.get("refresh_token") or ""),
+                str(parsed.get("expiry") or "") or None,
+            )
+        return text, "", None
+
+    def _expired(self):
+        if not self._expiry:
+            return False
+        try:
+            expiry = datetime.fromisoformat(str(self._expiry).replace("Z", "+00:00"))
+        except ValueError:
+            return False
+        if expiry.tzinfo is None:
+            expiry = expiry.replace(tzinfo=timezone.utc)
+        return (expiry - datetime.now(timezone.utc)).total_seconds() <= 60
+
+    def _try_refresh(self):
+        if not (self._refresh and self._client_id and self._client_secret):
+            return False
+        import urllib.parse
+
+        body = urllib.parse.urlencode(
+            {
+                "grant_type": "refresh_token",
+                "refresh_token": self._refresh,
+                "client_id": self._client_id,
+                "client_secret": self._client_secret,
+            }
+        ).encode()
+        try:
+            status, payload = self._http(
+                "POST",
+                "https://api.dropboxapi.com/oauth2/token",
+                {"Content-Type": "application/x-www-form-urlencoded"},
+                body,
+            )
+        except Exception:
+            return False
+        if status != 200:
+            return False
+        try:
+            data = json.loads(payload.decode("utf-8"))
+        except Exception:
+            return False
+        if not data.get("access_token"):
+            return False
+        self._access = str(data["access_token"])
+        expires_in = int(data.get("expires_in") or 14400)
+        from datetime import timedelta
+
+        self._expiry = (datetime.now(timezone.utc) + timedelta(seconds=expires_in)).isoformat()
+        return True
+
+    def _headers(self, extra=None):
+        if self._expired() and not self._try_refresh():
+            raise RegistryAuthError(
+                "Dropbox state access token expired and no refresh path "
+                "(need refresh_token + APT_ARCHIVE_STATE_DROPBOX_CLIENT_ID/SECRET)"
+            )
+        if not self._access:
+            raise RegistryAuthError("Dropbox state access token missing")
+        headers = {"Authorization": f"Bearer {self._access}"}
+        if extra:
+            headers.update(extra)
+        return headers
+
+    def _check_auth(self, status, payload, what):
+        if status == 401:
+            raise RegistryAuthError(f"Dropbox state {what} unauthorized (HTTP 401)")
+
+    def _metadata(self):
+        status, body = self._http(
+            "POST",
+            "https://api.dropboxapi.com/2/files/get_metadata",
+            self._headers({"Content-Type": "application/json"}),
+            json.dumps({"path": self.path, "include_deleted": False}).encode(),
+        )
+        self._check_auth(status, body, "get_metadata")
+        if status == 409 and b"not_found" in body:
+            raise RegistryMissingError(f"authoritative registry missing at {self.path}")
+        if status != 200:
+            raise RegistryStateError(f"state get_metadata failed HTTP {status}")
+        return json.loads(body.decode("utf-8"))
+
+    def _download(self, path):
+        arg = json.dumps({"path": path})
+        return self._http(
+            "POST",
+            "https://content.dropboxapi.com/2/files/download",
+            self._headers({"Dropbox-API-Arg": arg}),
+            b"",
+        )
+
+    def load(self):
+        meta = self._metadata()
+        status, body = self._download(self.path)
+        self._check_auth(status, body, "download")
+        if status == 409 and b"not_found" in body:
+            raise RegistryMissingError(f"authoritative registry missing at {self.path}")
+        if status != 200:
+            raise RegistryStateError(f"state download failed HTTP {status}")
+        registry = _validate_registry(body, self.path)
+        self.rev = str(meta.get("rev") or "") or None
+        self.generation = int(registry.get("generation", 0) or 0)
+        return registry, self.rev
+
+    def _upload(self, payload, mode, path=None):
+        arg = {
+            "path": path or self.path,
+            "mode": mode,
+            "autorename": False,
+            "strict_conflict": True,
+            "mute": True,
+        }
+        return self._http(
+            "POST",
+            "https://content.dropboxapi.com/2/files/upload",
+            self._headers({"Dropbox-API-Arg": json.dumps(arg)}),
+            payload,
+        )
+
+    def _backup_current(self):
+        if not self.rev:
+            return
+        try:
+            status, body = self._download(self.path)
+            if status != 200:
+                return
+            backup_path = f"{self.path}.bak-{self.generation}"
+            self._upload(body, {".tag": "add"}, path=backup_path)
+        except Exception:
+            pass  # best effort: the conditional write below is the commit
+
+    def _confirm_committed(self, registry, generation):
+        # Ambiguous/conflict readback: accept only an exact digest match.
+        remote, _rev = self.load()
+        if remote.get("digest") == registry.get("digest"):
+            self.generation = generation
+            return generation
+        raise RegistryConflictError(
+            "remote registry changed under us; refusing blind overwrite"
+        )
+
+    def save(self, registry):
+        if self.rev is None:
+            try:
+                self.load()
+            except RegistryMissingError:
+                raise RegistryStateError(
+                    "authoritative remote registry missing; run --archive-state-init first"
+                ) from None
+        new_generation = self.generation + 1
+        _stamp_registry(registry, new_generation)
+        payload = _registry_bytes(registry)
+        self._backup_current()
+        try:
+            status, body = self._upload(payload, {".tag": "update", "update": self.rev})
+        except Exception:
+            return self._confirm_committed(registry, new_generation)
+        self._check_auth(status, body, "upload")
+        if status == 200:
+            meta = json.loads(body.decode("utf-8"))
+            self.rev = str(meta.get("rev") or self.rev)
+            self.generation = new_generation
+            return new_generation
+        if status == 409:
+            return self._confirm_committed(registry, new_generation)
+        raise RegistryStateError(f"state upload failed HTTP {status}")
+
+    def initialize(self, registry):
+        generation = int(registry.get("generation", 0) or 0) or 1
+        _stamp_registry(registry, generation)
+        status, body = self._upload(_registry_bytes(registry), {".tag": "add"})
+        self._check_auth(status, body, "initialize")
+        if status == 200:
+            meta = json.loads(body.decode("utf-8"))
+            self.rev = str(meta.get("rev") or "") or None
+            self.generation = generation
+            return generation
+        if status == 409:
+            raise RegistryConflictError(
+                "remote registry already exists; use --archive-state-status or --archive-state-restore"
+            )
+        raise RegistryStateError(f"state initialize failed HTTP {status}")
+
+    def restore(self, raw):
+        registry = _validate_registry(raw, "restore source")
+        payload = _registry_bytes(registry)
+        try:
+            meta = self._metadata()
+            mode = {".tag": "update", "update": str(meta.get("rev") or "")}
+        except RegistryMissingError:
+            mode = {".tag": "add"}
+        status, body = self._upload(payload, mode)
+        self._check_auth(status, body, "restore")
+        if status == 200:
+            meta2 = json.loads(body.decode("utf-8"))
+            self.rev = str(meta2.get("rev") or self.rev)
+            self.generation = int(registry.get("generation", 0) or 0)
+            return self.generation
+        if status == 409:
+            return self._confirm_committed(registry, int(registry.get("generation", 0) or 0))
+        raise RegistryStateError(f"state restore failed HTTP {status}")
+
+    def health(self):
+        registry, rev = self.load()
+        return {
+            "backend": self.kind,
+            "generation": int(registry.get("generation", 0) or 0),
+            "digest": registry.get("digest"),
+            "notices": len(registry.get("notices", {})),
+            "updated_at": registry.get("updated_at"),
+            "rev_present": bool(rev),
+        }
+
+
+def make_registry_backend(registry_path):
+    kind = (os.environ.get("APT_ARCHIVE_STATE_BACKEND", "local") or "local").strip().lower()
+    if kind == "local":
+        return LocalRegistryBackend(registry_path)
+    if kind == "dropbox":
+        return DropboxRegistryBackend(
+            os.environ.get("APT_ARCHIVE_STATE_PATH", "/.apt-state/archive-registry.json")
+        )
+    raise RegistryStateError(f"unknown APT_ARCHIVE_STATE_BACKEND: {kind}")
+
+
+def state_status(backend):
+    return backend.health()
+
+
+def state_export(backend, dest_path):
+    registry, _rev = backend.load()
+    Path(dest_path).write_bytes(_registry_bytes(registry))
+    return {
+        "backend": backend.kind,
+        "generation": int(registry.get("generation", 0) or 0),
+        "digest": registry.get("digest"),
+        "notices": len(registry.get("notices", {})),
+        "exported_to": str(dest_path),
+    }
+
+
+def state_init(backend, local_path):
+    local = LocalRegistryBackend(local_path)
+    if not local.path.exists():
+        raise RegistryStateError(f"local registry not found for init: {local_path}")
+    registry, _rev = local.load()
+    generation = backend.initialize(registry)
+    return {
+        "backend": backend.kind,
+        "generation": generation,
+        "digest": registry.get("digest"),
+        "notices": len(registry.get("notices", {})),
+    }
+
+
+def state_restore(backend, src_path):
+    generation = backend.restore(Path(src_path).read_bytes())
+    registry, _rev = backend.load()
+    return {
+        "backend": backend.kind,
+        "generation": generation,
+        "digest": registry.get("digest"),
+        "notices": len(registry.get("notices", {})),
+    }
+
+
 class PrivateArchive:
-    def __init__(self, registry_path, lock_path, destinations, runner=None):
+    def __init__(self, registry_path, lock_path, destinations, runner=None, backend=None):
         self.registry_path = Path(registry_path)
         self.lock_path = Path(lock_path)
         self.destinations = list(destinations)
         self.runner = runner or self._run
+        self.backend = backend or make_registry_backend(self.registry_path)
+        if os.environ.get("APT_REQUIRE_REMOTE_STATE") == "1" and self.backend.kind == "local":
+            raise RegistryStateError(
+                "BLOCKED: authoritative remote state required (APT_REQUIRE_REMOTE_STATE=1) "
+                "but registry backend is local"
+            )
 
     @staticmethod
     def _run(command, input=None, timeout=None):
@@ -879,34 +1329,13 @@ class PrivateArchive:
         return record
 
     def load_registry(self):
-        if not self.registry_path.exists():
-            return {"version": 1, "notices": {}}
-        registry = json.loads(self.registry_path.read_text(encoding="utf-8"))
-        if not isinstance(registry, dict) or not isinstance(registry.get("notices"), dict):
-            raise RuntimeError("registry file is malformed")
-        registry.setdefault("version", 1)
+        registry, _rev = self.backend.load()
         return registry
 
     def save_registry(self, registry):
-        self.registry_path.parent.mkdir(parents=True, exist_ok=True)
-        handle = tempfile.NamedTemporaryFile(
-            "w", encoding="utf-8", dir=self.registry_path.parent, delete=False
-        )
-        try:
-            with handle:
-                json.dump(registry, handle, sort_keys=True, indent=2)
-                handle.write("\n")
-                handle.flush()
-                os.fsync(handle.fileno())
-            os.replace(handle.name, self.registry_path)
-            _dir_fd = os.open(self.registry_path.parent, os.O_DIRECTORY)
-            try:
-                os.fsync(_dir_fd)
-            finally:
-                os.close(_dir_fd)
-        except Exception:
-            Path(handle.name).unlink(missing_ok=True)
-            raise
+        # Backend stamps generation/digest (local atomic file, or Dropbox
+        # conditional update) and mutates `registry` in place.
+        self.backend.save(registry)
 
     def stage_notice(self, notice, fingerprint, documents, progress=None):
         """Archive one notice to every destination. No Telegram message is ever sent here.
@@ -1032,6 +1461,83 @@ class PrivateArchive:
                     raise UploadError(f"converted file did not verify at {target}")
         finally:
             self._contents = {}
+
+    def verify_notice(self, notice_id):
+        """Read-only remote verification for one notice (SYNC-01).
+
+        Compares the registry manifest digest and every manifest file
+        against both destinations. Drive uses its native sha256;
+        Dropbox falls back to full cat readback (its content hash needs
+        the local bytes, which a standalone verify does not have).
+        Size or the completion marker alone never count as proof.
+        """
+        registry = self.load_registry()
+        key = str(notice_id)
+        entry = registry["notices"].get(key)
+        if entry is None:
+            return {"notice_id": key, "status": "unknown-notice", "destinations": {}}
+        package_path = entry.get("package_path") or ""
+        report = {
+            "notice_id": key,
+            "package_path": package_path,
+            "status": "ok",
+            "destinations": {},
+        }
+        for dest in self.destinations:
+            name = dest.get("name", "?")
+            findings = []
+            manifest_target = self.target_for(dest, f"{package_path}/{META_DIR}/{MANIFEST_FILE}")
+            try:
+                raw = self._cat(manifest_target)
+            except FileNotFoundError:
+                report["destinations"][name] = {
+                    "status": "missing-manifest",
+                    "findings": [f"manifest missing: {META_DIR}/{MANIFEST_FILE}"],
+                }
+                continue
+            except AccessError as error:
+                report["destinations"][name] = {
+                    "status": "access-error",
+                    "findings": [str(error)[:200]],
+                }
+                continue
+            try:
+                remote_manifest = json.loads(raw.decode("utf-8"))
+            except Exception as error:
+                report["destinations"][name] = {
+                    "status": "corrupt-manifest",
+                    "findings": [str(error)[:200]],
+                }
+                continue
+            if remote_manifest.get("manifest_digest") != entry.get("manifest_digest"):
+                findings.append("manifest-digest mismatch vs registry")
+            for file in remote_manifest.get("files", []):
+                relative = file["path"]
+                target = self.target_for(dest, f"{package_path}/{relative}")
+                try:
+                    native_ok = None
+                    if str(dest.get("name") or "").lower() == "drive":
+                        native_ok = self._verify_file_native(dest, target, file, b"")
+                    if native_ok is not None:
+                        ok = native_ok
+                    else:
+                        remote = self._cat(target)
+                        ok = len(remote) == file.get("size") and _sha256(remote) == file.get("sha256")
+                except FileNotFoundError:
+                    findings.append(f"missing object: {relative}")
+                    continue
+                except AccessError as error:
+                    findings.append(f"access error {relative}: {str(error)[:120]}")
+                    continue
+                if not ok:
+                    findings.append(f"hash mismatch: {relative}")
+            status = "ok" if not findings else "mismatch"
+            if any(f.startswith("missing") for f in findings):
+                status = "missing"
+            report["destinations"][name] = {"status": status, "findings": findings}
+        if any(v["status"] != "ok" for v in report["destinations"].values()):
+            report["status"] = "findings"
+        return report
 
     def refresh_readme(self, notice, fingerprint):
         """Rewrite README/_tecnico and backfill conversions for a verified act.
