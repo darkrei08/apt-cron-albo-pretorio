@@ -729,11 +729,19 @@ def run_archive_doctor(config, runner=None):
         "detail": ", ".join(f"{k}={'ok' if v else 'MISSING'}" for k, v in tools.items()),
     }
     reg_path = config.get("archive_registry_path", "")
-    try:
-        reg = json.loads(Path(reg_path).read_text(encoding="utf-8")) if reg_path else {"notices": {}}
-        checks["registry"] = {"ok": True, "detail": f"{len(reg.get('notices', {}))} notices"}
-    except Exception as error:  # noqa: BLE001
-        checks["registry"] = {"ok": False, "detail": _clean(error)}
+    _kind = (os.environ.get("APT_ARCHIVE_STATE_BACKEND", "local") or "local").strip().lower()
+    if _kind != "local":
+        # A fresh hosted checkout has no local state/ file; the remote
+        # backend health check below is the registry proof.
+        checks["registry"] = {"ok": True, "detail": f"remote backend ({_kind}); see state_backend"}
+    elif not reg_path or not Path(reg_path).exists():
+        checks["registry"] = {"ok": True, "detail": "absent (empty registry)"}
+    else:
+        try:
+            reg = json.loads(Path(reg_path).read_text(encoding="utf-8"))
+            checks["registry"] = {"ok": True, "detail": f"{len(reg.get('notices', {}))} notices"}
+        except Exception as error:  # noqa: BLE001
+            checks["registry"] = {"ok": False, "detail": _clean(error)}
     try:
         import private_archive as _pa
 
@@ -792,6 +800,7 @@ def _run_private_archive_locked(transport, config, dry_run=False):
         lock_path=Path(config["archive_lock_path"] or f"{registry_path}.lock"),
         destinations=private_archive_destinations(),
     )
+    _run_started = time.monotonic()
     notices, _, attachment_errors = fetch_enriched_notices(transport, config, None)
     only_ids = {str(x) for x in (config.get("archive_only_notice_ids") or set())}
     if only_ids:
@@ -864,9 +873,8 @@ def _run_private_archive_locked(transport, config, dry_run=False):
                 os.environ.get("APT_ARCHIVE_MAX_RUNTIME_SECONDS", "0") or 0,
             )
         )
-    except (TypeError, ValueError):
-        _max_runtime_seconds = 0
-    _run_started = time.monotonic()
+    except (TypeError, ValueError) as error:
+        raise RuntimeError(f"invalid APT_ARCHIVE_MAX_RUNTIME_SECONDS: {error}") from error
     _actions_done = [0]
 
     def _unresolved_revisions():

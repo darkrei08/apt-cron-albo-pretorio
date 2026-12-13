@@ -699,13 +699,16 @@ class LocalRegistryBackend:
     def __init__(self, path):
         self.path = Path(path)
         self.rev = None
+        self._loaded_digest = None
 
     def load(self):
         if not self.path.exists():
             self.rev = 0
+            self._loaded_digest = None
             return {"version": 1, "notices": {}}, self.rev
         registry = _validate_registry(self.path.read_bytes(), str(self.path))
         self.rev = int(registry.get("generation", 0) or 0)
+        self._loaded_digest = registry.get("digest")
         return registry, self.rev
 
     def _disk_generation(self):
@@ -716,6 +719,16 @@ class LocalRegistryBackend:
             return 0
 
     def save(self, registry):
+        # Local CAS: if the file digest changed since our load, another
+        # writer moved the registry; refuse to overwrite their updates.
+        # (The run lock serializes normal flows; this guards CLI one-shots
+        # and same-process stale instances.)
+        if self._loaded_digest is not None and self.path.exists():
+            disk = _validate_registry(self.path.read_bytes(), str(self.path))
+            if disk.get("digest") != self._loaded_digest:
+                raise RegistryConflictError(
+                    "local registry changed since load (stale writer); refusing overwrite"
+                )
         generation = max(int(registry.get("generation", 0) or 0), self._disk_generation()) + 1
         _stamp_registry(registry, generation)
         payload = _registry_bytes(registry)
@@ -736,6 +749,7 @@ class LocalRegistryBackend:
             Path(handle.name).unlink(missing_ok=True)
             raise
         self.rev = generation
+        self._loaded_digest = registry.get("digest")
         return generation
 
     def health(self):
@@ -882,11 +896,19 @@ class DropboxRegistryBackend:
         if status == 401:
             raise RegistryAuthError(f"Dropbox state {what} unauthorized (HTTP 401)")
 
+    def _post(self, url, extra_headers, body):
+        # One refresh-and-retry on 401: a revoked/rotated access token
+        # must not fail when a valid refresh token is available, even if
+        # the cached expiry has not passed yet.
+        status, payload = self._http("POST", url, self._headers(extra_headers), body)
+        if status == 401 and self._try_refresh():
+            status, payload = self._http("POST", url, self._headers(extra_headers), body)
+        return status, payload
+
     def _metadata(self):
-        status, body = self._http(
-            "POST",
+        status, body = self._post(
             "https://api.dropboxapi.com/2/files/get_metadata",
-            self._headers({"Content-Type": "application/json"}),
+            {"Content-Type": "application/json"},
             json.dumps({"path": self.path, "include_deleted": False}).encode(),
         )
         self._check_auth(status, body, "get_metadata")
@@ -898,10 +920,9 @@ class DropboxRegistryBackend:
 
     def _download(self, path):
         arg = json.dumps({"path": path})
-        return self._http(
-            "POST",
+        return self._post(
             "https://content.dropboxapi.com/2/files/download",
-            self._headers({"Dropbox-API-Arg": arg}),
+            {"Dropbox-API-Arg": arg},
             b"",
         )
 
@@ -926,10 +947,9 @@ class DropboxRegistryBackend:
             "strict_conflict": True,
             "mute": True,
         }
-        return self._http(
-            "POST",
+        return self._post(
             "https://content.dropboxapi.com/2/files/upload",
-            self._headers({"Dropbox-API-Arg": json.dumps(arg)}),
+            {"Dropbox-API-Arg": json.dumps(arg)},
             payload,
         )
 
@@ -998,22 +1018,33 @@ class DropboxRegistryBackend:
         raise RegistryStateError(f"state initialize failed HTTP {status}")
 
     def restore(self, raw):
+        # Anti-rollback: back up the current remote first, then stamp a
+        # generation greater than the current remote one so restoring an
+        # old backup can never move the authoritative generation backwards
+        # and silently drop later checkpoints.
         registry = _validate_registry(raw, "restore source")
-        payload = _registry_bytes(registry)
         try:
-            meta = self._metadata()
-            mode = {".tag": "update", "update": str(meta.get("rev") or "")}
+            self.load()
+            remote_generation = self.generation
+            mode = {".tag": "update", "update": self.rev}
+            self._backup_current()
         except RegistryMissingError:
+            remote_generation = 0
             mode = {".tag": "add"}
-        status, body = self._upload(payload, mode)
+        imported = int(registry.get("generation", 0) or 0)
+        new_generation = (
+            max(imported, remote_generation + 1) if mode[".tag"] == "update" else max(imported, 1)
+        )
+        _stamp_registry(registry, new_generation)
+        status, body = self._upload(_registry_bytes(registry), mode)
         self._check_auth(status, body, "restore")
         if status == 200:
             meta2 = json.loads(body.decode("utf-8"))
             self.rev = str(meta2.get("rev") or self.rev)
-            self.generation = int(registry.get("generation", 0) or 0)
-            return self.generation
+            self.generation = new_generation
+            return new_generation
         if status == 409:
-            return self._confirm_committed(registry, int(registry.get("generation", 0) or 0))
+            return self._confirm_committed(registry, new_generation)
         raise RegistryStateError(f"state restore failed HTTP {status}")
 
     def health(self):
@@ -1511,8 +1542,25 @@ class PrivateArchive:
                 continue
             if remote_manifest.get("manifest_digest") != entry.get("manifest_digest"):
                 findings.append("manifest-digest mismatch vs registry")
-            for file in remote_manifest.get("files", []):
-                relative = file["path"]
+            # The expected inventory comes from the registry, never from
+            # the remote manifest alone: a tampered manifest that simply
+            # omits files must not verify clean.
+            # Registry file paths are package-qualified; manifest paths
+            # are package-relative. Normalize before comparing sets.
+            _prefix = package_path.rstrip("/") + "/"
+
+            def _relative(path):
+                text = str(path)
+                return text[len(_prefix):] if text.startswith(_prefix) else text
+
+            expected_files = {_relative(f["path"]): f for f in entry.get("files", [])}
+            remote_files = {f.get("path"): f for f in remote_manifest.get("files", [])}
+            for relative in sorted(set(expected_files) - set(remote_files)):
+                findings.append(f"missing from remote manifest: {relative}")
+            for relative in sorted(set(remote_files) - set(expected_files)):
+                findings.append(f"unexpected in remote manifest: {relative}")
+            for file in entry.get("files", []):
+                relative = _relative(file["path"])
                 target = self.target_for(dest, f"{package_path}/{relative}")
                 try:
                     native_ok = None

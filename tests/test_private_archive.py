@@ -1433,6 +1433,8 @@ class FakeDropboxHTTP:
     def __call__(self, method, url, headers, body):
         if url.endswith("/oauth2/token"):
             return 200, json.dumps({"access_token": "new-access", "expires_in": 14400}).encode()
+        if getattr(self, "require_new_token", False) and headers.get("Authorization") != "Bearer new-access":
+            return 401, b'{"error_summary": "expired_access_token/."}'
         arg = json.loads(headers.get("Dropbox-API-Arg") or "{}")
         if url.endswith("/files/get_metadata"):
             path = json.loads(body.decode())["path"]
@@ -1544,6 +1546,78 @@ class RegistryBackendTest(unittest.TestCase):
             reloaded, _ = private_archive.LocalRegistryBackend(path).load()
             self.assertEqual(set(reloaded["notices"]), {"9"})
 
+    def test_dropbox_restore_never_rolls_back_generation(self):
+        fake = FakeDropboxHTTP()
+        backend = self.make_backend(fake)
+        backend.initialize({"notices": {"1": {"notice_id": "1"}}})
+        gen1_bytes = fake.objects[self.STATE_PATH]["bytes"]
+        registry, _ = backend.load()
+        registry["notices"]["2"] = {"notice_id": "2"}
+        backend.save(registry)
+        self.assertEqual(backend.restore(gen1_bytes), 3)
+        remote, _ = self.make_backend(fake).load()
+        self.assertEqual(remote["generation"], 3)
+        self.assertEqual(set(remote["notices"]), {"1"})
+        self.assertIn(self.STATE_PATH + ".bak-2", fake.objects)
+
+    def test_dropbox_401_refreshes_and_retries_once(self):
+        fake = FakeDropboxHTTP()
+        fake.require_new_token = True
+        backend = private_archive.DropboxRegistryBackend(
+            self.STATE_PATH, token=self.TOKEN, http=fake,
+            client_id="cid", client_secret="sec",
+        )
+        backend.initialize({"notices": {"1": {"notice_id": "1"}}})
+        other = private_archive.DropboxRegistryBackend(
+            self.STATE_PATH, token=self.TOKEN, http=fake,
+            client_id="cid", client_secret="sec",
+        )
+        registry, _ = other.load()
+        self.assertEqual(set(registry["notices"]), {"1"})
+
+    def test_local_backend_stale_writer_conflict(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "registry.json"
+            first = private_archive.LocalRegistryBackend(path)
+            reg0, _ = first.load()
+            first.save(reg0)
+            writer_a = private_archive.LocalRegistryBackend(path)
+            reg_a, _ = writer_a.load()
+            writer_b = private_archive.LocalRegistryBackend(path)
+            reg_b, _ = writer_b.load()
+            reg_a["notices"]["1"] = {}
+            writer_a.save(reg_a)
+            reg_b["notices"]["2"] = {}
+            with self.assertRaises(private_archive.RegistryConflictError):
+                writer_b.save(reg_b)
+
+    def test_doctor_hosted_empty_checkout_uses_remote_backend(self):
+        from types import SimpleNamespace
+
+        fake = FakeDropboxHTTP()
+        self.make_backend(fake).initialize({"notices": {"1": {"notice_id": "1"}}})
+
+        def runner(args, capture_output=True, text=True, timeout=30):
+            return SimpleNamespace(returncode=0, stdout="rclone v1.70.0\n", stderr="")
+
+        with tempfile.TemporaryDirectory() as directory:
+            config = {
+                "archive_registry_path": str(Path(directory) / "missing" / "registry.json"),
+                "source_url": "https://example.test/filter",
+            }
+            env = {
+                "APT_ARCHIVE_STATE_BACKEND": "dropbox",
+                "APT_ARCHIVE_STATE_PATH": self.STATE_PATH,
+                "APT_ARCHIVE_STATE_DROPBOX_TOKEN": self.TOKEN,
+            }
+            with mock.patch.dict(os.environ, env):
+                with mock.patch.object(private_archive, "_urllib_http", fake):
+                    with mock.patch("shutil.which", return_value="/usr/bin/tool"):
+                        result = apt_cron.run_archive_doctor(config, runner=runner)
+        self.assertTrue(result["checks"]["registry"]["ok"])
+        self.assertTrue(result["checks"]["state_backend"]["ok"])
+        self.assertTrue(result["ok"])
+
     def test_require_remote_state_rejects_local_backend(self):
         with mock.patch.dict(
             os.environ,
@@ -1583,6 +1657,19 @@ class RegistryBackendTest(unittest.TestCase):
             manifest_target = archive.target_for(
                 archive.destinations[0], f"{report['package_path']}/_tecnico/manifest.json"
             )
+            # A remote manifest that simply omits files must not verify.
+            original_manifest = fake.objects[manifest_target]
+            tampered = json.loads(original_manifest.decode())
+            tampered["files"] = tampered["files"][:1]
+            fake.objects[manifest_target] = json.dumps(tampered).encode()
+            report = archive.verify_notice("791962")
+            self.assertTrue(
+                any(
+                    f.startswith("missing from remote manifest")
+                    for f in report["destinations"]["dropbox"]["findings"]
+                )
+            )
+            fake.objects[manifest_target] = original_manifest
             del fake.objects[manifest_target]
             report = archive.verify_notice("791962")
             self.assertEqual(report["status"], "findings")
