@@ -585,6 +585,110 @@ class RunPrivateArchiveTest(unittest.TestCase):
         # The private archive never writes Telegram publication state.
         self.assertFalse(state_exists)
 
+    def test_archive_outcome_contract(self):
+        cases = [
+            ({"pending": 0, "staged": 0, "readme_refreshed": 0}, "NO_CHANGES"),
+            ({"pending": 3, "staged": 3, "readme_refreshed": 0}, "SUCCESS"),
+            ({"pending": 3, "staged": 1, "bounded_stop": True}, "PARTIAL"),
+            ({"pending": 1, "staged": 0, "attachment_blocked": 1}, "PARTIAL"),
+            ({"pending": 1, "staged": 0, "archive_errors": 2}, "FAILED"),
+            ({"pending": 2, "staged": 1, "archive_errors": 1}, "PARTIAL"),
+        ]
+        for result, expected in cases:
+            self.assertEqual(apt_cron.archive_outcome(result), expected, result)
+
+    def test_bounded_run_stops_after_max_actions(self):
+        source = {
+            "results": [
+                {"id": 3, "cntTitle": "C", "cntAnnoNumeroPap": 2026, "cntNumeroPap": 3,
+                 "cntDataInizioPubblicazione": "2026-12-10", "status": "PUBBLICATO"},
+                {"id": 1, "cntTitle": "A", "cntAnnoNumeroPap": 2026, "cntNumeroPap": 1,
+                 "cntDataInizioPubblicazione": "2026-11-01", "status": "PUBBLICATO"},
+                {"id": 2, "cntTitle": "B", "cntAnnoNumeroPap": 2026, "cntNumeroPap": 2,
+                 "cntDataInizioPubblicazione": "2026-11-20", "status": "PUBBLICATO"},
+            ],
+            "totalPages": 1,
+        }
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            transport = StubTransport(source, self.ATTACHMENTS, {})
+            config = self.config(directory)
+            config["archive_max_actions"] = 1
+            with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
+                result = apt_cron.run_private_archive(transport, config, dry_run=False)
+            self.assertEqual(result["staged"], 1)
+            self.assertTrue(result["bounded_stop"])
+            self.assertEqual(result["outcome"], "PARTIAL")
+
+    def test_archive_doctor_reports_checks_without_leaking_secrets(self):
+        from types import SimpleNamespace
+
+        def fake_runner(args, capture_output=True, text=True, timeout=30):
+            if args[:2] == ["rclone", "version"]:
+                return SimpleNamespace(returncode=0, stdout="rclone v1.70.0\n", stderr="")
+            if args[:2] == ["rclone", "lsd"] and "dropbox_archive" in args[2]:
+                return SimpleNamespace(returncode=1, stdout="", stderr="CRITICAL: failed token=SECRET123 boom")
+            return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+        with tempfile.TemporaryDirectory() as directory:
+            reg = Path(directory) / "registry.json"
+            reg.write_text(json.dumps({"notices": {"1": {}}}))
+            config = {"archive_registry_path": str(reg), "source_url": "https://example.test/filter"}
+            with mock.patch.dict(os.environ, {
+                "APT_ARCHIVE_DROPBOX_REMOTE": "dropbox_archive",
+                "APT_ARCHIVE_DROPBOX_ROOT": "/Ced",
+                "APT_ARCHIVE_DRIVE_REMOTE": "drive_archive",
+                "APT_ARCHIVE_DRIVE_ROOT": "Ced",
+            }):
+                with mock.patch("shutil.which", return_value="/usr/bin/tool"):
+                    result = apt_cron.run_archive_doctor(config, runner=fake_runner)
+        self.assertFalse(result["ok"])
+        self.assertTrue(result["checks"]["rclone"]["ok"])
+        self.assertTrue(result["checks"]["registry"]["ok"])
+        self.assertTrue(result["checks"]["remote_drive"]["ok"])
+        self.assertFalse(result["checks"]["remote_dropbox"]["ok"])
+        self.assertNotIn("SECRET123", json.dumps(result))
+
+    def test_attachment_error_blocks_notice_with_registry_marker_then_recovers(self):
+        class FailingAttachments(StubTransport):
+            def request(self, method, url, payload=None):
+                if url.endswith("/files/791962"):
+                    raise RuntimeError("boom allegati")
+                return super().request(method, url, payload)
+
+        fake = FakeRclone()
+        with tempfile.TemporaryDirectory() as directory:
+            with mock.patch.dict(
+                os.environ,
+                {
+                    "APT_ARCHIVE_DROPBOX_REMOTE": "dropbox_archive",
+                    "APT_ARCHIVE_DROPBOX_ROOT": "/Ced",
+                    "APT_ARCHIVE_DRIVE_REMOTE": "drive_archive",
+                    "APT_ARCHIVE_DRIVE_ROOT": "Ced",
+                },
+            ):
+                failing = FailingAttachments(self.SOURCE, self.ATTACHMENTS, self.DOCUMENTS)
+                with mock.patch.object(private_archive.PrivateArchive, "_run", fake):
+                    blocked = apt_cron.run_private_archive(
+                        failing, self.config(directory), dry_run=False
+                    )
+                    reg_path = Path(directory) / "registry.json"
+                    entry = json.loads(reg_path.read_text())["notices"]["791962"]
+                    self.assertEqual(blocked["attachment_blocked"], 1)
+                    self.assertEqual(blocked["already_verified"], 0)
+                    self.assertEqual(blocked["pending"], 0)
+                    self.assertEqual(blocked["staged"], 0)
+                    self.assertEqual(entry["destinations"], {})
+                    self.assertIn("boom allegati", entry["attachment_error"]["error"])
+                    transport = StubTransport(self.SOURCE, self.ATTACHMENTS, self.DOCUMENTS)
+                    recovered = apt_cron.run_private_archive(
+                        transport, self.config(directory), dry_run=False
+                    )
+                entry = json.loads(reg_path.read_text())["notices"]["791962"]
+            self.assertEqual(recovered["staged"], 1)
+            self.assertNotIn("attachment_error", entry)
+            self.assertEqual(entry["destinations"]["dropbox"]["status"], "verified")
+
     def test_live_run_processes_oldest_first(self):
         source = {
             "results": [

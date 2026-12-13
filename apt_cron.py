@@ -672,6 +672,79 @@ def notice_document_urls(notice):
     return list(dict.fromkeys(url for url in urls if public_url(url)))
 
 
+def archive_outcome(result):
+    """CUT-11 outcome contract for archive runs.
+
+    SUCCESS: work completed, nothing unresolved. NO_CHANGES: nothing was
+    pending. PARTIAL: bounded progress made or retryable blockers remain
+    (expected on hosted bounded runs; CLI still exits 0, outcome is in the
+    JSON/summary). FAILED: failures recorded and nothing staged (CLI
+    exits 1). BLOCKED is reserved for preflight/auth gates (doctor).
+    """
+    if result.get("archive_errors") and not result.get("staged"):
+        return "FAILED"
+    if result.get("archive_errors") or result.get("attachment_blocked") or result.get("bounded_stop"):
+        return "PARTIAL"
+    if not result.get("pending") and not result.get("staged") and not result.get("readme_refreshed"):
+        return "NO_CHANGES"
+    return "SUCCESS"
+
+
+def run_archive_doctor(config, runner=None):
+    """Read-only authenticated preflight (CUT-06): prove rclone, both
+    remotes, conversion tools, registry and source config BEFORE any
+    transfer. Never prints tokens or provider config; errors are redacted
+    and truncated. `runner` is injectable for tests."""
+    import shutil
+    import subprocess
+
+    if runner is None:
+        runner = subprocess.run
+    checks = {}
+
+    def _probe(args, timeout=30):
+        try:
+            r = runner(args, capture_output=True, text=True, timeout=timeout)
+            return r.returncode or 0, r.stdout or "", r.stderr or ""
+        except Exception as error:  # noqa: BLE001 - doctor reports, never raises
+            return 1, "", str(error)
+
+    def _clean(text):
+        import re
+
+        cleaned = redact_credentials(text, "")
+        cleaned = re.sub(r"(?i)(token|client[_-]?secret|authorization)([=: ]+)\S+", r"\1\2[REDACTED]", cleaned)
+        return cleaned[:200]
+
+    rc, out, _err = _probe(["rclone", "version"])
+    checks["rclone"] = {"ok": rc == 0, "detail": (out.splitlines() or [""])[0][:120]}
+    tools = {name: shutil.which(name) for name in ("pandoc", "tesseract")}
+    checks["conversion_tools"] = {
+        "ok": all(tools.values()),
+        "detail": ", ".join(f"{k}={'ok' if v else 'MISSING'}" for k, v in tools.items()),
+    }
+    reg_path = config.get("archive_registry_path", "")
+    try:
+        reg = json.loads(Path(reg_path).read_text(encoding="utf-8")) if reg_path else {"notices": {}}
+        checks["registry"] = {"ok": True, "detail": f"{len(reg.get('notices', {}))} notices"}
+    except Exception as error:  # noqa: BLE001
+        checks["registry"] = {"ok": False, "detail": _clean(error)}
+    for dest in private_archive_destinations():
+        target = f"{dest.get('remote', '')}:{dest.get('root', '')}"
+        rc, _out, err = _probe(["rclone", "lsd", target])
+        if rc == 0:
+            detail = target
+        else:
+            lines = [ln for ln in err.strip().splitlines() if ln.strip()]
+            detail = _clean(lines[-1] if lines else "lsd failed")
+        checks[f"remote_{dest.get('name', '?')}"] = {"ok": rc == 0, "detail": detail}
+    checks["source_url"] = {
+        "ok": bool(config.get("source_url")),
+        "detail": str(config.get("source_url", ""))[:80],
+    }
+    return {"ok": all(c["ok"] for c in checks.values()), "checks": checks}
+
+
 def run_private_archive(transport, config, dry_run=False):
     """Whole-run single-writer lock: revalidation/refresh/stage saves must
     never interleave with another process holding a stale registry snapshot.
@@ -760,6 +833,24 @@ def _run_private_archive_locked(transport, config, dry_run=False):
                                           os.environ.get("APT_ARCHIVE_REVALIDATE_DAYS", "30")))
     except (TypeError, ValueError):
         _revalidate_days = 30
+    try:
+        _max_actions = int(config.get("archive_max_actions",
+                                      os.environ.get("APT_ARCHIVE_MAX_ACTIONS", "0") or 0))
+    except (TypeError, ValueError):
+        _max_actions = 0
+    _actions_done = [0]
+
+    def _action_slot():
+        # Bounded execution (CUT-07): stop cleanly at the action limit so a
+        # hosted job exits PARTIAL with checkpoints saved instead of being
+        # killed at the platform deadline.
+        if result.get("bounded_stop"):
+            return False
+        if _max_actions and _actions_done[0] >= _max_actions:
+            result["bounded_stop"] = True
+            return False
+        _actions_done[0] += 1
+        return True
     def content_revalidation_due(notice):
         if not already_verified(notice):
             return False
@@ -851,9 +942,35 @@ def _run_private_archive_locked(transport, config, dry_run=False):
         "dry_run": dry_run,
         "revalidation_due": len(revalidation_due),
         "source_changed": 0,
+        "bounded_stop": False,
     }
     if attachment_errors:
         result["attachment_errors"] = len(attachment_errors)
+    # Honest partition of the source denominator: pending excludes
+    # attachment-error notices, so they must not be counted as verified
+    # (754 source vs 743 registry was exactly this gap: 11 acts blocked at
+    # fetch time, never staged, silently relabelled as already verified).
+    verified_count = sum(
+        1 for notice in ordered
+        if notice_key(notice) not in attachment_errors and already_verified(notice)
+    )
+    result["already_verified"] = verified_count
+    result["attachment_blocked"] = len(attachment_errors)
+    if not dry_run and attachment_errors:
+        # Durable visibility for blocked notices: a minimal registry row
+        # with the error marker keeps them in every denominator and makes
+        # transient vs terminal failures inspectable. A later successful
+        # stage clears the marker (stage_notice pops it).
+        by_key = {notice_key(n): n for n in ordered}
+        _stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        for _key, _msg in attachment_errors.items():
+            _entry = registry["notices"].setdefault(str(_key), {})
+            _entry["notice_id"] = str(_key)
+            if not _entry.get("fingerprint") and _key in by_key:
+                _entry["fingerprint"] = fingerprint(by_key[_key])
+            _entry.setdefault("destinations", {})
+            _entry["attachment_error"] = {"at": _stamp, "error": str(_msg)[:500]}
+        archive.save_registry(registry)
     total = len(pending)
     started = time.monotonic()
 
@@ -863,7 +980,8 @@ def _run_private_archive_locked(transport, config, dry_run=False):
 
     progress(
         f"atti totali={len(notices)} da copiare={total} "
-        f"gia verificati={len(notices) - total} dry_run={dry_run}"
+        f"gia verificati={verified_count} "
+        f"bloccati_allegati={len(attachment_errors)} dry_run={dry_run}"
     )
     if dry_run:
         progress("dry-run: nessun trasferimento")
@@ -931,6 +1049,9 @@ def _run_private_archive_locked(transport, config, dry_run=False):
         return _stored
 
     for notice in revalidation_due:
+        if not _action_slot():
+            progress("bounded stop: limite azioni raggiunto (ricontrolli)")
+            break
         key = notice_key(notice)
         entry = registry["notices"].get(key) or {}
         by_url = {f.get("source_url"): f for f in entry.get("files", []) if f.get("source_url")}
@@ -1073,6 +1194,9 @@ def _run_private_archive_locked(transport, config, dry_run=False):
     done = 0
     total_bytes = 0
     for notice in refresh:
+        if not _action_slot():
+            progress("bounded stop: limite azioni raggiunto (refresh)")
+            break
         key = notice_key(notice)
         try:
             archive.refresh_readme(notice, fingerprint(notice))
@@ -1082,6 +1206,9 @@ def _run_private_archive_locked(transport, config, dry_run=False):
             failures[key] = str(error)
             progress(f"scheda atto {key} ERRORE {error}")
     for index, notice in enumerate(pending, start=1):
+        if not _action_slot():
+            progress("bounded stop: limite azioni raggiunto (stage)")
+            break
         key = notice_key(notice)
         urls = notice_document_urls(notice)
         try:
@@ -1203,6 +1330,7 @@ def _run_private_archive_locked(transport, config, dry_run=False):
         progress(f"completato staged={result['staged']}/{total} byte={total_bytes}")
         if failures:
             result["archive_errors"] = len(failures)
+        result["outcome"] = archive_outcome(result)
         return result
     try:
         fresh = archive.load_registry()
@@ -1241,6 +1369,7 @@ def _run_private_archive_locked(transport, config, dry_run=False):
 
     if failures:
         result["archive_errors"] = len(failures)
+    result["outcome"] = archive_outcome(result)
     return result
 
 
@@ -1626,6 +1755,11 @@ def main(argv=None):
         action="store_true",
         help="print sanitized aggregate delivery counts as JSON",
     )
+    mode.add_argument(
+        "--archive-doctor",
+        action="store_true",
+        help="read-only preflight: rclone, both remotes, conversion tools, registry (no transfers, no secrets printed)",
+    )
     parser.add_argument(
         "--source-url",
         default=os.environ.get("APT_SOURCE_URL", "https://siopi.publisys.it/kapi-aptbasilicata/api/pap/filter"),
@@ -1658,7 +1792,7 @@ def main(argv=None):
     token, chat_id = telegram_credentials(profile)
     archive_private = args.archive_private or args.archive_private_dry_run
     archive_report = args.archive_ledger or args.archive_status
-    if not (args.dry_run or args.refresh_index or archive_private or archive_report) and (not token or not chat_id):
+    if not (args.dry_run or args.refresh_index or archive_private or archive_report or args.archive_doctor) and (not token or not chat_id):
         parser.error(
             f"{token_name} and {chat_name} are required when APT_TELEGRAM_PROFILE={profile}, "
             "unless --dry-run or --refresh-index is used"
@@ -1704,6 +1838,8 @@ def main(argv=None):
             _tg_index = json.loads(_tg_path.read_text(encoding="utf-8")) if _tg_path.exists() else {"notices": {}}
             _ledger = _pa.build_delivery_ledger(_registry, _tg_index)
             stats = _ledger if args.archive_ledger else _pa.delivery_status_counts(_ledger)
+        elif args.archive_doctor:
+            stats = run_archive_doctor(config)
         elif args.refresh_index:
             stats = refresh_index(UrllibTransport(), config)
         elif archive_private:
@@ -1716,6 +1852,8 @@ def main(argv=None):
         print(f"error: {redact_credentials(error, token)}", file=sys.stderr)
         return 1
     print(json.dumps(stats, sort_keys=True))
+    if isinstance(stats, dict) and stats.get("outcome") == "FAILED":
+        return 1
     return 0
 
 

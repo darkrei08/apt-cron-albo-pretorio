@@ -2,8 +2,10 @@ name: Archive backfill (cloud)
 
 on:
   schedule:
-    # Daily live pass; per-act checkpoints in the cached registry make the
-    # 6h job cap safe: every run resumes from the last verified state.
+    # Daily READ-ONLY pass (dry-run) until the durable registry backend
+    # lands (CUT-04): GitHub-hosted live writes must not rely on the
+    # Actions cache as authoritative state. Cron times are UTC:
+    # 03:30 UTC = 04:30 CET / 05:30 CEST (Europe/Rome).
     - cron: '30 3 * * *'
   workflow_dispatch:
     inputs:
@@ -23,10 +25,13 @@ on:
 permissions:
   contents: read
 
-# Shared with the hourly publisher (update-index.yml): never two publishers
-# at once. This queues behind a publish run instead of racing it.
+# One writer per resource (CUT-08): the cloud archive writer serializes
+# only against itself, never against the hourly Telegram publisher
+# (update-index.yml, group publish-acts) — disjoint state (registry +
+# cloud packages vs Telegram state + public index). The local runner
+# lock cannot see GitHub runs: never overlap local and hosted writers.
 concurrency:
-  group: publish-acts
+  group: archive-cloud-writer
   cancel-in-progress: false
 
 jobs:
@@ -50,7 +55,11 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Restore archive registry state
+      # NON-authoritative cache (acceleration only, CUT-04): GitHub saves
+      # cache only when the job completes successfully, cache contents are
+      # readable from PRs on public repositories, and eviction is silent.
+      # Authoritative registry backend (Dropbox state sync) is pending.
+      - name: Restore archive registry state (non-authoritative cache)
         uses: actions/cache@v4
         with:
           path: state
@@ -70,7 +79,7 @@ jobs:
           pip install -r requirements-convert.txt
 
       - name: Live-run gate
-        if: ${{ !inputs.dry_run }}
+        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.dry_run }}
         env:
           CONFIRM_LIVE: ${{ inputs.confirm_live }}
         run: |
@@ -83,12 +92,12 @@ jobs:
             exit 1
           fi
 
-      - name: Run cloud backfill (scheduled/dispatch live unless dry-run)
+      - name: Run cloud backfill (live only on confirmed dispatch; schedule is dry-run until CUT-04)
         run: |
           mkdir -p "$(dirname "$APT_ARCHIVE_REGISTRY_PATH")"
-          args="--archive-private"
-          if [ "$DRY_RUN" = "true" ]; then
-            args="--archive-private-dry-run"
+          args="--archive-private-dry-run"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$DRY_RUN" != "true" ]; then
+            args="--archive-private"
           fi
           if [ -n "$NOTICE_ID" ]; then
             args="$args --archive-only-notice $NOTICE_ID"
