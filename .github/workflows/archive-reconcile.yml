@@ -18,9 +18,18 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       TZ: Europe/Rome
+      APT_ARCHIVE_REGISTRY_PATH: ${{ github.workspace }}/state/archive-registry.json
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Restore archive registry state (read-only)
+        uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: archive-registry-reconcile-${{ github.run_id }}
+          restore-keys: |
+            archive-registry-
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -41,9 +50,9 @@ jobs:
             echo '```json'
             cat "$RUNNER_TEMP/reconcile-stats.json"
             echo '```'
-            echo "Cloud credential state is not visible from GitHub Actions; per-destination verified counts come from the local runner registry via --archive-status on the archive host."
+            echo "Cloud credential state is not visible from GitHub Actions; per-destination verified counts come from the cached registry via --archive-status below."
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Telegram-side delivery status (public index only)
+      - name: Delivery status from cached registry + public index
         run: |
           python3 apt_cron.py --archive-status >> "$GITHUB_STEP_SUMMARY"

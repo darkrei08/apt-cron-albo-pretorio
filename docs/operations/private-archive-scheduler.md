@@ -5,7 +5,7 @@
 | Mode | Where | Schedule | Telegram |
 | --- | --- | --- | --- |
 | Live local runner (default) | Compose `archive-runner` on the archive host | Entrypoint loop (`APT_ARCHIVE_LOOP=1`), one full pass hourly | Never (`--archive-private` sends nothing) |
-| GitHub Actions backfill | `archive-backfill.yml` (dispatch only) | Manual; dry-run by default | Never |
+| GitHub Actions backfill | `archive-backfill.yml` | Daily 03:30 Europe/Rome (live) + dispatch (dry-run default, live with typed confirmation) | Never |
 | GitHub Actions reconcile | `archive-reconcile.yml` | Daily 04:30 Europe/Rome, read-only dry-run | Never |
 | Hourly publisher | `update-index.yml` | Hourly cron | Yes (test profile secrets) |
 
@@ -18,8 +18,18 @@ Rules:
   GitHub backfill while the local runner is active** (and vice versa).
 - Cloud credentials stay out of the public repository: locally they live in
   Infisical (`/rclone` path, injected by the entrypoint); in GitHub they must
-  be repository secrets of the protected `cloud-archive` environment. Live
-  backfill additionally requires typing `RUN_CLOUD_BACKFILL`.
+  be repository secrets of the protected `cloud-archive` environment. A live
+  manual dispatch additionally requires typing `RUN_CLOUD_BACKFILL`;
+  scheduled runs rely on the secrets alone.
+- GitHub runners are ephemeral: the archive registry (`state/`) persists
+  between runs through the Actions cache (`archive-registry-*` keys,
+  restored at job start, saved at job end). Per-act checkpoints make the
+  6h job cap safe — a killed pass resumes from the last saved registry.
+  Cache eviction (7 days without access) degrades to a full re-verification
+  pass against the destinations, never to data loss.
+- With GitHub-hosted live backfills the home host can stay off: no local
+  runner is required. The flip side is the one-publisher rule below — stop
+  the local loop before the first scheduled/dispatch live run.
 - Delayed/canceled runs lose nothing: per-act checkpoints land in the
   registry after each destination verification, and the next pass resumes
   from pending/failed state only. Verified deliveries are never resent.

@@ -1,6 +1,10 @@
-name: Archive backfill (cloud, dry-run default)
+name: Archive backfill (cloud)
 
 on:
+  schedule:
+    # Daily live pass; per-act checkpoints in the cached registry make the
+    # 6h job cap safe: every run resumes from the last verified state.
+    - cron: '30 3 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -12,7 +16,7 @@ on:
         type: string
         required: false
       confirm_live:
-        description: For a live run enter RUN_CLOUD_BACKFILL
+        description: For a live dispatch enter RUN_CLOUD_BACKFILL (scheduled runs skip this)
         type: string
         required: false
 
@@ -31,8 +35,10 @@ jobs:
     environment: cloud-archive
     env:
       TZ: Europe/Rome
+      EVENT_NAME: ${{ github.event_name }}
       DRY_RUN: ${{ inputs.dry_run }}
       NOTICE_ID: ${{ inputs.notice_id }}
+      APT_ARCHIVE_REGISTRY_PATH: ${{ github.workspace }}/state/archive-registry.json
       RCLONE_CONFIG_DROPBOX_ARCHIVE_TYPE: ${{ secrets.APT_RCLONE_DROPBOX_TYPE }}
       RCLONE_CONFIG_DROPBOX_ARCHIVE_TOKEN: ${{ secrets.APT_RCLONE_DROPBOX_TOKEN }}
       RCLONE_CONFIG_DRIVE_ARCHIVE_TYPE: ${{ secrets.APT_RCLONE_DRIVE_TYPE }}
@@ -43,6 +49,14 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Restore archive registry state
+        uses: actions/cache@v4
+        with:
+          path: state
+          key: archive-registry-${{ github.run_id }}
+          restore-keys: |
+            archive-registry-
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -60,8 +74,8 @@ jobs:
         env:
           CONFIRM_LIVE: ${{ inputs.confirm_live }}
         run: |
-          if [ "$CONFIRM_LIVE" != "RUN_CLOUD_BACKFILL" ]; then
-            echo "::error::Live backfill requires confirm_live=RUN_CLOUD_BACKFILL"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$CONFIRM_LIVE" != "RUN_CLOUD_BACKFILL" ]; then
+            echo "::error::Live dispatch requires confirm_live=RUN_CLOUD_BACKFILL"
             exit 1
           fi
           if [ -z "$RCLONE_CONFIG_DROPBOX_ARCHIVE_TOKEN" ] || [ -z "$RCLONE_CONFIG_DRIVE_ARCHIVE_TOKEN" ]; then
@@ -69,8 +83,9 @@ jobs:
             exit 1
           fi
 
-      - name: Run cloud backfill (dry-run unless confirmed live)
+      - name: Run cloud backfill (scheduled/dispatch live unless dry-run)
         run: |
+          mkdir -p "$(dirname "$APT_ARCHIVE_REGISTRY_PATH")"
           args="--archive-private"
           if [ "$DRY_RUN" = "true" ]; then
             args="--archive-private-dry-run"
