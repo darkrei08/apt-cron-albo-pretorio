@@ -44,6 +44,8 @@ jobs:
       DRY_RUN: ${{ inputs.dry_run }}
       NOTICE_ID: ${{ inputs.notice_id }}
       APT_ARCHIVE_REGISTRY_PATH: ${{ github.workspace }}/state/archive-registry.json
+      APT_ARCHIVE_STATE_PATH: ${{ vars.APT_ARCHIVE_STATE_PATH || '/.apt-state/archive-registry.json' }}
+      APT_ARCHIVE_MAX_RUNTIME_SECONDS: ${{ vars.APT_ARCHIVE_MAX_RUNTIME_SECONDS }}
       RCLONE_CONFIG_DROPBOX_ARCHIVE_TYPE: ${{ secrets.APT_RCLONE_DROPBOX_TYPE }}
       RCLONE_CONFIG_DROPBOX_ARCHIVE_TOKEN: ${{ secrets.APT_RCLONE_DROPBOX_TOKEN }}
       RCLONE_CONFIG_DRIVE_ARCHIVE_TYPE: ${{ secrets.APT_RCLONE_DRIVE_TYPE }}
@@ -55,17 +57,10 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      # NON-authoritative cache (acceleration only, CUT-04): GitHub saves
-      # cache only when the job completes successfully, cache contents are
-      # readable from PRs on public repositories, and eviction is silent.
-      # Authoritative registry backend (Dropbox state sync) is pending.
-      - name: Restore archive registry state (non-authoritative cache)
-        uses: actions/cache@v4
-        with:
-          path: state
-          key: archive-registry-${{ github.run_id }}
-          restore-keys: |
-            archive-registry-
+      # STATE-SEC: private registry state is NEVER stored in public
+      # Actions caches or artifacts. The authoritative registry lives in
+      # the Dropbox state backend on live runs; local state/ is scratch.
+      # Existing cache inventory at implementation time: 0 entries.
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -92,12 +87,36 @@ jobs:
             exit 1
           fi
 
+      - name: Authenticated archive doctor (live preflight gate)
+        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.dry_run }}
+        env:
+          APT_ARCHIVE_STATE_BACKEND: dropbox
+          APT_REQUIRE_REMOTE_STATE: "1"
+        run: |
+          python3 apt_cron.py --archive-doctor > "$RUNNER_TEMP/doctor.json"
+          {
+            echo "## Archive doctor"
+            echo '```json'
+            cat "$RUNNER_TEMP/doctor.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          python3 - "$RUNNER_TEMP/doctor.json" <<'PY'
+          import json, sys
+          data = json.load(open(sys.argv[1]))
+          if not data.get("ok"):
+              print("::error::Archive doctor is not READY; hosted live execution refused")
+              sys.exit(1)
+          PY
+
       - name: Run cloud backfill (live only on confirmed dispatch; schedule is dry-run until CUT-04)
         run: |
           mkdir -p "$(dirname "$APT_ARCHIVE_REGISTRY_PATH")"
           args="--archive-private-dry-run"
           if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$DRY_RUN" != "true" ]; then
             args="--archive-private"
+            export APT_ARCHIVE_STATE_BACKEND=dropbox
+            export APT_REQUIRE_REMOTE_STATE=1
+            export APT_ARCHIVE_MAX_RUNTIME_SECONDS="${APT_ARCHIVE_MAX_RUNTIME_SECONDS:-19800}"
           fi
           if [ -n "$NOTICE_ID" ]; then
             args="$args --archive-only-notice $NOTICE_ID"

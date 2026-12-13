@@ -5,7 +5,7 @@
 | Mode | Where | Schedule | Telegram |
 | --- | --- | --- | --- |
 | Live local runner (default) | Compose `archive-runner` on the archive host | Entrypoint loop (`APT_ARCHIVE_LOOP=1`), one full pass hourly | Never (`--archive-private` sends nothing) |
-| GitHub Actions backfill | `archive-backfill.yml` | Daily 03:30 UTC (= 04:30 CET / 05:30 CEST) dry-run + dispatch (dry-run default, live with typed confirmation after CUT-04) | Never |
+| GitHub Actions backfill | `archive-backfill.yml` | Daily 03:30 UTC (= 04:30 CET / 05:30 CEST) dry-run + dispatch (dry-run default; live only with typed confirmation, READY doctor and initialized Dropbox state backend) | Never |
 | GitHub Actions reconcile | `archive-reconcile.yml` | Daily 04:30 UTC (= 05:30 CET / 06:30 CEST), read-only dry-run | Never |
 | Hourly publisher | `update-index.yml` | Hourly cron | Yes (test profile secrets) |
 
@@ -23,18 +23,30 @@ Rules:
 - Cloud credentials stay out of the public repository: locally they live in
   Infisical (`/rclone` path, injected by the entrypoint); in GitHub they must
   be repository secrets of the protected `cloud-archive` environment. A live
-  manual dispatch additionally requires typing `RUN_CLOUD_BACKFILL`;
-  scheduled runs rely on the secrets alone.
-- GitHub runners are ephemeral. The Actions cache (`archive-registry-*`)
-  is **non-authoritative acceleration only** (CUT-04): GitHub saves cache
-  only when the job completes successfully (a timeout/cancel loses the
-  newest checkpoints), cache contents are readable by anyone who can open
-  a PR on this public repository, and eviction is silent. The
-  authoritative registry backend is the planned Dropbox state sync
-  (atomic replace + generation check, CUT-04/CUT-07); until it lands,
-  scheduled hosted runs are dry-run only and live writes stay on the
-  local loop runner. Rendered `--archive-doctor` preflight must pass
-  before any hosted live run.
+  manual dispatch additionally requires typing `RUN_CLOUD_BACKFILL`, a READY
+  authenticated `--archive-doctor`, and `APT_REQUIRE_REMOTE_STATE=1` with
+  `APT_ARCHIVE_STATE_BACKEND=dropbox`; scheduled runs remain dry-run.
+- GitHub runners are ephemeral and this is a public repository: private
+  registry state is **never** stored in Actions caches or artifacts
+  (STATE-SEC; inventory at implementation time: 0 cache entries). The
+  local backend remains the existing atomic JSON file and now stamps a
+  monotonic `generation` plus a non-self-referential `digest` over
+  version+generation+notices. The Dropbox backend stores the same schema
+  at `APT_ARCHIVE_STATE_PATH` (default `/.apt-state/archive-registry.json`,
+  outside the shared document root) and writes conditionally with
+  Dropbox `files/upload` mode `update=<rev>`, `strict_conflict=true`,
+  `autorename=false`; conflicts or ambiguous responses are resolved by
+  digest readback, never by blind overwrite. Previous remote bytes are
+  copied best-effort to `<state-path>.bak-<generation>` before overwrite.
+  Checkpoint overhead on the live Dropbox backend is NOT VERIFIED yet.
+- Writer ownership is procedural plus generation CAS: the local flock
+  serializes local processes only, and the Dropbox CAS prevents a stale
+  registry overwrite but cannot by itself prevent concurrent document
+  side effects. Exactly one writer (local loop, hosted incremental,
+  hosted backfill, or repair) may run at a time. Recovery after an
+  interrupted writer: stop every writer, run `--archive-state-status`,
+  compare generation/digest/backup, restore only if the authoritative
+  generation is missing/corrupt, then resume a single writer.
 - With GitHub-hosted live backfills the home host can stay off: no local
   runner is required. The flip side is the one-publisher rule below — stop
   the local loop before the first scheduled/dispatch live run.
@@ -53,6 +65,23 @@ Rules:
 4. To go back to GitHub-hosted live backfills instead: stop the local
    service first, configure the `cloud-archive` environment secrets, then
    dispatch `archive-backfill.yml` with `confirm_live=RUN_CLOUD_BACKFILL`.
+
+## Remote state commands
+
+```sh
+# Authoritative backend status (generation/digest/counts; no secrets printed)
+APT_ARCHIVE_STATE_BACKEND=dropbox python3 apt_cron.py --archive-state-status
+
+# One-time migration from the local volume registry (fails if remote exists)
+APT_ARCHIVE_STATE_BACKEND=dropbox python3 apt_cron.py --archive-state-init
+
+# Export/restore the authoritative registry as a local file
+APT_ARCHIVE_STATE_BACKEND=dropbox python3 apt_cron.py --archive-state-export /protected/archive-registry-backup.json
+APT_ARCHIVE_STATE_BACKEND=dropbox python3 apt_cron.py --archive-state-restore /protected/archive-registry-backup.json
+
+# Read-only remote verification for selected notices (manifest + hash/readback)
+python3 apt_cron.py --archive-verify <ID>[,<ID>]
+```
 
 ## Operator commands (archive host)
 

@@ -24,15 +24,9 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      # Cache restore is non-authoritative acceleration only (CUT-04);
-      # an empty restore simply means counts come from an empty registry.
-      - name: Restore archive registry state (read-only, non-authoritative)
-        uses: actions/cache/restore@v4
-        with:
-          path: state
-          key: archive-registry-reconcile-${{ github.run_id }}
-          restore-keys: |
-            archive-registry-
+      # STATE-SEC: private registry state is never restored from public
+      # Actions caches. This public workflow is source-only; authoritative
+      # Dropbox state/status belongs to the private operations workflow.
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -53,9 +47,15 @@ jobs:
             echo '```json'
             cat "$RUNNER_TEMP/reconcile-stats.json"
             echo '```'
-            echo "Cloud credential state is not visible from GitHub Actions; per-destination verified counts come from the cached registry via --archive-status below."
+            echo "Cloud credentials and the authoritative registry are not loaded in this public workflow (STATE-SEC); dry-run pending counts here are source-only, not a delivery backlog."
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Delivery status from cached registry + public index
+      - name: Public delivery status (Telegram index only)
         run: |
-          python3 apt_cron.py --archive-status >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## Public delivery status"
+            echo "Authoritative archive registry is not loaded in this public workflow (STATE-SEC); registry-backed counts are unavailable here."
+            echo '```json'
+            python3 apt_cron.py --archive-status
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
