@@ -951,6 +951,9 @@ class PrivateArchive:
                 }
             )
             entry.setdefault("destinations", {})
+            # A successful stage supersedes any attachment-error marker
+            # recorded by an earlier blocked fetch (CUT-02 skeleton rows).
+            entry.pop("attachment_error", None)
             self.save_registry(registry)
 
             # Destinations are independent: run Dropbox+Drive concurrently.

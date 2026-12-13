@@ -5,14 +5,18 @@
 | Mode | Where | Schedule | Telegram |
 | --- | --- | --- | --- |
 | Live local runner (default) | Compose `archive-runner` on the archive host | Entrypoint loop (`APT_ARCHIVE_LOOP=1`), one full pass hourly | Never (`--archive-private` sends nothing) |
-| GitHub Actions backfill | `archive-backfill.yml` | Daily 03:30 Europe/Rome (live) + dispatch (dry-run default, live with typed confirmation) | Never |
-| GitHub Actions reconcile | `archive-reconcile.yml` | Daily 04:30 Europe/Rome, read-only dry-run | Never |
+| GitHub Actions backfill | `archive-backfill.yml` | Daily 03:30 UTC (= 04:30 CET / 05:30 CEST) dry-run + dispatch (dry-run default, live with typed confirmation after CUT-04) | Never |
+| GitHub Actions reconcile | `archive-reconcile.yml` | Daily 04:30 UTC (= 05:30 CET / 06:30 CEST), read-only dry-run | Never |
 | Hourly publisher | `update-index.yml` | Hourly cron | Yes (test profile secrets) |
 
 Rules:
 
-- The GitHub workflows share the `publish-acts` concurrency group with the
-  hourly publisher: they queue, never race it.
+- Concurrency is per resource (CUT-08): Telegram publishing keeps the
+  `publish-acts` group; the cloud archive writer uses
+  `archive-cloud-writer`; reconciliation uses `archive-reconcile`. The
+  state they touch is disjoint (Telegram state + public index vs archive
+  registry + cloud packages), so a long backfill no longer delays the
+  hourly Telegram run. One writer per resource remains mandatory.
 - The local runner lock (`/state/archive-registry.json.lock`) serializes
   local processes only. It cannot see GitHub-hosted runs. **Never run a live
   GitHub backfill while the local runner is active** (and vice versa).
@@ -21,12 +25,16 @@ Rules:
   be repository secrets of the protected `cloud-archive` environment. A live
   manual dispatch additionally requires typing `RUN_CLOUD_BACKFILL`;
   scheduled runs rely on the secrets alone.
-- GitHub runners are ephemeral: the archive registry (`state/`) persists
-  between runs through the Actions cache (`archive-registry-*` keys,
-  restored at job start, saved at job end). Per-act checkpoints make the
-  6h job cap safe — a killed pass resumes from the last saved registry.
-  Cache eviction (7 days without access) degrades to a full re-verification
-  pass against the destinations, never to data loss.
+- GitHub runners are ephemeral. The Actions cache (`archive-registry-*`)
+  is **non-authoritative acceleration only** (CUT-04): GitHub saves cache
+  only when the job completes successfully (a timeout/cancel loses the
+  newest checkpoints), cache contents are readable by anyone who can open
+  a PR on this public repository, and eviction is silent. The
+  authoritative registry backend is the planned Dropbox state sync
+  (atomic replace + generation check, CUT-04/CUT-07); until it lands,
+  scheduled hosted runs are dry-run only and live writes stay on the
+  local loop runner. Rendered `--archive-doctor` preflight must pass
+  before any hosted live run.
 - With GitHub-hosted live backfills the home host can stay off: no local
   runner is required. The flip side is the one-publisher rule below — stop
   the local loop before the first scheduled/dispatch live run.

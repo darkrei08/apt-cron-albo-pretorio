@@ -8,9 +8,10 @@ on:
 permissions:
   contents: read
 
-# Shared with the hourly publisher: never two publishers at once.
+# Read-only: writes nothing shared. Own group so it never queues behind
+# (or blocks) the hourly Telegram publisher or the cloud writer (CUT-08).
 concurrency:
-  group: publish-acts
+  group: archive-reconcile
   cancel-in-progress: false
 
 jobs:
@@ -23,7 +24,9 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Restore archive registry state (read-only)
+      # Cache restore is non-authoritative acceleration only (CUT-04);
+      # an empty restore simply means counts come from an empty registry.
+      - name: Restore archive registry state (read-only, non-authoritative)
         uses: actions/cache/restore@v4
         with:
           path: state
