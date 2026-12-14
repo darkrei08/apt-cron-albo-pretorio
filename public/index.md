@@ -1,5 +1,105 @@
 # APT Basilicata public notices index
 
+- 2026-12-14 - Progetto P.A.R.T.I. Basilicata 2025-2026- [Azione 1.3 Realizzazione e/o affiancamento a iniziative ed eventi di rilievo nazionale e internazionale] - D.G.R. 423/2025 - Contributi valorizzazione Basilicata Turistica - 11ª Concessione - sostegno ad iniziative ed eventi finalizzati alla valorizzazione della Basilicata Turistica
+  - Atto: 263/2026
+  - ID: 802241
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2026-12-29
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 802241
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-14
+  - Data numero PAP: 2026-12-14
+  - Ora numero PAP: 01:40:48
+  - Data numero RPAP: 2026-12-14
+  - Ora numero RPAP: 01:40:33
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 262
+  - Numero RPAP: 263
+  - Responsabile: MANCANIELLO ROSA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/802241/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/802241)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/802241/6b1fe3cacad26476c2eddd13/Del.n.262_Contrib._valorizz._Basilicata_Turistica_-_11__Concessione.pdf)
+- 2026-12-14 - Economato sede di Potenza Rimborso spese esercizio finanziario 2026. Capitoli vari-Restituzione fondo 2026.
+  - Atto: 262/2026
+  - ID: 802133
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2026-12-29
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 802133
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-14
+  - Data numero PAP: 2026-12-14
+  - Ora numero PAP: 12:16:15
+  - Data numero RPAP: 2026-12-14
+  - Ora numero RPAP: 12:15:55
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 261
+  - Numero RPAP: 262
+  - Responsabile: LAURINO ROBERTA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/802133/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/802133)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/802133/6b1fcff5c54c901000acda5c/Del.n.261_Restituzione_Fondo_2026_-_Economato.pdf)
+- 2026-12-14 - C.C.N.L. comparto "Funzioni Locali". Autorizzazione alla sottoscrizione definitiva del Contratto Collettivo Decentrato Integrativo parte normativa ed economica 2026.
+  - Atto: 261/2026
+  - ID: 802043
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2026-12-29
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 802043
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-11
+  - Data numero PAP: 2026-12-14
+  - Ora numero PAP: 09:28:49
+  - Data numero RPAP: 2026-12-14
+  - Ora numero RPAP: 09:28:34
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 260
+  - Numero RPAP: 261
+  - Responsabile: SARLI MARGHERITA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/802043/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/802043)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/802043/6b1fa8bb6f7d066bf1a33335/Del.n.260_C.C.N..L._autorizzazione_sottoscrizione_contratto_collettivo.pdf)
+- 2026-12-14 - Affidamento diretto ai sensi dell'art. 50, comma 1, lettera b) del D.Lgs.n. 36 del 31/03/2023 alla ditta Ecoitalia di Stefano Dabbene per servizio di prelievo, trasporto e smaltimento rifiuti speciali, cartucce da stampa esauste, per 3 anni.
+  - Atto: 260/2026
+  - ID: 802041
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2026-12-29
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 802041
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-11
+  - Data numero PAP: 2026-12-14
+  - Ora numero PAP: 09:27:53
+  - Data numero RPAP: 2026-12-14
+  - Ora numero RPAP: 09:27:34
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 259
+  - Numero RPAP: 260
+  - Responsabile: LAURINO ROBERTA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/802041/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/802041)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/802041/6b1fa881cad26476c2ecfa73/Del.n.259_Affidamento__ditta_Ecoitalia_smaltimento_rifiuti_speciali.pdf)
 - 2026-12-09 - Affidamento servizio di realizzazione della seconda edizione della installazione artistica illuminotecnica "Il respiro della luce" a Castelmezzazno durante il periodo natalizio (13.12.2026 - 10.01.2027). Onirica S.r.l. - Potenza (PZ)
   - Atto: 259/2026
   - ID: 799164
