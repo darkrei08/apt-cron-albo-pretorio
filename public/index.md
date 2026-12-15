@@ -1,5 +1,30 @@
 # APT Basilicata public notices index
 
+- 2026-12-15 - Costituzione del Fondo Welfare Aziendale triennio 2027-2029.
+  - Atto: 264/2026
+  - ID: 803071
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2026-12-30
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 803071
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-15
+  - Data numero PAP: 2026-12-15
+  - Ora numero PAP: 11:56:32
+  - Data numero RPAP: 2026-12-15
+  - Ora numero RPAP: 11:56:15
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 263
+  - Numero RPAP: 264
+  - Responsabile: SARLI MARGHERITA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/803071/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/803071)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/803071/6b211cda092f5316363ab658/Del.n.263_Costituzione_Fondo_Welfare_2027-2029.pdf)
 - 2026-12-14 - Progetto P.A.R.T.I. Basilicata 2025-2026- [Azione 1.3 Realizzazione e/o affiancamento a iniziative ed eventi di rilievo nazionale e internazionale] - D.G.R. 423/2025 - Contributi valorizzazione Basilicata Turistica - 11ª Concessione - sostegno ad iniziative ed eventi finalizzati alla valorizzazione della Basilicata Turistica
   - Atto: 263/2026
   - ID: 802241
