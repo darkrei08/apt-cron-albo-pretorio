@@ -1,0 +1,57 @@
+name: PR-Agent review
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request number to review
+        required: true
+        type: string
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: pr-agent-${{ github.event.pull_request.number || inputs.pr_number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.sender.type != 'Bot')
+    runs-on: [self-hosted, pr-agent]
+    steps:
+      - name: Run PR-Agent
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPENAI_KEY: ${{ secrets.PR_AGENT_API_KEY }}
+          PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
+          pr_number="$PR_NUMBER"
+          docker run --rm --network host \
+            -e GITHUB_TOKEN \
+            -e GITHUB__USER_TOKEN="$GITHUB_TOKEN" \
+            -e OPENAI_KEY \
+            -e OPENAI__KEY="$OPENAI_KEY" \
+            -e OPENAI.KEY="$OPENAI_KEY" \
+            -e OPENAI__API_BASE=http://127.0.0.1:8317/v1 \
+            -e OPENAI_API_BASE=http://127.0.0.1:8317/v1 \
+            -e OPENAI.API_BASE=http://127.0.0.1:8317/v1 \
+            -e CONFIG__MODEL=openai/deepseek-v4.1-flash \
+            -e CONFIG__MODEL_WEAK=openai/deepseek-v4.1-flash \
+            -e CONFIG__FALLBACK_MODELS='[]' \
+            -e CONFIG__CUSTOM_MODEL_MAX_TOKENS=128000 \
+            -e CONFIG__MAX_MODEL_TOKENS=128000 \
+            -e CONFIG__MAX_OUTPUT_TOKENS=8192 \
+            -e PR_REVIEWER__REQUIRE_MERGE_RECOMMENDATION=true \
+            -e PR_REVIEWER__REQUIRE_RISK_ASSESSMENT=true \
+            -e PR_REVIEWER__PUBLISH_MERGE_RECOMMENDATION_STATUS=true \
+            -e GITHUB_ACTION_CONFIG__AUTO_REVIEW=true \
+            -e CONFIG__LOG_LEVEL=INFO \
+            pragent/pr-agent@sha256:efc0620032694a336ab3d66720fed59507f5098c0a403244e200b1d976538007 \
+            --pr_url="https://github.com/darkrei08/apt-cron-albo-pretorio/pull/$pr_number" review
