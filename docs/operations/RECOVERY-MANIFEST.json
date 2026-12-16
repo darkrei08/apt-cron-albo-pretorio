@@ -1,0 +1,356 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-16T15:40:00Z",
+  "mission": "emergency repository consolidation and disaster recovery",
+  "repository": {
+    "remote": "https://github.com/darkrei08/apt-cron-albo-pretorio.git",
+    "visibility": "public",
+    "integration_branch": "dev",
+    "release_branch": "main",
+    "dev_sha": "306bfe6acc4cac3b2b0a0f82d21076bb8bada600",
+    "main_sha": "64c7aedcc3161a7f53f006a9b55e9f67354ba667",
+    "release_gate": {
+      "status": "HOLD",
+      "go": false,
+      "parts_3_5": "BLOCKED"
+    }
+  },
+  "consolidation": {
+    "branch": "prestaged/dev-20261216-151526",
+    "base": "origin/dev",
+    "contains": [
+      "docs/operations/MIGRATION-HANDOFF.md",
+      "docs/operations/RECOVERY-MANIFEST.json"
+    ],
+    "merged_to_dev": false,
+    "reason_not_merged": "documentation-only addition; awaiting explicit merge authorization"
+  },
+  "recovery_refs": [
+    {
+      "ref": "refs/heads/prestaged/recovery/reflog-anchor-20261216-151526",
+      "sha": "0da73efb7366301f059d7a43edbfd6d172ee1801",
+      "content": "synthetic anchor; parents are every commit reachable only from reflogs or dangling at audit time"
+    },
+    {
+      "ref": "refs/heads/prestaged/recovery/main-wip-20261216-151526",
+      "sha": "f8cb971adcab64352d8506faa168fd7023a0c4e4",
+      "content": "uncommitted main-worktree state on main@58a4622"
+    },
+    {
+      "ref": "refs/heads/prestaged/snapshot/cron-albo-pretorio--20261216-154500",
+      "sha": "ce100487f42838c3eb2d5148b7cb17bcebfdaaf5",
+      "content": "earlier preservation snapshot"
+    },
+    {
+      "ref": "refs/heads/prestaged/untracked/cron-albo-pretorio--20261216-154500",
+      "sha": "5dc59cebdaa4fe6cb4ac19ca6dc150d08596e8a8",
+      "content": "untracked files captured earlier"
+    },
+    {
+      "ref": "refs/heads/prestaged/stash/cron-albo-pretorio--0-20261216-154500",
+      "sha": "2253a63f1d0b596b372c7145f1ad91d7ec9976f6",
+      "content": "stash@{0}: ADR 0017/0018 repair before branch correction"
+    },
+    {
+      "ref": "refs/heads/prestaged/stash/cron-albo-pretorio--1-20261216-154500",
+      "sha": "9a01863eee0e95b863f8c8b13606c97143ffda1f",
+      "content": "stash@{1}: recovery checkpoint 2026-12-05"
+    },
+    {
+      "ref": "refs/heads/prestaged/worktree/-root-git-personale-apt-cron-albo-pretorio-20261216-163000",
+      "sha": "ff858d2dd78cae57d67b715030647ea219466ad5",
+      "content": "concurrent preservation pass; overlaps main-wip"
+    }
+  ],
+  "preserved_commits": {
+    "count": 25,
+    "anchor_ref": "refs/heads/prestaged/recovery/reflog-anchor-20261216-151526",
+    "commits": [
+      {
+        "sha": "04f14f3fad33bc0750a5e67723a0219fa6b8493b",
+        "subject": "2026-12-12 fix(archive): per-page text+render revision identity, content-proven rotation matching"
+      },
+      {
+        "sha": "0b8b5c154551491afea113022e3a3853860c3fc8",
+        "subject": "2026-12-03 feat(ci): add gated archive backfill workflow"
+      },
+      {
+        "sha": "0c41ee6916aacc7ec1292c2bac6f9d9d2bd8a559",
+        "subject": "2026-11-28 feat(telegram): add spaced act message layout"
+      },
+      {
+        "sha": "109b870215465d400e1c301d8696f52e076bc33e",
+        "subject": "2026-11-28 docs(tooling): record CLI contract and external tooling evidence"
+      },
+      {
+        "sha": "1baf3695b0676e116958d2c0d50ba443bafae312",
+        "subject": "2026-11-27 feat(monitor): add portal change history and alerts"
+      },
+      {
+        "sha": "26c7f0e05e53219bb534fbec97679824a72342c1",
+        "subject": "2026-12-11 docs(readme): add archify architecture diagram"
+      },
+      {
+        "sha": "3f16de3fc94ffebf0957aba50b06b22cd338424d",
+        "subject": "2026-12-12 fix(archive): treat non-PDF revalidation bodies as inconclusive"
+      },
+      {
+        "sha": "3f69bd634a4e82f3f5f432d88c98b332d712dfd3",
+        "subject": "2026-12-03 ci: add self-hosted PR-Agent review workflow"
+      },
+      {
+        "sha": "41b84fef72727cac006a2207d606b7d55363e368",
+        "subject": "2026-11-28 On main: unresolved credential glossary hunk"
+      },
+      {
+        "sha": "4ded59ddcf01ee71bd2a7e1f6c21179beecd4e00",
+        "subject": "2026-12-03 feat(ci): add gated archive backfill workflow"
+      },
+      {
+        "sha": "5c44cc790a2dd63a9c18606c16e01c32d0c8dae8",
+        "subject": "2026-11-28 docs(ci): describe hourly publication workflow"
+      },
+      {
+        "sha": "65c50a1cad8b0ab600703a5436b7509a8c0fd780",
+        "subject": "2026-12-01 chore(repo): initialize agent memory, review gate and knowledge graph"
+      },
+      {
+        "sha": "85aad2d0656cd91ce75a9173b641cad6abfa9b61",
+        "subject": "2026-11-26 feat(telegram): format acts as readable HTML"
+      },
+      {
+        "sha": "98e53ccd22283d11fe197ad5b3a143014be4ca81",
+        "subject": "2026-12-03 feat(ci): add gated archive backfill workflow"
+      },
+      {
+        "sha": "995e20a007253185d62b0106025e79ae42b73898",
+        "subject": "2026-12-03 feat(ci): add gated archive backfill workflow"
+      },
+      {
+        "sha": "9fedf7b83cdf3253a812293e4512ffb019e4df22",
+        "subject": "2026-11-27 fix(telegram): retry rate-limited API calls"
+      },
+      {
+        "sha": "a7c73afd142daa877cba4517960792002bb28373",
+        "subject": "2026-11-28 feat(automation): verify local n8n file automation"
+      },
+      {
+        "sha": "ac999a12628e217d941343a23aaed6d0a9d33031",
+        "subject": "2026-12-03 feat(ci): add gated archive backfill workflow"
+      },
+      {
+        "sha": "b90a40402ae14aac787dc2058d42be770375706d",
+        "subject": "2000-01-01 pi-extensible-workflows runtime snapshot"
+      },
+      {
+        "sha": "beb6c65c1267ba11f6cfc21486958dc7c1184334",
+        "subject": "2026-11-27 docs(odd): record documentation delivery slice"
+      },
+      {
+        "sha": "d6e5f66302242641130fb1faeb1b083ac16d682f",
+        "subject": "2026-12-12 feat(archive): immutable revision folders for confirmed source revisions"
+      },
+      {
+        "sha": "e290d9f5fc0e8de3f9106772784b420e703d7c88",
+        "subject": "2026-12-06 docs(archive): add operator runbook"
+      },
+      {
+        "sha": "ef37e08120bb9ac41f93bdc25780e0f6bb289d5c",
+        "subject": "2026-11-27 docs(wiki): restructure README and operational guides"
+      },
+      {
+        "sha": "f4bbfd57ba4b6eb9563ae39323c4b6b39719d0c4",
+        "subject": "2026-12-03 feat(telegram): persist delivery message IDs"
+      },
+      {
+        "sha": "fb4e750732dfe1a3324de9a7cd8b2056ae3abec0",
+        "subject": "2026-12-01 On main: pre-rebase cron scaffold"
+      }
+    ]
+  },
+  "local_refs_already_remote": [
+    {
+      "branch": "docs/archify-readme",
+      "sha": "9250d6d63b33a6cf93ced92a5ffc32c025414bd7",
+      "contained_in": "origin/dev"
+    },
+    {
+      "branch": "pi-extensible-workflows/6269fb3d-1bee-4f65-aa5b-40ca1516b682/bfa9507b59a2d5d2",
+      "sha": "4de5ba4",
+      "contained_in": "origin/dev"
+    },
+    {
+      "branch": "worktree/emergency",
+      "sha": "58a4622128d0feba60f83a3bc57614a6b92daed1",
+      "contained_in": "origin/main (old main, superseded)"
+    }
+  ],
+  "worktrees": [
+    {
+      "path": "/root/git/personale/apt/cron-albo-pretorio",
+      "branch": "main",
+      "head": "58a4622128d0feba60f83a3bc57614a6b92daed1",
+      "state": "dirty, preserved in prestaged/recovery/main-wip-20261216-151526"
+    },
+    {
+      "path": "/root/.herdr/worktrees/cron-albo-pretorio/dev",
+      "branch": "dev",
+      "head": "306bfe6acc4cac3b2b0a0f82d21076bb8bada600",
+      "state": "clean"
+    },
+    {
+      "path": "/root/.herdr/worktrees/cron-albo-pretorio/docs-archify-readme",
+      "branch": "docs/archify-readme",
+      "head": "9250d6d63b33a6cf93ced92a5ffc32c025414bd7",
+      "state": "clean, merged"
+    },
+    {
+      "path": "/tmp/pr40-fix",
+      "branch": "chore/pr-agent-review",
+      "head": "4b64095",
+      "state": "directory removed, entry prunable, branch pushed"
+    }
+  ],
+  "stashes": [
+    {
+      "index": 0,
+      "sha": "2253a63f1d0b596b372c7145f1ad91d7ec9976f6",
+      "remote_copy": "prestaged/stash/cron-albo-pretorio--0-20261216-154500"
+    },
+    {
+      "index": 1,
+      "sha": "9a01863eee0e95b863f8c8b13606c97143ffda1f",
+      "remote_copy": "prestaged/stash/cron-albo-pretorio--1-20261216-154500"
+    }
+  ],
+  "non_git_data": {
+    "archive_registry": {
+      "source": "/var/lib/docker/volumes/dev_archive_state/_data/archive-registry.json",
+      "size_bytes": 1471011,
+      "notices": 761,
+      "contains_secrets": false,
+      "local_snapshot_dir": "/root/backups/cron-albo-pretorio-20261216-151526",
+      "remote_snapshot": "dropbox_archive:/Ced/Albo_Pretorio/_recovery/archive-registry-20261216-151526.json.gz",
+      "gzip_size_bytes": 232323,
+      "gzip_sha256": "77c6da712b965af2954691f17fb53cf890d3677fe80cb81e6587f398c93a4795",
+      "verification": "rclone hashsum sha256 --download returned the same digest; remote size matches"
+    },
+    "credentials": {
+      "file": ".env.archive",
+      "size_bytes": 4114,
+      "mode": "0600",
+      "in_git": false,
+      "preserved_remotely": false,
+      "note": "rclone Dropbox/Drive tokens and Infisical Universal Auth; re-issue on the new host, transfer out of band"
+    },
+    "engram_local_chunk": {
+      "file": ".engram/chunks/69808107.jsonl.gz",
+      "size_bytes": 213,
+      "preserved_remotely": false,
+      "note": "git-ignored, 2026-12-10; regenerable cache, not authoritative"
+    },
+    "archived_documents": {
+      "destinations": [
+        "dropbox_archive:/Ced/Albo_Pretorio/{2024,2025,2026}",
+        "drive_archive:Ced/Albo_Pretorio/{2024,2025,2026}"
+      ],
+      "off_host": true,
+      "verification": "rclone lsf listing confirmed Albo_Pretorio/ on both remotes (read-only)"
+    }
+  },
+  "verification": {
+    "py_compile": {
+      "result": "PASS",
+      "files": [
+        "apt_cron.py",
+        "private_archive.py",
+        "publication_state.py",
+        "tools/convert.py",
+        "tests/test_apt_cron.py"
+      ]
+    },
+    "local_unit_tests": {
+      "result": "PENDING",
+      "command": "python3 -m unittest discover -s tests -v",
+      "python": "3.13.5"
+    },
+    "github_actions": {
+      "CI": "PASS",
+      "Quality": "PASS",
+      "sha": "651b550",
+      "date": "2026-12-13T11:36:30Z",
+      "note": "no run recorded on merge commit 306bfe6"
+    },
+    "release_gate": "HOLD / go=false / parts 3-5 BLOCKED (unchanged)",
+    "secret_scan": "PASS by inspection; no credential value added",
+    "not_run": [
+      "Dockerfile.archive build",
+      "docker compose --profile private-archive config",
+      "new Actions dispatch",
+      "fresh-clone reproduction on a second host"
+    ]
+  },
+  "known_defects": [
+    {
+      "id": "CUT-13",
+      "summary": "37 verified acts flipped to conflict, 38 pending/archive_errors, existing object differs for README.pdf",
+      "status": "open",
+      "hypothesis": "remote README.pdf predates the deterministic-PDF fix (SOURCE_DATE_EPOCH=0/_deterministic_pdf) so regenerated bytes differ and the pre-write check refuses to overwrite"
+    },
+    {
+      "id": "watchdog",
+      "summary": "cron-watchdog fails at Check last successful publication",
+      "status": "open",
+      "evidence": "run 49794681990"
+    },
+    {
+      "id": "gga-alias",
+      "summary": "reviewer-model resolves to an unavailable cliproxyapi model; pre-commit fails",
+      "status": "open",
+      "workaround": "git-ignored .gga with PROVIDER=kilo:cliproxyapi/deepseek/deepseek-v4.1-flash"
+    },
+    {
+      "id": "readme-duplicate",
+      "summary": "architecture paragraph duplicated in README.md on origin/dev",
+      "status": "open",
+      "severity": "cosmetic"
+    }
+  ],
+  "open_work": {
+    "wayfinder_maps": [
+      50,
+      24
+    ],
+    "open_issues": [
+      41,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      63,
+      24
+    ],
+    "open_pull_requests": [
+      {
+        "number": 42,
+        "branch": "fix/report-dry-run-message",
+        "base": "main"
+      },
+      {
+        "number": 40,
+        "branch": "chore/pr-agent-review",
+        "base": "dev"
+      }
+    ],
+    "closed_or_merged_this_session": []
+  },
+  "next_action": "Diagnose the CUT-13 README.pdf conflict path (_upload_missing/_existing_matches) on a branch from dev, then let one hourly pass clear the 38 pending acts."
+}
