@@ -44,13 +44,21 @@ deleted, no reset, clean, force push or history rewrite was performed.
 ### Local branches that need no recovery ref
 
 All three are already reachable from a remote ref, so their objects are
-already on GitHub:
+already on GitHub. The branch labels themselves were not pushed, which is
+harmless: the commits they point at are ancestors of `origin/dev` and
+`origin/main`.
 
 | Local branch | Tip | Contained in |
 | --- | --- | --- |
 | `docs/archify-readme` | `9250d6d` | `origin/dev` (diagram and README paragraph are merged) |
 | `pi-extensible-workflows/6269fb3d-…/bfa9507b59a2d5d2` | `4de5ba4` | `origin/dev` (PR #46 chain) |
 | `worktree/emergency` | `58a4622` | `origin/main` (old main), superseded |
+
+Full reconciliation of every local ref against `refs/heads/<branch>` on the
+remote found no local-only commits. `main` and the four
+`feat/telegram-message-id-ledger*` refs are simply behind their remote
+counterparts (verified with `merge-base --is-ancestor`). Details in
+`RECOVERY-MANIFEST.json` under `local_branches`.
 
 ### Worktrees
 
@@ -59,7 +67,7 @@ already on GitHub:
 | `/root/git/personale/apt/cron-albo-pretorio` | `main` @ `58a4622` (behind `origin/main` by 31) | dirty, captured as `prestaged/recovery/main-wip-20261216-151526` |
 | `/root/.herdr/worktrees/cron-albo-pretorio/dev` | `dev` @ `306bfe6` | clean, 0/0 against `origin/dev` |
 | `/root/.herdr/worktrees/cron-albo-pretorio/docs-archify-readme` | `docs/archify-readme` @ `9250d6d` | clean, merged |
-| `/root/.herdr/worktrees/cron-albo-pretorio/worktree-emergency` | consolidation worktree for this session | n/a |
+| `/root/.herdr/worktrees/cron-albo-pretorio/worktree-emergency` | `prestaged/dev-20261216-151526` | consolidation worktree for this session, clean |
 | `/tmp/pr40-fix` | `chore/pr-agent-review` @ `4b64095` | directory removed; entry is prunable; branch is pushed as `origin/chore/pr-agent-review` |
 
 ## Non-Git project data
@@ -112,42 +120,25 @@ Engram cache from the committed chunks.
 | Gate | Result | Evidence |
 | --- | --- | --- |
 | `py_compile` (apt_cron, private_archive, publication_state, tools/convert, tests/test_apt_cron) | PASS | local Python 3.13.5, `portal_monitor.py` no longer exists on `dev` |
-| `python3 -m unittest discover -s tests -v` | see `RECOVERY-MANIFEST.json` (`verification.local_unit_tests`) | run on a clean `dev` checkout; docling OCR tests dominate the runtime |
+| `python3 -m unittest discover -s tests -v` | PASS — 267 tests, `OK`, 1 245 s | clean `dev` checkout at `306bfe6`; the docling OCR tests dominate the runtime, no failures and no errors |
 | GitHub Actions `CI` + `Quality` | PASS on `651b550` (PR #67 tip) | runs on `feat/dropbox-remote-state`, 2026-12-13T11:36:30Z; no run is recorded on the merge commit `306bfe6` itself |
+| GitHub Actions `archive-image` | PASS | PR #68 check: `docker compose --profile private-archive config --quiet`, `Dockerfile.archive` build, entrypoint rejecting partial Infisical config (run 49845933593) |
 | Release gate (`docs/validation/release-gate.json`) | HOLD, `go: false`, parts 3-5 BLOCKED | unchanged; not altered by this consolidation |
-| Secret scan | PASS by inspection: no credential value added; `.env.archive` stays ignored | `git status --ignored` reviewed |
+| Secret scan | PASS by inspection | pushed diffs grepped for credential patterns; `.env.archive` stays ignored |
 
-Explicitly NOT RUN on this host: Docker image build (`Dockerfile.archive`), the
-Compose `--profile private-archive config` check, and any new GitHub Actions
-dispatch. The prior CI runs cover them for the same tree.
+Explicitly NOT RUN on this host: a new GitHub Actions dispatch of the publish
+or backfill workflows, a real Dropbox/Drive upload of a new act from a clean
+host, and a fresh-clone reproduction on a second machine. The prior CI runs
+cover the same tree.
 
-## Known defects and blockers (not fixed here)
+## Tracked known defects
 
-1. **CUT-13 archive idempotency regression.** After the first full pass
-   (`notices=754, pending=38, staged=0, archive_errors=38, source_changed=0`),
-   37 acts that were `verified` on both destinations flipped to `conflict`
-   with `existing object differs for README.pdf`. The registry now reports
-   these per destination. The hourly pass retries the same 38 acts and gets
-   the same result until the code changes.
-   Working hypothesis, not yet confirmed in code: the remote `README.pdf`
-   objects were written before the deterministic-PDF fix
-   (`SOURCE_DATE_EPOCH=0` + `_deterministic_pdf`, `.ai/changelog.md`
-   2026-12-12), so the sheet regenerated today has different bytes and the
-   `_upload_missing` pre-write check refuses to overwrite. The read-only
-   diagnosis of `_upload_missing` and `_existing_matches` is the next action.
-2. **Publication watchdog failing.** Workflow run `49794681990` (and the
-   preceding daily runs) fail at step "Check last successful publication"
-   (`cron-watchdog.yml` / `check_freshness.py`) while `Publish acts and
-   reports` still succeeds hourly on `main`.
-3. **GGA reviewer alias is broken on this host.** `reviewer-model` resolves to
-   `cliproxyapi/gpt-6-sol:high`, which the local gateway does not expose; the
-   fallback chain ends on a ChatGPT-backed model whose quota is exhausted, so
-   every `pre-commit` hook fails with a provider error. This session worked
-   around it with a git-ignored `.gga` override
-   (`PROVIDER="kilo:cliproxyapi/deepseek/deepseek-v4.1-flash"`). Do not commit
-   that file; fix the alias on the new host instead.
-4. **Duplicate architecture paragraph in `README.md`.** The diagram paragraph
-   appears twice around lines 11 and 17 on `origin/dev` (merge artefact).
+Filed as GitHub issues, which are the only source of truth for them:
+
+- [#69](https://github.com/darkrei08/apt-cron-albo-pretorio/issues/69) — 37 verified acts flip to `conflict` because the regenerated `README.pdf` differs from the remote object; 38 acts pending.
+- [#70](https://github.com/darkrei08/apt-cron-albo-pretorio/issues/70) — `cron-watchdog` fails at "Check last successful publication".
+- [#71](https://github.com/darkrei08/apt-cron-albo-pretorio/issues/71) — `reviewer-model` resolves to a model the local gateway does not expose, so `pre-commit` fails.
+- [#72](https://github.com/darkrei08/apt-cron-albo-pretorio/issues/72) — duplicated architecture paragraph in `README.md`.
 
 ## Open work
 
@@ -197,7 +188,6 @@ grep -n "_upload_missing\|_existing_matches\|existing object differs" private_ar
 
 ## Next recommended action
 
-Diagnose and fix the CUT-13 `README.pdf` conflict regression on a branch from
-`dev`, then let one hourly pass clear the 38 pending acts. Until that lands,
-every further archive pass reproduces the same 37 conflicts and the private
-archive emits no new verified acts.
+Take the first open issue that is not blocked: [#69](https://github.com/darkrei08/apt-cron-albo-pretorio/issues/69)
+for the archive conflict regression. Until it lands, every archive pass
+reproduces the same 37 conflicts and no new act becomes verified.
