@@ -1,7 +1,7 @@
 {
   "status": "HOLD",
   "go": false,
-  "version": "[INSERT VERSIONE]",
+  "version": "1.0.0",
   "parts": {
     "1": "PASS",
     "2": "PASS",
@@ -12,13 +12,14 @@
   "evidence": {
     "1": "docs/validation/production-rollout-2026-11-26.md",
     "2": "https://github.com/darkrei08/apt-cron-albo-pretorio/actions/runs/46002667539",
-    "3": "current HTML private validation not rerun",
-    "4": "rotated protected credentials and manual production run not evidenced",
+    "3": "current live validation not rerun",
+    "4": "rotated protected credentials and observed manual production run not evidenced",
     "5": "rollback rehearsal not evidenced"
   },
   "notes": [
     "Do not set go to true until all five parts are PASS.",
-    "Do not replace [INSERT VERSIONE] until the operator chooses a version.",
+    "Version 1.0.0 was chosen by the operator; release remains blocked until parts 3-5 PASS.",
+    "Missing: current live validation, observed manual production run and rollback rehearsal.",
     "This file records status only; it does not create a tag or GitHub release."
   ]
 }
