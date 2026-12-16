@@ -16,6 +16,7 @@ Machine-readable companion: `docs/operations/RECOVERY-MANIFEST.json`.
 | Release branch | `main` (not modified by this consolidation) |
 | `origin/dev` baseline | `306bfe6acc4cac3b2b0a0f82d21076bb8bada600` (merge of PR #67) |
 | `origin/main` | `64c7aedcc3161a7f53f006a9b55e9f67354ba667` |
+| `dev` after this consolidation | `626a25e4ed6307c0a00e1a0f7f852a4ab6d33041` (merge of PR #68, this document) |
 | Consolidation branch | `prestaged/dev-20261216-151526` (this document's branch) |
 
 `dev` is the integration baseline and was already in sync with `origin/dev`
@@ -163,7 +164,8 @@ criteria were newly satisfied.
 git clone https://github.com/darkrei08/apt-cron-albo-pretorio.git
 cd apt-cron-albo-pretorio
 git switch dev
-git log -1 --format=%H          # expect 306bfe6acc4cac3b2b0a0f82d21076bb8bada600
+git log -1 --format=%H          # merge of PR #68 is 626a25e4ed6307c0a00e1a0f7f852a4ab6d33041
+                                # a later doc-only merge may sit above it; the tree is what matters
 
 python3 -m venv .venv
 . .venv/bin/activate
