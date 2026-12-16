@@ -1,5 +1,55 @@
 # APT Basilicata public notices index
 
+- 2026-12-15 - Affidamento servizio di stampa di materiale promozionale per l'APT Basilicata per dodici (12) mesi. Tecnostampa S.r.l. - Marsicovetere (PZ) 
+  - Atto: 266/2026
+  - ID: 803767
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2026-12-30
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 803767
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-15
+  - Data numero PAP: 2026-12-15
+  - Ora numero PAP: 05:59:51
+  - Data numero RPAP: 2026-12-15
+  - Ora numero RPAP: 05:59:29
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 265
+  - Numero RPAP: 266
+  - Responsabile: LOTITO MARIA TERESA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/803767/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/803767)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/803767/6b2172014e3c58583c041473/Del.n.265_Affidamento_servizio_di_stampa_materiale_prom.le.pdf)
+- 2026-12-15 - Piano Welfare Integrativo. Individuazione delle risorse utilizzabili per l'anno 2027 e della quota individuale per dipendente di cui all'art. 3 del Regolamento del Piano Welfare Aziendale approvato con delibera APT n. 150 del 30/07/2024.
+  - Atto: 265/2026
+  - ID: 803764
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2026-12-30
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 803764
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-15
+  - Data numero PAP: 2026-12-15
+  - Ora numero PAP: 05:39:22
+  - Data numero RPAP: 2026-12-15
+  - Ora numero RPAP: 05:39:07
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 264
+  - Numero RPAP: 265
+  - Responsabile: SARLI MARGHERITA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/803764/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/803764)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/803764/6b216d348714da53df77b680/Del.n.264_Piano_welfare_integrativo__individuazione_risorse.pdf)
 - 2026-12-15 - Costituzione del Fondo Welfare Aziendale triennio 2027-2029.
   - Atto: 264/2026
   - ID: 803071
