@@ -47,6 +47,13 @@ class StatusMessageTest(unittest.TestCase):
 
         self.assertIn("3 notice(s) had errors", message)
 
+    def test_dry_run_says_that_candidate_acts_were_not_sent(self):
+        message = github_status.build_message({**stats(published=2), "dry_run": True})
+
+        self.assertIn("Dry run", message)
+        self.assertIn("2", message)
+        self.assertIn("not sent", message)
+
 
 class NotifyTest(unittest.TestCase):
     def test_comments_on_the_existing_status_issue(self):

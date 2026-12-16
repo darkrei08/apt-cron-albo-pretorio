@@ -20,7 +20,12 @@ USER_AGENT = "apt-cron-albo-pretorio"
 
 def build_message(stats, run_url="", timestamp=""):
     report = hourly_report.build_stats_report(stats, timestamp=timestamp or None)
-    lines = [report["message"]]
+    if report["counts"]["dry_run"]:
+        count = report["counts"]["published"]
+        message = f"Dry run: {count} act(s) eligible for publication; not sent."
+    else:
+        message = report["message"]
+    lines = [message]
     if run_url:
         lines.append(f"Run: {run_url}")
     if timestamp:
