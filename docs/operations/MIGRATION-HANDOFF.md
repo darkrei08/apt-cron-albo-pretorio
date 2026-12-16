@@ -20,7 +20,9 @@ Machine-readable companion: `docs/operations/RECOVERY-MANIFEST.json`.
 
 `dev` is the integration baseline and was already in sync with `origin/dev`
 (0 ahead, 0 behind) when this audit ran. No change was made to `dev`, `main`,
-the release gate, or any release artefact.
+the release gate, or any release artefact during the audit. This document itself
+was later merged into `dev` through PR #68; the SHA above is the `dev` tip at
+audit time, not after that merge.
 
 ## Preserved Git state
 
