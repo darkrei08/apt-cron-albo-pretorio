@@ -4,6 +4,30 @@
 > changelog: capture *why* and *what to know next time*, not every commit.
 > `aimem save "<title>" "<body>"` appends here.
 
+## 2026-12-16 — Emergency consolidation and migration handoff
+
+The development host is being replaced, so this session preserved state instead
+of building features. Every unpushed ref now has a remote copy: a synthetic
+anchor (`prestaged/recovery/reflog-anchor-20261216-151526`, 25 parents) carries
+the commits that were reachable only from reflogs or dangling, and
+`prestaged/recovery/main-wip-20261216-151526` carries the uncommitted main
+worktree. Both stashes were already mirrored as `prestaged/stash/*` refs and
+still exist locally.
+
+The private archive registry turned out to be the one durable artefact with no
+off-host copy: `dev-archive-runner-1` does not set `APT_ARCHIVE_STATE_BACKEND`,
+so the default `local` backend keeps 761 notices in the `dev_archive_state`
+Docker volume only. A gzip snapshot was uploaded to
+`dropbox_archive:/Ced/Albo_Pretorio/_recovery/` and the remote digest was read
+back with `rclone hashsum sha256 --download`.
+
+`dev` was already in sync with `origin/dev` (`306bfe6`), CI and Quality are green
+on `651b550`, and nothing was merged, closed or reset. `docs/operations/` now
+holds `MIGRATION-HANDOFF.md` and `RECOVERY-MANIFEST.json`. The open blocker is
+unchanged: 37 acts flipped from verified to conflict with "existing object
+differs for README.pdf", which the deterministic-PDF fix does not retroactively
+reconcile on the remote copies.
+
 ## 2026-12-12 — Deterministic converted PDF bytes (green GitHub CI)
 
 CI on ef63b45 still failed 3 archive tests: `test_digest_path...`,
