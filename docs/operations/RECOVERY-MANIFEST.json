@@ -18,12 +18,14 @@
   "consolidation": {
     "branch": "prestaged/dev-20261216-151526",
     "base": "origin/dev",
+    "pull_request": 68,
+    "base_sha": "306bfe6acc4cac3b2b0a0f82d21076bb8bada600",
     "contains": [
       "docs/operations/MIGRATION-HANDOFF.md",
-      "docs/operations/RECOVERY-MANIFEST.json"
+      "docs/operations/RECOVERY-MANIFEST.json",
+      ".ai/changelog.md"
     ],
-    "merged_to_dev": false,
-    "reason_not_merged": "documentation-only addition; awaiting explicit merge authorization"
+    "merge_policy": "documentation-only; merged into dev through PR #68 after CI and Quality passed"
   },
   "recovery_refs": [
     {
@@ -305,24 +307,6 @@
       "run": 49845933593
     }
   },
-  "known_defects": [
-    {
-      "issue": 69,
-      "gist": "37 verified acts flip to conflict; regenerated README.pdf differs from the remote object"
-    },
-    {
-      "issue": 70,
-      "gist": "cron-watchdog fails at Check last successful publication"
-    },
-    {
-      "issue": 71,
-      "gist": "reviewer-model resolves to a model the local gateway does not expose"
-    },
-    {
-      "issue": 72,
-      "gist": "duplicated architecture paragraph in README.md"
-    }
-  ],
   "open_work": {
     "wayfinder_maps": [
       50,
@@ -356,10 +340,7 @@
       }
     ],
     "closed_or_merged_this_session": [],
-    "note": "snapshot at 2026-12-16; GitHub is authoritative"
-  },
-  "next_action": {
-    "tracked_in": 69
+    "note": "snapshot at 2026-12-16 plus issues #69-#72 filed by this audit; GitHub is authoritative"
   },
   "local_branches": {
     "audit_method": "git ls-remote origin refs/heads/<branch> compared with git rev-parse for every local ref, plus merge-base --is-ancestor for every divergence",
@@ -389,6 +370,24 @@
       "feat/telegram-message-id-ledger-publisher"
     ]
   },
-  "known_defects_source": "GitHub issues; this manifest only points at them",
-  "next_action_note": "issue numbers are the tracker; see the handoff for resume commands"
+  "known_defects_note": "issues #69-#72 are the tracker; this manifest only points at them",
+  "tracked_defects": [
+    {
+      "issue": 69,
+      "gist": "37 verified acts flip to conflict; regenerated README.pdf differs from the remote object"
+    },
+    {
+      "issue": 70,
+      "gist": "cron-watchdog fails at Check last successful publication"
+    },
+    {
+      "issue": 71,
+      "gist": "reviewer-model resolves to a model the local gateway does not expose"
+    },
+    {
+      "issue": 72,
+      "gist": "duplicated architecture paragraph in README.md"
+    }
+  ],
+  "first_open_issue": 69
 }
