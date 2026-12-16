@@ -13,7 +13,8 @@
       "status": "HOLD",
       "go": false,
       "parts_3_5": "BLOCKED"
-    }
+    },
+    "dev_sha_after_consolidation": "626a25e4ed6307c0a00e1a0f7f852a4ab6d33041"
   },
   "consolidation": {
     "branch": "prestaged/dev-20261216-151526",
@@ -25,7 +26,9 @@
       "docs/operations/RECOVERY-MANIFEST.json",
       ".ai/changelog.md"
     ],
-    "merge_policy": "documentation-only; merged into dev through PR #68 after CI and Quality passed"
+    "merge_policy": "documentation-only; merged into dev through PR #68 after CI, Quality and archive-image passed",
+    "merge_commit": "626a25e4ed6307c0a00e1a0f7f852a4ab6d33041",
+    "merged_to_dev": true
   },
   "recovery_refs": [
     {
@@ -374,7 +377,7 @@
   "tracked_defects": [
     {
       "issue": 69,
-      "gist": "37 verified acts flip to conflict; regenerated README.pdf differs from the remote object"
+      "gist": "37 verified acts flip to conflict; root cause confirmed in the issue: size-first check in _upload_missing plus a registry digest that hides the retry"
     },
     {
       "issue": 70,
