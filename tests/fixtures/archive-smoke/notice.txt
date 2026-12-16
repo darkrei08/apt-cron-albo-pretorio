@@ -1,2 +1,0 @@
-Private archive local smoke fixture.
-This file contains no production notice or credential.
