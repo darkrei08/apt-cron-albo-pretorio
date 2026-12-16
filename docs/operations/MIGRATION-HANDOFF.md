@@ -115,6 +115,10 @@ committed cache (14 chunks). One local-only chunk
 was **not** preserved. `aimem bootstrap` on the new host rehydrates the local
 Engram cache from the committed chunks.
 
+The changelog entry for this session was written to `.ai/changelog.md` directly.
+`aimem sync` was **not** run: it exports the local Engram database, and this
+repository is public, so a sync must be screened before it is committed.
+
 ## Verification on the `origin/dev` baseline
 
 | Gate | Result | Evidence |
