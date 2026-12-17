@@ -1,5 +1,255 @@
 # APT Basilicata public notices index
 
+- 2026-12-17 - Delibera a contrarre per l'espletamento di una procedura di affidamento, ai sensi dell'art. 50, comma 1 del D.Lgs. N. 36/23 e ss.mm.ii., per l'acquisto della licenza per l'utilizzo del software Piattaforma Acquisti Telematici certificata AGID e relativa assistenza per la durata di tre anni. DIGITALPA srl
+  - Atto: 276/2026
+  - ID: 805131
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-02
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 805131
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-17
+  - Data numero PAP: 2026-12-17
+  - Ora numero PAP: 12:52:02
+  - Data numero RPAP: 2026-12-17
+  - Ora numero RPAP: 12:51:48
+  - Durata pubblicazione: 16
+  - Natura atto: 200152
+  - Numero documento di origine: 275
+  - Numero RPAP: 276
+  - Responsabile: LAURINO ROBERTA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/805131/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/805131)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/805131/6b23ccdd56bb6d0c9f80890a/Del.n.275_Delibera_a_contrarre_procedura_x_Piattaforma_acquisti_telematici_DIGITALPA.pdf)
+- 2026-12-17 - Progetto P.A.R.T.I. Basilicata 2025-2026- [Azione 1.3 Realizzazione e/o affiancamento a iniziative ed eventi di rilievo nazionale e internazionale] - D.G.R. 423/2025 - Contributi valorizzazione Basilicata Turistica - 12ª Concessione - sostegno ad iniziative ed eventi finalizzati alla valorizzazione della Basilicata Turistica
+  - Atto: 275/2026
+  - ID: 805122
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-02
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 805122
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-17
+  - Data numero PAP: 2026-12-17
+  - Ora numero PAP: 12:51:06
+  - Data numero RPAP: 2026-12-17
+  - Ora numero RPAP: 12:50:50
+  - Durata pubblicazione: 16
+  - Natura atto: 200152
+  - Numero documento di origine: 274
+  - Numero RPAP: 275
+  - Responsabile: MANCANIELLO ROSA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/805122/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/805122)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/805122/6b23cca456bb6d0c9f8088a8/Del.n.274_Contributi__-_12__concessione_iniziative_ed_eventi.pdf)
+- 2026-12-17 - Delibera n. 197 del 05.10.2026 Potenziamento informazione e accoglienza turistica - anno 2026 - Liquidazione Comune di Maratea
+  - Atto: 274/2026
+  - ID: 805117
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-02
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 805117
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-17
+  - Data numero PAP: 2026-12-17
+  - Ora numero PAP: 12:49:57
+  - Data numero RPAP: 2026-12-17
+  - Ora numero RPAP: 12:49:43
+  - Durata pubblicazione: 16
+  - Natura atto: 200152
+  - Numero documento di origine: 273
+  - Numero RPAP: 274
+  - Responsabile: LOTITO MARIA TERESA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/805117/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/805117)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/805117/6b23cc60ac5c99307d9b80e6/Del.n.273_Potenziamento_e_accoglienza_anno_2026_Comune_di_Maratea-Liquidazione.pdf)
+- 2026-12-17 - Delibera a contrarre per l'espletamento di una procedura di affidamento, ai sensi dell'art. 50, comma 1 del D.Lgs. N. 36/23 e ss.mm.ii., per il servizio di "Manutenzione, assistenza ed interventi al SIST Anagrafica per il 2027". Euweb Iniziatives S.r.l. - Potenza (PZ)
+  - Atto: 273/2026
+  - ID: 805115
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-02
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 805115
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-16
+  - Data numero PAP: 2026-12-17
+  - Ora numero PAP: 12:48:52
+  - Data numero RPAP: 2026-12-17
+  - Ora numero RPAP: 12:48:34
+  - Durata pubblicazione: 16
+  - Natura atto: 200152
+  - Numero documento di origine: 272
+  - Numero RPAP: 273
+  - Responsabile: VISCEGLIA MATTEO
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/805115/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/805115)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/805115/6b23cc1e325d3b14d6928eac/Del.n.272_Delibera_a_contrarre_x_manutenzione_SIST.pdf)
+- 2026-12-17 - Delibera a contrarre per l'espletamento di una procedura di affidamento, ai sensi dell'art. 50, comma 1 del D.Lgs. N. 36/23 e ss.mm.ii., per il "servizio di supporto specialistico biennale alle attività del RPCT e contestuali attività formative-pratiche riguardanti le principali misure della Sezione Rischi corruttivi e trasparenza".
+  - Atto: 272/2026
+  - ID: 805111
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-02
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 805111
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-16
+  - Data numero PAP: 2026-12-17
+  - Ora numero PAP: 12:47:40
+  - Data numero RPAP: 2026-12-17
+  - Ora numero RPAP: 12:47:23
+  - Durata pubblicazione: 16
+  - Natura atto: 200152
+  - Numero documento di origine: 271
+  - Numero RPAP: 272
+  - Responsabile: VISCEGLIA MATTEO
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/805111/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/805111)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/805111/6b23cbd7325d3b14d6928e09/Del.n.271_Delibera_a_contrarre_x_supporto_Sezione_Rischi_corruttivi.pdf)
+- 2026-12-17 - Delibera a contrarre per l'espletamento di una procedura di affidamento, ai sensi dell'art. 50, comma 1 del D.Lgs. N. 36/23 e ss.mm.ii., per il "servizio di manutenzione in licenza SAAS del software applicativo del Sistema di Protocollo ed Atti Amministrativi, Rilevazione presenze e Portale Istituzionale, assistenza hardware ai terminali rilevazione presenze, servizio di outsourcing paghe per la durata di tre anni. Publisys S.p.A. - Tito (PZ)
+  - Atto: 271/2026
+  - ID: 805104
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-02
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 805104
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-16
+  - Data numero PAP: 2026-12-17
+  - Ora numero PAP: 12:46:29
+  - Data numero RPAP: 2026-12-17
+  - Ora numero RPAP: 12:46:12
+  - Durata pubblicazione: 16
+  - Natura atto: 200152
+  - Numero documento di origine: 270
+  - Numero RPAP: 271
+  - Responsabile: VISCEGLIA MATTEO
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/805104/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/805104)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/805104/6b23cb9056bb6d0c9f8085b2/Del.n.270_Delibera_a_contrarre_x_Publisys.pdf)
+- 2026-12-17 - Affidamento diretto per l'affiancamento al Responsabile della Transizione Digitale ai sensi dell'art. 50, comma 1, lettera b) del D.Lgs. N. 36/2023 alla ditta Transizione Digitale S.r.l. di Milano
+  - Atto: 270/2026
+  - ID: 805099
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-02
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 805099
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-16
+  - Data numero PAP: 2026-12-17
+  - Ora numero PAP: 12:45:21
+  - Data numero RPAP: 2026-12-17
+  - Ora numero RPAP: 12:45:04
+  - Durata pubblicazione: 16
+  - Natura atto: 200152
+  - Numero documento di origine: 269
+  - Numero RPAP: 270
+  - Responsabile: VISCEGLIA MATTEO
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/805099/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/805099)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/805099/6b23cb4b56bb6d0c9f808545/Del.n.269_Affidamento_affiancamento_Transizione_Digitale_.pdf)
+- 2026-12-17 - Affidamento diretto alla Ditta IInformatica srl per l'erogazione dei servizi di manutenzione, assistenza e hosting al SISEM per il biennio 2027-2028.
+  - Atto: 269/2026
+  - ID: 805096
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-02
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 805096
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-16
+  - Data numero PAP: 2026-12-17
+  - Ora numero PAP: 12:44:20
+  - Data numero RPAP: 2026-12-17
+  - Ora numero RPAP: 12:44:01
+  - Durata pubblicazione: 16
+  - Natura atto: 200152
+  - Numero documento di origine: 268
+  - Numero RPAP: 269
+  - Responsabile: VISCEGLIA MATTEO
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/805096/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/805096)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/805096/6b23cb0eac5c99307d9b7e73/Del.n.268_Affidamento_ditta_IInformatica_assit._SISEM.pdf)
+- 2026-12-17 - Affidamento diretto alla Ditta 9Tour s.r.l. di Lecce per la "Manutenzione ordinaria al SIGEST per il biennio 2027-2028".
+  - Atto: 268/2026
+  - ID: 805084
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-02
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 805084
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-16
+  - Data numero PAP: 2026-12-17
+  - Ora numero PAP: 12:43:13
+  - Data numero RPAP: 2026-12-17
+  - Ora numero RPAP: 12:42:56
+  - Durata pubblicazione: 16
+  - Natura atto: 200152
+  - Numero documento di origine: 267
+  - Numero RPAP: 268
+  - Responsabile: VISCEGLIA MATTEO
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/805084/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/805084)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/805084/6b23cacc325d3b14d6928c35/Del.n.267_Affidamento_ditta_9Tour_manutenzione_SIGEST.pdf)
+- 2026-12-17 - Affidamento diretto del servizio di "Assistenza e manutenzione informatica per gli uffici APT di Matera" (12 mesi) alla ditta HSH Informatica & Cultura Srl di Matera.
+  - Atto: 267/2026
+  - ID: 805082
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-02
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 805082
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-16
+  - Data numero PAP: 2026-12-17
+  - Ora numero PAP: 12:42:04
+  - Data numero RPAP: 2026-12-17
+  - Ora numero RPAP: 12:41:46
+  - Durata pubblicazione: 16
+  - Natura atto: 200152
+  - Numero documento di origine: 266
+  - Numero RPAP: 267
+  - Responsabile: VISCEGLIA MATTEO
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/805082/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/805082)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/805082/6b23ca8756bb6d0c9f80840a/Del.n.266_Affidamento_servizio_assistenza_ditta_HSH.pdf)
 - 2026-12-15 - Affidamento servizio di stampa di materiale promozionale per l'APT Basilicata per dodici (12) mesi. Tecnostampa S.r.l. - Marsicovetere (PZ) 
   - Atto: 266/2026
   - ID: 803767
@@ -251,28 +501,3 @@
   - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/797505/dettaglio-pap)
   - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/797505)
   - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/797505/6b126f0a9c31ea6657b70e02/Del.n.256_Approvazione_Accordo_coll._APT_e_Comune_di_Venosa_Venosa_celebra_Orazio_signed.pdf)
-- 2026-12-02 - D.G.R. 423/2025 - "P.A.R.T.I. Basilicata! Piano di Azione per la Ripresa del Turismo in Basilicata" biennio 2025 - 2026 [Azione 1.2 - Piano comunicazione rilancio e media planning] Affidamento servizio di diffusione dello spot "Basilicata Motherland. Patrimonio Vivo" nel periodo natalizio su Netflix.
-  - Atto: 256/2026
-  - ID: 796175
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2026-12-17
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 796175
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-12-01
-  - Data numero PAP: 2026-12-02
-  - Ora numero PAP: 09:31:21
-  - Data numero RPAP: 2026-12-02
-  - Ora numero RPAP: 09:31:03
-  - Durata pubblicazione: 15
-  - Natura atto: 200152
-  - Numero documento di origine: 255
-  - Numero RPAP: 256
-  - Responsabile: LOTITO MARIA TERESA
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/796175/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/796175)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/796175/6b0fd752a9cc975f2c02b35c/Del.n.255_Affidamento_servizio_diffusione_spot_Basilicata_Motherland.pdf)
