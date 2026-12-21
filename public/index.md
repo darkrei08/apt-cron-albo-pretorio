@@ -1,5 +1,105 @@
 # APT Basilicata public notices index
 
+- 2026-12-21 - Delibera a contrarre per l'espletamento di una procedura di affidamento, ai sensi dell'art. 50, comma 1 del D.Lgs. N. 36/23 e ss.mm.ii., per i servizi di realizzazione di una campagna di comunicazione e promozione turistica primavera estate 2027.
+  - Atto: 280/2026
+  - ID: 806833
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-05
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 806833
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-21
+  - Data numero PAP: 2026-12-21
+  - Ora numero PAP: 01:26:26
+  - Data numero RPAP: 2026-12-21
+  - Ora numero RPAP: 01:26:10
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 279
+  - Numero RPAP: 280
+  - Responsabile: LOTITO MARIA TERESA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/806833/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/806833)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/806833/6b291aec409cd01e206ce738/Del.n.279_Affidamento_servizi__x_campagna_prom.le_primavera-estate_2027.pdf)
+- 2026-12-21 - FONDO FOUR SEASONS DGR 925/2023 15ª Liquidazione Contributi Turismo Scolastico, Congressuale, Sportivo e Culturale - anno 2023
+  - Atto: 279/2026
+  - ID: 806817
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-05
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 806817
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-21
+  - Data numero PAP: 2026-12-21
+  - Ora numero PAP: 01:25:27
+  - Data numero RPAP: 2026-12-21
+  - Ora numero RPAP: 01:25:09
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 278
+  - Numero RPAP: 279
+  - Responsabile: BRUNI STEFANIA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/806817/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/806817)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/806817/6b291aafacc20909b5d7839e/Del.n.278_Fondo_Four_Seasons_15__Liquidazione.pdf)
+- 2026-12-21 - Aggiornamento Fondi Integrazione Trattamento di Fine Servizio (TFS) del personale dipendente APT al 31/12/2026 ai sensi dell'art. 2 della legge Regionale 2 settembre 1983, n. 29 - Impegno e Liquidazione
+  - Atto: 278/2026
+  - ID: 806738
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-05
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 806738
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-21
+  - Data numero PAP: 2026-12-21
+  - Ora numero PAP: 01:13:01
+  - Data numero RPAP: 2026-12-21
+  - Ora numero RPAP: 01:12:45
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 277
+  - Numero RPAP: 278
+  - Responsabile: SARLI MARGHERITA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/806738/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/806738)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/806738/6b2917c71af9b655f2905649/Del.n.277_Aggiornamento_Fondi_TFS.pdf)
+- 2026-12-21 - Ciclo della Performance. Approvazione nuovo SMVP dell'APT Basilicata.
+  - Atto: 277/2026
+  - ID: 806535
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-05
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 806535
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-21
+  - Data numero PAP: 2026-12-21
+  - Ora numero PAP: 11:17:14
+  - Data numero RPAP: 2026-12-21
+  - Ora numero RPAP: 11:16:57
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 276
+  - Numero RPAP: 277
+  - Responsabile: SARLI MARGHERITA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/806535/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/806535)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/806535/6b28fca4489ead66956c9ccd/Del.n.276_Ciclo_Performance_-_Approvazione_nuovo_SMVP.pdf)
 - 2026-12-17 - Delibera a contrarre per l'espletamento di una procedura di affidamento, ai sensi dell'art. 50, comma 1 del D.Lgs. N. 36/23 e ss.mm.ii., per l'acquisto della licenza per l'utilizzo del software Piattaforma Acquisti Telematici certificata AGID e relativa assistenza per la durata di tre anni. DIGITALPA srl
   - Atto: 276/2026
   - ID: 805131
@@ -400,78 +500,3 @@
   - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/802043/dettaglio-pap)
   - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/802043)
   - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/802043/6b1fa8bb6f7d066bf1a33335/Del.n.260_C.C.N..L._autorizzazione_sottoscrizione_contratto_collettivo.pdf)
-- 2026-12-14 - Affidamento diretto ai sensi dell'art. 50, comma 1, lettera b) del D.Lgs.n. 36 del 31/03/2023 alla ditta Ecoitalia di Stefano Dabbene per servizio di prelievo, trasporto e smaltimento rifiuti speciali, cartucce da stampa esauste, per 3 anni.
-  - Atto: 260/2026
-  - ID: 802041
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2026-12-29
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 802041
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-12-11
-  - Data numero PAP: 2026-12-14
-  - Ora numero PAP: 09:27:53
-  - Data numero RPAP: 2026-12-14
-  - Ora numero RPAP: 09:27:34
-  - Durata pubblicazione: 15
-  - Natura atto: 200152
-  - Numero documento di origine: 259
-  - Numero RPAP: 260
-  - Responsabile: LAURINO ROBERTA
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/802041/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/802041)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/802041/6b1fa881cad26476c2ecfa73/Del.n.259_Affidamento__ditta_Ecoitalia_smaltimento_rifiuti_speciali.pdf)
-- 2026-12-09 - Affidamento servizio di realizzazione della seconda edizione della installazione artistica illuminotecnica "Il respiro della luce" a Castelmezzazno durante il periodo natalizio (13.12.2026 - 10.01.2027). Onirica S.r.l. - Potenza (PZ)
-  - Atto: 259/2026
-  - ID: 799164
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2026-12-24
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 799164
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-12-09
-  - Data numero PAP: 2026-12-09
-  - Ora numero PAP: 11:44:31
-  - Data numero RPAP: 2026-12-09
-  - Ora numero RPAP: 11:44:08
-  - Durata pubblicazione: 15
-  - Natura atto: 200152
-  - Numero documento di origine: 258
-  - Numero RPAP: 259
-  - Responsabile: MANCANIELLO ROSA
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/799164/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/799164)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/799164/6b1931077c3f6572d9bba919/Del.n.258_Affidamento_servizio_realizzazione_installazione_illuminotecnica.pdf)
-- 2026-12-09 - Qualità dei Servizi 2026. Presa d'atto.
-  - Atto: 258/2026
-  - ID: 799162
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2026-12-24
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 799162
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-12-04
-  - Data numero PAP: 2026-12-09
-  - Ora numero PAP: 11:43:27
-  - Data numero RPAP: 2026-12-09
-  - Ora numero RPAP: 11:43:02
-  - Durata pubblicazione: 15
-  - Natura atto: 200152
-  - Numero documento di origine: 257
-  - Numero RPAP: 258
-  - Responsabile: SARLI MARGHERITA
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/799162/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/799162)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/799162/6b1930c7bec3694981ac8596/Del.n.257_Qualit__dei_servizi_2026.pdf)
