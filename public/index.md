@@ -1,5 +1,80 @@
 # APT Basilicata public notices index
 
+- 2026-12-22 - Affidamento diretto ai sensi dell'art. 50, comma 1, lettera b) del D.Lgs. N. 36 del 31/03/2023 alla ditta Global Service di Gino Telesca per la realizzazione della segnaletica orizzontale negli spazi parcheggio di APT della sede di Potenza
+  - Atto: 283/2026
+  - ID: 807382
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-07
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 807382
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-22
+  - Data numero PAP: 2026-12-22
+  - Ora numero PAP: 03:48:23
+  - Data numero RPAP: 2026-12-22
+  - Ora numero RPAP: 03:48:06
+  - Durata pubblicazione: 16
+  - Natura atto: 200152
+  - Numero documento di origine: 282
+  - Numero RPAP: 283
+  - Responsabile: LAURINO ROBERTA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/807382/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/807382)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/807382/6b2a8db2f5a3381bf25e0c4f/Del.n.282_Affidamento_diretto_realizzazione_segnaletica_parcheggio.pdf)
+- 2026-12-22 - Canone Idrico uffici e locali APT sede di Potenza Acquedotto Lucano S.p.A.
+  - Atto: 282/2026
+  - ID: 807378
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-07
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 807378
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-22
+  - Data numero PAP: 2026-12-22
+  - Ora numero PAP: 03:47:23
+  - Data numero RPAP: 2026-12-22
+  - Ora numero RPAP: 03:47:04
+  - Durata pubblicazione: 16
+  - Natura atto: 200152
+  - Numero documento di origine: 281
+  - Numero RPAP: 282
+  - Responsabile: LAURINO ROBERTA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/807378/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/807378)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/807378/6b2a8d732c5aa242131589fb/Del.n.281_Canone_idrico_uff._APT_di_Potenza.pdf)
+- 2026-12-22 - Spese di ospitalità.
+  - Atto: 281/2026
+  - ID: 807372
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-07
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 807372
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-22
+  - Data numero PAP: 2026-12-22
+  - Ora numero PAP: 03:46:14
+  - Data numero RPAP: 2026-12-22
+  - Ora numero RPAP: 03:39:59
+  - Durata pubblicazione: 16
+  - Natura atto: 200152
+  - Numero documento di origine: 280
+  - Numero RPAP: 281
+  - Responsabile: LAURINO ROBERTA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/807372/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/807372)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/807372/6b2a8d302c5aa24213158999/Del.n.280_Spese_di_ospitalit_.pdf)
 - 2026-12-21 - Delibera a contrarre per l'espletamento di una procedura di affidamento, ai sensi dell'art. 50, comma 1 del D.Lgs. N. 36/23 e ss.mm.ii., per i servizi di realizzazione di una campagna di comunicazione e promozione turistica primavera estate 2027.
   - Atto: 280/2026
   - ID: 806833
@@ -425,78 +500,3 @@
   - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/803071/dettaglio-pap)
   - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/803071)
   - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/803071/6b211cda092f5316363ab658/Del.n.263_Costituzione_Fondo_Welfare_2027-2029.pdf)
-- 2026-12-14 - Progetto P.A.R.T.I. Basilicata 2025-2026- [Azione 1.3 Realizzazione e/o affiancamento a iniziative ed eventi di rilievo nazionale e internazionale] - D.G.R. 423/2025 - Contributi valorizzazione Basilicata Turistica - 11ª Concessione - sostegno ad iniziative ed eventi finalizzati alla valorizzazione della Basilicata Turistica
-  - Atto: 263/2026
-  - ID: 802241
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2026-12-29
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 802241
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-12-14
-  - Data numero PAP: 2026-12-14
-  - Ora numero PAP: 01:40:48
-  - Data numero RPAP: 2026-12-14
-  - Ora numero RPAP: 01:40:33
-  - Durata pubblicazione: 15
-  - Natura atto: 200152
-  - Numero documento di origine: 262
-  - Numero RPAP: 263
-  - Responsabile: MANCANIELLO ROSA
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/802241/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/802241)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/802241/6b1fe3cacad26476c2eddd13/Del.n.262_Contrib._valorizz._Basilicata_Turistica_-_11__Concessione.pdf)
-- 2026-12-14 - Economato sede di Potenza Rimborso spese esercizio finanziario 2026. Capitoli vari-Restituzione fondo 2026.
-  - Atto: 262/2026
-  - ID: 802133
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2026-12-29
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 802133
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-12-14
-  - Data numero PAP: 2026-12-14
-  - Ora numero PAP: 12:16:15
-  - Data numero RPAP: 2026-12-14
-  - Ora numero RPAP: 12:15:55
-  - Durata pubblicazione: 15
-  - Natura atto: 200152
-  - Numero documento di origine: 261
-  - Numero RPAP: 262
-  - Responsabile: LAURINO ROBERTA
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/802133/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/802133)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/802133/6b1fcff5c54c901000acda5c/Del.n.261_Restituzione_Fondo_2026_-_Economato.pdf)
-- 2026-12-14 - C.C.N.L. comparto "Funzioni Locali". Autorizzazione alla sottoscrizione definitiva del Contratto Collettivo Decentrato Integrativo parte normativa ed economica 2026.
-  - Atto: 261/2026
-  - ID: 802043
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2026-12-29
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 802043
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-12-11
-  - Data numero PAP: 2026-12-14
-  - Ora numero PAP: 09:28:49
-  - Data numero RPAP: 2026-12-14
-  - Ora numero RPAP: 09:28:34
-  - Durata pubblicazione: 15
-  - Natura atto: 200152
-  - Numero documento di origine: 260
-  - Numero RPAP: 261
-  - Responsabile: SARLI MARGHERITA
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/802043/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/802043)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/802043/6b1fa8bb6f7d066bf1a33335/Del.n.260_C.C.N..L._autorizzazione_sottoscrizione_contratto_collettivo.pdf)
