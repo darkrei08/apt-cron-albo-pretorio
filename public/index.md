@@ -1,5 +1,30 @@
 # APT Basilicata public notices index
 
+- 2026-12-23 - Partecipazione APT Basilicata alla fiera Borsa Internazionale del Turismo (BIT), in programma a Milano (MI) dal 9 all'11 febbraio 2027. Fiera Milano S.p.A. - Milano (MI)
+  - Atto: 284/2026
+  - ID: 807982
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-07
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 807982
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-23
+  - Data numero PAP: 2026-12-23
+  - Ora numero PAP: 05:30:25
+  - Data numero RPAP: 2026-12-23
+  - Ora numero RPAP: 05:30:09
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 283
+  - Numero RPAP: 284
+  - Responsabile: BRUNI STEFANIA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/807982/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/807982)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/807982/6b2bf71beda8f7670d5efde5/Del.n.283_Partecipazione_APt_alla_BIT_Milano.pdf)
 - 2026-12-22 - Affidamento diretto ai sensi dell'art. 50, comma 1, lettera b) del D.Lgs. N. 36 del 31/03/2023 alla ditta Global Service di Gino Telesca per la realizzazione della segnaletica orizzontale negli spazi parcheggio di APT della sede di Potenza
   - Atto: 283/2026
   - ID: 807382
@@ -475,28 +500,3 @@
   - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/803764/dettaglio-pap)
   - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/803764)
   - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/803764/6b216d348714da53df77b680/Del.n.264_Piano_welfare_integrativo__individuazione_risorse.pdf)
-- 2026-12-15 - Costituzione del Fondo Welfare Aziendale triennio 2027-2029.
-  - Atto: 264/2026
-  - ID: 803071
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2026-12-30
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 803071
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-12-15
-  - Data numero PAP: 2026-12-15
-  - Ora numero PAP: 11:56:32
-  - Data numero RPAP: 2026-12-15
-  - Ora numero RPAP: 11:56:15
-  - Durata pubblicazione: 15
-  - Natura atto: 200152
-  - Numero documento di origine: 263
-  - Numero RPAP: 264
-  - Responsabile: SARLI MARGHERITA
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/803071/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/803071)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/803071/6b211cda092f5316363ab658/Del.n.263_Costituzione_Fondo_Welfare_2027-2029.pdf)
