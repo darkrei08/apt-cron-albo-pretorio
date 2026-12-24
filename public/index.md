@@ -1,5 +1,305 @@
 # APT Basilicata public notices index
 
+- 2026-12-24 - Affidamento servizi di realizzazione di speciali audiovisivi e di comunicazione di fine anno 2026. 
+  - Atto: 296/2026
+  - ID: 808782
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-08
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 808782
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-24
+  - Data numero PAP: 2026-12-24
+  - Ora numero PAP: 01:12:56
+  - Data numero RPAP: 2026-12-24
+  - Ora numero RPAP: 01:12:40
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 295
+  - Numero RPAP: 296
+  - Responsabile: LOTITO MARIA TERESA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/808782/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/808782)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/808782/6b2d0c436094eb113cc21dd9/Del.n.295_Affidamento_servizi_speciali_audiovisivi.pdf)
+- 2026-12-24 - Approvazione schema di avviso per la procedura valutativa di progressione verticale per la copertura di n. 2 posti dall'Area degli Istruttori all'Area dei Funzionari e dell'Elevata Qualificazione (art. 52, comma 1-bis, D.Lgs. N. 165/2001 e art. 13, commi 6-8, CCNL Funzioni Locali 16 novembre 2022).
+  - Atto: 295/2026
+  - ID: 808630
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-08
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 808630
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-24
+  - Data numero PAP: 2026-12-24
+  - Ora numero PAP: 12:33:12
+  - Data numero RPAP: 2026-12-24
+  - Ora numero RPAP: 12:32:56
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 294
+  - Numero RPAP: 295
+  - Responsabile: SARLI MARGHERITA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/808630/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/808630)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/808630/6b2d02f100f3333372abe8c7/Del.n.294_Approvazione_schema_avviso_progressione_verticale.pdf)
+- 2026-12-24 - Approvazione dell'avviso di selezione per il passaggio diretto di personale tra amministrazioni diverse per la copertura di un posto di Funzionario profilo "economico giuridico" Servizio "Risorse Umane".
+  - Atto: 294/2026
+  - ID: 808627
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-08
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 808627
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-24
+  - Data numero PAP: 2026-12-24
+  - Ora numero PAP: 12:32:05
+  - Data numero RPAP: 2026-12-24
+  - Ora numero RPAP: 12:31:49
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 293
+  - Numero RPAP: 294
+  - Responsabile: SARLI MARGHERITA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/808627/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/808627)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/808627/6b2d02b0c2df3e6049cae144/Del.n.293_Approvazione__avviso_selezione_passaggio_tra_amm.ni_profilo_funzionario.pdf)
+- 2026-12-24 - Affidamento servizi professionali di sound design, visual design, songwriting e videomaking nell'ambito delle attività di promozione e comunicazione turistica di APT Basilicata per la durata di dodici (12) mesi. Eric Inside di Enrico Condelli - Potenza (PZ)
+  - Atto: 293/2026
+  - ID: 808555
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-08
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 808555
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-24
+  - Data numero PAP: 2026-12-24
+  - Ora numero PAP: 11:24:19
+  - Data numero RPAP: 2026-12-24
+  - Ora numero RPAP: 11:24:00
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 292
+  - Numero RPAP: 293
+  - Responsabile: LOTITO MARIA TERESA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/808555/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/808555)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/808555/6b2cf2cd6094eb113cc20c56/Del.n.292_Affidamento_servizi_professionali_-_Eric_Inside.pdf)
+- 2026-12-24 - Attivazione quinto d'obbligo ex art. 120, comma 9 del D.Lgs. N.36/2023 del servizio di progettazione e realizzazione creatività grafiche per attività promozionali per la realizzazione delle attività di elaborazione grafica finalizzata allo sviluppo, all'arricchimento e alla declinazione dell'identità visiva dell'APT Basilicata. Luciano Colucci - Filiano (PZ)
+  - Atto: 292/2026
+  - ID: 808481
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-08
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 808481
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-23
+  - Data numero PAP: 2026-12-24
+  - Ora numero PAP: 10:48:56
+  - Data numero RPAP: 2026-12-24
+  - Ora numero RPAP: 10:48:41
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 291
+  - Numero RPAP: 292
+  - Responsabile: LOTITO MARIA TERESA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/808481/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/808481)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/808481/6b2cea826094eb113cc201a0/Del.n.291_Attivazione_quinto_d_obbligo__ditta_L._Colucci.pdf)
+- 2026-12-24 - Legge 30 dicembre 2024 n. 207 (art. 1, comma 165). Trattenimento in servizio di n. 1 unità di personale Area degli Istruttori, matricola 55.
+  - Atto: 291/2026
+  - ID: 808349
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-08
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 808349
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-23
+  - Data numero PAP: 2026-12-24
+  - Ora numero PAP: 09:46:22
+  - Data numero RPAP: 2026-12-24
+  - Ora numero RPAP: 09:46:08
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 290
+  - Numero RPAP: 291
+  - Responsabile: SARLI MARGHERITA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/808349/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/808349)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/808349/6b2cdbd8c2df3e6049cabae5/Del.n.290_Trattenimento_in_servizio_n.1_unit__personale.pdf)
+- 2026-12-24 - Delibera a contrarre per l'espletamento di una procedura di affidamento, ai sensi dell'art. 50, comma 1 del D.Lgs. N. 36/23 e ss.mm.ii., per il servizio di realizzazione di un educational tour sul wedding da realizzarsi nella primavera 2027.
+  - Atto: 290/2026
+  - ID: 808335
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-08
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 808335
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-23
+  - Data numero PAP: 2026-12-24
+  - Ora numero PAP: 09:36:44
+  - Data numero RPAP: 2026-12-24
+  - Ora numero RPAP: 09:36:29
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 289
+  - Numero RPAP: 290
+  - Responsabile: SARLI MARGHERITA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/808335/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/808335)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/808335/6b2cd9964936c150b136c53f/Del.n.289_Servizio_realizzazione_educational_tour_wedding_primavera_2027.pdf)
+- 2026-12-24 - Delibera a contrarre per l'espletamento di una procedura di affidamento, ai sensi dell'art. 50, comma 1 del D.Lgs. N. 36/23 e ss.mm.ii., per il servizio di allestimento e accessori per l'area espositiva dell'APT Basilicata alla fiera Borsa Internazionale del Turismo (BIT), in programma a Milano (MI) dal 9 all'11 febbraio 2027. STIPA S.p.A. - Rho (MI)
+  - Atto: 289/2026
+  - ID: 808333
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-08
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 808333
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-23
+  - Data numero PAP: 2026-12-24
+  - Ora numero PAP: 09:35:47
+  - Data numero RPAP: 2026-12-24
+  - Ora numero RPAP: 09:35:32
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 288
+  - Numero RPAP: 289
+  - Responsabile: BRUNI STEFANIA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/808333/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/808333)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/808333/6b2cd95e6094eb113cc1ef49/Del.n.288_Affidamento_servizio_allestimento_x_BIT_Milano_STIPA.pdf)
+- 2026-12-24 - Affidamento servizio di rassegna stampa per l'anno 2027, ai sensi dell'art. 50, comma 1, lett.b) del D.Lgs. N. 36/2023. Ditta Telpress Italia srl
+  - Atto: 288/2026
+  - ID: 808331
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-08
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 808331
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-23
+  - Data numero PAP: 2026-12-24
+  - Ora numero PAP: 09:34:19
+  - Data numero RPAP: 2026-12-24
+  - Ora numero RPAP: 09:34:04
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 287
+  - Numero RPAP: 288
+  - Responsabile: LAURINO ROBERTA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/808331/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/808331)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/808331/6b2cd9058eb42e0cc516be99/Del.n.287_Affidamento_rassegna_stampa_-_Telpress.pdf)
+- 2026-12-24 - Delibera a contrarre per l'espletamento di una procedura di affidamento, ai sensi dell'art. 50, comma 1 del D.Lgs. N. 36/23 e ss.mm.ii., per i servizi di realizzazione attività di comunicazione promopubblicitarie in occasione di BIT di Milano (MI), 9-11 febbraio 2027.
+  - Atto: 287/2026
+  - ID: 808210
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-08
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 808210
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-23
+  - Data numero PAP: 2026-12-24
+  - Ora numero PAP: 08:50:07
+  - Data numero RPAP: 2026-12-24
+  - Ora numero RPAP: 08:49:51
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 286
+  - Numero RPAP: 287
+  - Responsabile: LOTITO MARIA TERESA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/808210/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/808210)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/808210/6b2ccea8c2df3e6049caace9/Del.n.286_Attivit__comunicazione_promopubbl._x_BIT_Milano.pdf)
+- 2026-12-24 - Proroga contrattuale ai sensi dell'art. 120, comma 10 del D.Lgs. N. 36/23 del "Servizio di magazzino e deposito del materiale promo-pubblicitario e allestitivo APT Basilicata". Spix Italia S.r.l. - Sant'Angelo le Fratte (PZ)
+  - Atto: 286/2026
+  - ID: 808203
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-08
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 808203
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-23
+  - Data numero PAP: 2026-12-24
+  - Ora numero PAP: 08:47:17
+  - Data numero RPAP: 2026-12-24
+  - Ora numero RPAP: 08:47:01
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 285
+  - Numero RPAP: 286
+  - Responsabile: LOTITO MARIA TERESA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/808203/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/808203)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/808203/6b2ccdff00f3333372abb456/Del.n.285_Proroga_contrattuale_con_Spix_Italia.pdf)
+- 2026-12-24 - Approvazione schema di accordo tra l'APT Basilicata e la Regione Basilicata per l'utilizzo della graduatoria del concorso pubblico RB-SGA per la copertura di n. 1 posto da Funzionario profilo "giuridico amministrativo"
+  - Atto: 285/2026
+  - ID: 808201
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-08
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 808201
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-23
+  - Data numero PAP: 2026-12-24
+  - Ora numero PAP: 08:44:32
+  - Data numero RPAP: 2026-12-24
+  - Ora numero RPAP: 08:44:14
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 284
+  - Numero RPAP: 285
+  - Responsabile: SARLI MARGHERITA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/808201/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/808201)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/808201/6b2ccd596094eb113cc1e354/Del.n.284_Approvazione_schema_accordo_APT_e_Regione_graduatoria_RB-SGA.pdf)
 - 2026-12-23 - Partecipazione APT Basilicata alla fiera Borsa Internazionale del Turismo (BIT), in programma a Milano (MI) dal 9 all'11 febbraio 2027. Fiera Milano S.p.A. - Milano (MI)
   - Atto: 284/2026
   - ID: 807982
@@ -200,303 +500,3 @@
   - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/806535/dettaglio-pap)
   - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/806535)
   - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/806535/6b28fca4489ead66956c9ccd/Del.n.276_Ciclo_Performance_-_Approvazione_nuovo_SMVP.pdf)
-- 2026-12-17 - Delibera a contrarre per l'espletamento di una procedura di affidamento, ai sensi dell'art. 50, comma 1 del D.Lgs. N. 36/23 e ss.mm.ii., per l'acquisto della licenza per l'utilizzo del software Piattaforma Acquisti Telematici certificata AGID e relativa assistenza per la durata di tre anni. DIGITALPA srl
-  - Atto: 276/2026
-  - ID: 805131
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2027-01-02
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 805131
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-12-17
-  - Data numero PAP: 2026-12-17
-  - Ora numero PAP: 12:52:02
-  - Data numero RPAP: 2026-12-17
-  - Ora numero RPAP: 12:51:48
-  - Durata pubblicazione: 16
-  - Natura atto: 200152
-  - Numero documento di origine: 275
-  - Numero RPAP: 276
-  - Responsabile: LAURINO ROBERTA
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/805131/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/805131)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/805131/6b23ccdd56bb6d0c9f80890a/Del.n.275_Delibera_a_contrarre_procedura_x_Piattaforma_acquisti_telematici_DIGITALPA.pdf)
-- 2026-12-17 - Progetto P.A.R.T.I. Basilicata 2025-2026- [Azione 1.3 Realizzazione e/o affiancamento a iniziative ed eventi di rilievo nazionale e internazionale] - D.G.R. 423/2025 - Contributi valorizzazione Basilicata Turistica - 12ª Concessione - sostegno ad iniziative ed eventi finalizzati alla valorizzazione della Basilicata Turistica
-  - Atto: 275/2026
-  - ID: 805122
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2027-01-02
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 805122
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-12-17
-  - Data numero PAP: 2026-12-17
-  - Ora numero PAP: 12:51:06
-  - Data numero RPAP: 2026-12-17
-  - Ora numero RPAP: 12:50:50
-  - Durata pubblicazione: 16
-  - Natura atto: 200152
-  - Numero documento di origine: 274
-  - Numero RPAP: 275
-  - Responsabile: MANCANIELLO ROSA
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/805122/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/805122)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/805122/6b23cca456bb6d0c9f8088a8/Del.n.274_Contributi__-_12__concessione_iniziative_ed_eventi.pdf)
-- 2026-12-17 - Delibera n. 197 del 05.10.2026 Potenziamento informazione e accoglienza turistica - anno 2026 - Liquidazione Comune di Maratea
-  - Atto: 274/2026
-  - ID: 805117
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2027-01-02
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 805117
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-12-17
-  - Data numero PAP: 2026-12-17
-  - Ora numero PAP: 12:49:57
-  - Data numero RPAP: 2026-12-17
-  - Ora numero RPAP: 12:49:43
-  - Durata pubblicazione: 16
-  - Natura atto: 200152
-  - Numero documento di origine: 273
-  - Numero RPAP: 274
-  - Responsabile: LOTITO MARIA TERESA
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/805117/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/805117)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/805117/6b23cc60ac5c99307d9b80e6/Del.n.273_Potenziamento_e_accoglienza_anno_2026_Comune_di_Maratea-Liquidazione.pdf)
-- 2026-12-17 - Delibera a contrarre per l'espletamento di una procedura di affidamento, ai sensi dell'art. 50, comma 1 del D.Lgs. N. 36/23 e ss.mm.ii., per il servizio di "Manutenzione, assistenza ed interventi al SIST Anagrafica per il 2027". Euweb Iniziatives S.r.l. - Potenza (PZ)
-  - Atto: 273/2026
-  - ID: 805115
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2027-01-02
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 805115
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-12-16
-  - Data numero PAP: 2026-12-17
-  - Ora numero PAP: 12:48:52
-  - Data numero RPAP: 2026-12-17
-  - Ora numero RPAP: 12:48:34
-  - Durata pubblicazione: 16
-  - Natura atto: 200152
-  - Numero documento di origine: 272
-  - Numero RPAP: 273
-  - Responsabile: VISCEGLIA MATTEO
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/805115/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/805115)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/805115/6b23cc1e325d3b14d6928eac/Del.n.272_Delibera_a_contrarre_x_manutenzione_SIST.pdf)
-- 2026-12-17 - Delibera a contrarre per l'espletamento di una procedura di affidamento, ai sensi dell'art. 50, comma 1 del D.Lgs. N. 36/23 e ss.mm.ii., per il "servizio di supporto specialistico biennale alle attività del RPCT e contestuali attività formative-pratiche riguardanti le principali misure della Sezione Rischi corruttivi e trasparenza".
-  - Atto: 272/2026
-  - ID: 805111
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2027-01-02
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 805111
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-12-16
-  - Data numero PAP: 2026-12-17
-  - Ora numero PAP: 12:47:40
-  - Data numero RPAP: 2026-12-17
-  - Ora numero RPAP: 12:47:23
-  - Durata pubblicazione: 16
-  - Natura atto: 200152
-  - Numero documento di origine: 271
-  - Numero RPAP: 272
-  - Responsabile: VISCEGLIA MATTEO
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/805111/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/805111)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/805111/6b23cbd7325d3b14d6928e09/Del.n.271_Delibera_a_contrarre_x_supporto_Sezione_Rischi_corruttivi.pdf)
-- 2026-12-17 - Delibera a contrarre per l'espletamento di una procedura di affidamento, ai sensi dell'art. 50, comma 1 del D.Lgs. N. 36/23 e ss.mm.ii., per il "servizio di manutenzione in licenza SAAS del software applicativo del Sistema di Protocollo ed Atti Amministrativi, Rilevazione presenze e Portale Istituzionale, assistenza hardware ai terminali rilevazione presenze, servizio di outsourcing paghe per la durata di tre anni. Publisys S.p.A. - Tito (PZ)
-  - Atto: 271/2026
-  - ID: 805104
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2027-01-02
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 805104
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-12-16
-  - Data numero PAP: 2026-12-17
-  - Ora numero PAP: 12:46:29
-  - Data numero RPAP: 2026-12-17
-  - Ora numero RPAP: 12:46:12
-  - Durata pubblicazione: 16
-  - Natura atto: 200152
-  - Numero documento di origine: 270
-  - Numero RPAP: 271
-  - Responsabile: VISCEGLIA MATTEO
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/805104/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/805104)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/805104/6b23cb9056bb6d0c9f8085b2/Del.n.270_Delibera_a_contrarre_x_Publisys.pdf)
-- 2026-12-17 - Affidamento diretto per l'affiancamento al Responsabile della Transizione Digitale ai sensi dell'art. 50, comma 1, lettera b) del D.Lgs. N. 36/2023 alla ditta Transizione Digitale S.r.l. di Milano
-  - Atto: 270/2026
-  - ID: 805099
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2027-01-02
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 805099
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-12-16
-  - Data numero PAP: 2026-12-17
-  - Ora numero PAP: 12:45:21
-  - Data numero RPAP: 2026-12-17
-  - Ora numero RPAP: 12:45:04
-  - Durata pubblicazione: 16
-  - Natura atto: 200152
-  - Numero documento di origine: 269
-  - Numero RPAP: 270
-  - Responsabile: VISCEGLIA MATTEO
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/805099/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/805099)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/805099/6b23cb4b56bb6d0c9f808545/Del.n.269_Affidamento_affiancamento_Transizione_Digitale_.pdf)
-- 2026-12-17 - Affidamento diretto alla Ditta IInformatica srl per l'erogazione dei servizi di manutenzione, assistenza e hosting al SISEM per il biennio 2027-2028.
-  - Atto: 269/2026
-  - ID: 805096
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2027-01-02
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 805096
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-12-16
-  - Data numero PAP: 2026-12-17
-  - Ora numero PAP: 12:44:20
-  - Data numero RPAP: 2026-12-17
-  - Ora numero RPAP: 12:44:01
-  - Durata pubblicazione: 16
-  - Natura atto: 200152
-  - Numero documento di origine: 268
-  - Numero RPAP: 269
-  - Responsabile: VISCEGLIA MATTEO
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/805096/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/805096)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/805096/6b23cb0eac5c99307d9b7e73/Del.n.268_Affidamento_ditta_IInformatica_assit._SISEM.pdf)
-- 2026-12-17 - Affidamento diretto alla Ditta 9Tour s.r.l. di Lecce per la "Manutenzione ordinaria al SIGEST per il biennio 2027-2028".
-  - Atto: 268/2026
-  - ID: 805084
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2027-01-02
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 805084
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-12-16
-  - Data numero PAP: 2026-12-17
-  - Ora numero PAP: 12:43:13
-  - Data numero RPAP: 2026-12-17
-  - Ora numero RPAP: 12:42:56
-  - Durata pubblicazione: 16
-  - Natura atto: 200152
-  - Numero documento di origine: 267
-  - Numero RPAP: 268
-  - Responsabile: VISCEGLIA MATTEO
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/805084/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/805084)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/805084/6b23cacc325d3b14d6928c35/Del.n.267_Affidamento_ditta_9Tour_manutenzione_SIGEST.pdf)
-- 2026-12-17 - Affidamento diretto del servizio di "Assistenza e manutenzione informatica per gli uffici APT di Matera" (12 mesi) alla ditta HSH Informatica & Cultura Srl di Matera.
-  - Atto: 267/2026
-  - ID: 805082
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2027-01-02
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 805082
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-12-16
-  - Data numero PAP: 2026-12-17
-  - Ora numero PAP: 12:42:04
-  - Data numero RPAP: 2026-12-17
-  - Ora numero RPAP: 12:41:46
-  - Durata pubblicazione: 16
-  - Natura atto: 200152
-  - Numero documento di origine: 266
-  - Numero RPAP: 267
-  - Responsabile: VISCEGLIA MATTEO
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/805082/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/805082)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/805082/6b23ca8756bb6d0c9f80840a/Del.n.266_Affidamento_servizio_assistenza_ditta_HSH.pdf)
-- 2026-12-15 - Affidamento servizio di stampa di materiale promozionale per l'APT Basilicata per dodici (12) mesi. Tecnostampa S.r.l. - Marsicovetere (PZ) 
-  - Atto: 266/2026
-  - ID: 803767
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2026-12-30
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 803767
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-12-15
-  - Data numero PAP: 2026-12-15
-  - Ora numero PAP: 05:59:51
-  - Data numero RPAP: 2026-12-15
-  - Ora numero RPAP: 05:59:29
-  - Durata pubblicazione: 15
-  - Natura atto: 200152
-  - Numero documento di origine: 265
-  - Numero RPAP: 266
-  - Responsabile: LOTITO MARIA TERESA
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/803767/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/803767)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/803767/6b2172014e3c58583c041473/Del.n.265_Affidamento_servizio_di_stampa_materiale_prom.le.pdf)
-- 2026-12-15 - Piano Welfare Integrativo. Individuazione delle risorse utilizzabili per l'anno 2027 e della quota individuale per dipendente di cui all'art. 3 del Regolamento del Piano Welfare Aziendale approvato con delibera APT n. 150 del 30/07/2024.
-  - Atto: 265/2026
-  - ID: 803764
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2026-12-30
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 803764
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-12-15
-  - Data numero PAP: 2026-12-15
-  - Ora numero PAP: 05:39:22
-  - Data numero RPAP: 2026-12-15
-  - Ora numero RPAP: 05:39:07
-  - Durata pubblicazione: 15
-  - Natura atto: 200152
-  - Numero documento di origine: 264
-  - Numero RPAP: 265
-  - Responsabile: SARLI MARGHERITA
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/803764/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/803764)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/803764/6b216d348714da53df77b680/Del.n.264_Piano_welfare_integrativo__individuazione_risorse.pdf)
