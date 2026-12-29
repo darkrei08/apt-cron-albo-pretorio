@@ -1,5 +1,30 @@
 # APT Basilicata public notices index
 
+- 2026-12-29 - Approvazione schema di accordo tra l'APT Basilicata e la Regione Basilicata per l'utilizzo della graduatoria del concorso pubblico RB-SPPTI per la copertura di n. 1 posto da Funzionario profilo "informatico statistico"
+  - Atto: 304/2026
+  - ID: 810165
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-13
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 810165
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-29
+  - Data numero PAP: 2026-12-29
+  - Ora numero PAP: 11:17:37
+  - Data numero RPAP: 2026-12-29
+  - Ora numero RPAP: 11:17:20
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 303
+  - Numero RPAP: 304
+  - Responsabile: SARLI MARGHERITA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/810165/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/810165)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/810165/6b3388baf7cf49153b871637/Del.n.303_Approvazione_schema_di_accordo_APT_Regione_Basilicata_utilizzo_graduatoria_RB-SPPTI.pdf)
 - 2026-12-28 - Delibera a contrarre per l'espletamento di una procedura di affidamento, ai sensi dell'art. 50, comma 1 del D.Lgs. N. 36/23 e ss.mm.ii., per i servizi di ideazione, produzione e diffusione di un progetto di comunicazione integrata print, social e digital per la valorizzazione e il posizionamento turistico della destinazione Maratea.
   - Atto: 303/2026
   - ID: 809595
@@ -475,28 +500,3 @@
   - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/808201/dettaglio-pap)
   - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/808201)
   - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/808201/6b2ccd596094eb113cc1e354/Del.n.284_Approvazione_schema_accordo_APT_e_Regione_graduatoria_RB-SGA.pdf)
-- 2026-12-23 - Partecipazione APT Basilicata alla fiera Borsa Internazionale del Turismo (BIT), in programma a Milano (MI) dal 9 all'11 febbraio 2027. Fiera Milano S.p.A. - Milano (MI)
-  - Atto: 284/2026
-  - ID: 807982
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2027-01-07
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 807982
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-12-23
-  - Data numero PAP: 2026-12-23
-  - Ora numero PAP: 05:30:25
-  - Data numero RPAP: 2026-12-23
-  - Ora numero RPAP: 05:30:09
-  - Durata pubblicazione: 15
-  - Natura atto: 200152
-  - Numero documento di origine: 283
-  - Numero RPAP: 284
-  - Responsabile: BRUNI STEFANIA
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/807982/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/807982)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/807982/6b2bf71beda8f7670d5efde5/Del.n.283_Partecipazione_APt_alla_BIT_Milano.pdf)
