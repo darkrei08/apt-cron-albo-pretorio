@@ -1,30 +1,30 @@
 # Hourly publication report
 
-> **Result:** Acts to publish: 7
+> **Result:** No new or changed acts to publish.
 >
-> Checked at: 2026-12-28T16:54:49+01:00 (Europe/Rome)
+> Checked at: 2026-12-29T01:31:55+01:00 (Europe/Rome)
 
-- Checked at: 2026-12-28T16:54:49+01:00 (Europe/Rome)
-- Outcome: acts_to_publish
-- Result: Acts to publish: 7
+- Checked at: 2026-12-29T01:31:55+01:00 (Europe/Rome)
+- Outcome: no_new_acts_to_publish
+- Result: No new or changed acts to publish.
 
 | Metric | Value |
 | --- | ---: |
 | Acts in current window | 20 |
-| Acts published | 7 |
-| New acts in index | 7 |
+| Acts published | 0 |
+| New acts in index | 0 |
 | Changed acts in index | 0 |
-| Acts no longer published | 7 |
-| Unchanged acts | 13 |
+| Acts no longer published | 0 |
+| Unchanged acts | 20 |
 
 ## Index comparison
 
-- Checked at: 2026-12-28T16:54:49+01:00 (Europe/Rome)
-- Outcome: new_acts
-- Result: New acts to download: 7
+- Checked at: 2026-12-29T01:31:55+01:00 (Europe/Rome)
+- Outcome: no_changes
+- Result: No new acts to download and no changes.
 - Acts before: 20
 - Acts after: 20
-- New acts: 7
+- New acts: 0
 - Changed acts: 0
-- Acts no longer published: 7
-- Unchanged acts: 13
+- Acts no longer published: 0
+- Unchanged acts: 20
