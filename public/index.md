@@ -1,5 +1,30 @@
 # APT Basilicata public notices index
 
+- 2026-12-30 - ESERCIZIO PROVVISORIO 2027.
+  - Atto: 305/2026
+  - ID: 813289
+  - Categoria: Delibera del Direttore Generale
+  - Settore: UFFICIO AMMINISTRAZIONE
+  - Scade il: 2027-01-14
+  - Stato: PUBBLICATO
+  - Tipo oggetto: 6500
+  - Oggetto radice: 813289
+  - Tipo oggetto radice: 6500
+  - Anno RPAP: 2026
+  - Data documento di origine: 2026-12-30
+  - Data numero PAP: 2026-12-30
+  - Ora numero PAP: 04:50:32
+  - Data numero RPAP: 2026-12-30
+  - Ora numero RPAP: 04:50:15
+  - Durata pubblicazione: 15
+  - Natura atto: 200152
+  - Numero documento di origine: 304
+  - Numero RPAP: 305
+  - Responsabile: LAURINO ROBERTA
+  - Codice settore proponente: 270981
+  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/813289/dettaglio-pap)
+  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/813289)
+  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/813289/6b3528401341353c70528cee/Del.n.304_Esercizio_provvisorio_2027.pdf)
 - 2026-12-29 - Approvazione schema di accordo tra l'APT Basilicata e la Regione Basilicata per l'utilizzo della graduatoria del concorso pubblico RB-SPPTI per la copertura di n. 1 posto da Funzionario profilo "informatico statistico"
   - Atto: 304/2026
   - ID: 810165
@@ -475,28 +500,3 @@
   - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/808203/dettaglio-pap)
   - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/808203)
   - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/808203/6b2ccdff00f3333372abb456/Del.n.285_Proroga_contrattuale_con_Spix_Italia.pdf)
-- 2026-12-24 - Approvazione schema di accordo tra l'APT Basilicata e la Regione Basilicata per l'utilizzo della graduatoria del concorso pubblico RB-SGA per la copertura di n. 1 posto da Funzionario profilo "giuridico amministrativo"
-  - Atto: 285/2026
-  - ID: 808201
-  - Categoria: Delibera del Direttore Generale
-  - Settore: UFFICIO AMMINISTRAZIONE
-  - Scade il: 2027-01-08
-  - Stato: PUBBLICATO
-  - Tipo oggetto: 6500
-  - Oggetto radice: 808201
-  - Tipo oggetto radice: 6500
-  - Anno RPAP: 2026
-  - Data documento di origine: 2026-12-23
-  - Data numero PAP: 2026-12-24
-  - Ora numero PAP: 08:44:32
-  - Data numero RPAP: 2026-12-24
-  - Ora numero RPAP: 08:44:14
-  - Durata pubblicazione: 15
-  - Natura atto: 200152
-  - Numero documento di origine: 284
-  - Numero RPAP: 285
-  - Responsabile: SARLI MARGHERITA
-  - Codice settore proponente: 270981
-  - [Atto ufficiale](https://siopi.publisys.it/sito-aptbasilicata/albo-pretorio/dettaglio/808201/dettaglio-pap)
-  - [PDF ufficiale](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/unico/6500/808201)
-  - [Allegato](https://siopi.publisys.it/katti-aptbasilicata/public/pap/edoc/download/single/6500/808201/6b2ccd596094eb113cc1e354/Del.n.284_Approvazione_schema_accordo_APT_e_Regione_graduatoria_RB-SGA.pdf)
